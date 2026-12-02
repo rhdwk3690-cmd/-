@@ -21,7 +21,7 @@
     "other_corporate_excluded": "7100",
     "other_foreign_excluded": "9001"
   },
-  "collected_at_kst": "2026-12-02T12:31:33.402504+09:00",
+  "collected_at_kst": "2026-12-02T13:40:24.450670+09:00",
   "latest_date": "2026-12-02",
   "observations": 43,
   "history": [
@@ -742,18 +742,18 @@
     {
       "date": "2026-12-02",
       "KOSPI": {
-        "foreign_net_krw": 895058000000,
-        "institution_net_krw": -875458000000,
-        "individual_net_krw": -494839000000,
-        "other_corporate_net_krw": 476844000000,
-        "other_foreign_net_krw": -1604000000
+        "foreign_net_krw": 887269000000,
+        "institution_net_krw": -931451000000,
+        "individual_net_krw": -576982000000,
+        "other_corporate_net_krw": 623339000000,
+        "other_foreign_net_krw": -2176000000
       },
       "KOSDAQ": {
-        "foreign_net_krw": 108767000000,
-        "institution_net_krw": -86587000000,
-        "individual_net_krw": -14343000000,
-        "other_corporate_net_krw": -7461000000,
-        "other_foreign_net_krw": -374000000
+        "foreign_net_krw": 117016000000,
+        "institution_net_krw": -108585000000,
+        "individual_net_krw": 705000000,
+        "other_corporate_net_krw": -8859000000,
+        "other_foreign_net_krw": -277000000
       }
     }
   ],

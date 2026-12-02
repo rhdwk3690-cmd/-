@@ -10,7 +10,7 @@
   "contract_multiplier_krw_per_point": 250000,
   "latest_date": "2026-12-02",
   "observations": 68,
-  "collected_at_kst": "2026-12-02T12:31:34.625599+09:00",
+  "collected_at_kst": "2026-12-02T13:40:25.511879+09:00",
   "history": [
     {
       "date": "2026-08-25",
@@ -751,14 +751,14 @@
     },
     {
       "date": "2026-12-02",
-      "foreign_net_contracts": -283,
-      "institution_net_contracts": 1805,
-      "individual_net_contracts": -1496,
-      "other_net_contracts": -26,
-      "foreign_net_notional_krw": -62080000000,
-      "institution_net_notional_krw": 380829000000,
-      "individual_net_notional_krw": -313334000000,
-      "estimated_reference_points": 840.727
+      "foreign_net_contracts": -405,
+      "institution_net_contracts": 1553,
+      "individual_net_contracts": -1178,
+      "other_net_contracts": 30,
+      "foreign_net_notional_krw": -87365000000,
+      "institution_net_notional_krw": 328656000000,
+      "individual_net_notional_krw": -247539000000,
+      "estimated_reference_points": 838.774
     }
   ],
   "note": "Net traded futures notional, NOT cash investment. Derivatives might be hedges. Price-unit inferred from KRW-million trading value and futures multiplier with plausibility screen."
