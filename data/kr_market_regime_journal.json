@@ -3014,6 +3014,18 @@
       {
         "date": "2026-11-27",
         "close": 4915.680176
+      },
+      {
+        "date": "2026-11-30",
+        "close": 5221.169922
+      },
+      {
+        "date": "2026-12-01",
+        "close": 5284.580078
+      },
+      {
+        "date": "2026-12-02",
+        "close": 5336.799805
       }
     ],
     "KOSDAQ": [
@@ -6020,6 +6032,18 @@
       {
         "date": "2026-11-27",
         "close": 708.98999
+      },
+      {
+        "date": "2026-11-30",
+        "close": 736.549988
+      },
+      {
+        "date": "2026-12-01",
+        "close": 731.719971
+      },
+      {
+        "date": "2026-12-02",
+        "close": 734.859985
       }
     ]
   },
@@ -6105,7 +6129,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 20,
+          "completed_sessions": 23,
           "needed_sessions": 60
         }
       }
@@ -6177,13 +6201,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 19,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-11-30",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5859.080078,
+            "exit_close": 5221.169922,
+            "return_pct": -10.8875,
+            "max_drawdown_pct": -19.8251
+          },
+          "KOSDAQ": {
+            "entry_close": 734.359985,
+            "exit_close": 736.549988,
+            "return_pct": 0.2982,
+            "max_drawdown_pct": -13.4689
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 19,
+          "completed_sessions": 22,
           "needed_sessions": 60
         }
       }
@@ -6255,13 +6291,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 18,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-01",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5648.790039,
+            "exit_close": 5284.580078,
+            "return_pct": -6.4476,
+            "max_drawdown_pct": -17.3527
+          },
+          "KOSDAQ": {
+            "entry_close": 704.390015,
+            "exit_close": 731.719971,
+            "return_pct": 3.8799,
+            "max_drawdown_pct": -11.1197
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 18,
+          "completed_sessions": 21,
           "needed_sessions": 60
         }
       }
@@ -6333,13 +6381,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 17,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-02",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5683.799805,
+            "exit_close": 5336.799805,
+            "return_pct": -6.1051,
+            "max_drawdown_pct": -17.3527
+          },
+          "KOSDAQ": {
+            "entry_close": 714.950012,
+            "exit_close": 734.859985,
+            "return_pct": 2.7848,
+            "max_drawdown_pct": -11.1197
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 17,
+          "completed_sessions": 20,
           "needed_sessions": 60
         }
       }
@@ -6412,12 +6472,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 16,
+          "completed_sessions": 19,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 16,
+          "completed_sessions": 19,
           "needed_sessions": 60
         }
       }
@@ -6490,12 +6550,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 15,
+          "completed_sessions": 18,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 15,
+          "completed_sessions": 18,
           "needed_sessions": 60
         }
       }
@@ -6568,12 +6628,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 14,
+          "completed_sessions": 17,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 14,
+          "completed_sessions": 17,
           "needed_sessions": 60
         }
       }
@@ -6646,12 +6706,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 13,
+          "completed_sessions": 16,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 13,
+          "completed_sessions": 16,
           "needed_sessions": 60
         }
       }
@@ -6724,12 +6784,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 12,
+          "completed_sessions": 15,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 12,
+          "completed_sessions": 15,
           "needed_sessions": 60
         }
       }
@@ -6802,12 +6862,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 11,
+          "completed_sessions": 14,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 11,
+          "completed_sessions": 14,
           "needed_sessions": 60
         }
       }
@@ -6880,12 +6940,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 10,
+          "completed_sessions": 13,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 10,
+          "completed_sessions": 13,
           "needed_sessions": 60
         }
       }
@@ -6958,12 +7018,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 9,
+          "completed_sessions": 12,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 9,
+          "completed_sessions": 12,
           "needed_sessions": 60
         }
       }
@@ -7036,12 +7096,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 11,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 11,
           "needed_sessions": 60
         }
       }
@@ -7114,12 +7174,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 7,
+          "completed_sessions": 10,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 7,
+          "completed_sessions": 10,
           "needed_sessions": 60
         }
       }
@@ -7192,12 +7252,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 6,
+          "completed_sessions": 9,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 6,
+          "completed_sessions": 9,
           "needed_sessions": 60
         }
       }
@@ -7270,12 +7330,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 5,
+          "completed_sessions": 8,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 5,
+          "completed_sessions": 8,
           "needed_sessions": 60
         }
       }
@@ -7330,18 +7390,30 @@
       "observed_at_kst": "2026-11-23T17:08:57.794019+09:00",
       "forward": {
         "5": {
-          "status": "pending",
-          "completed_sessions": 4,
-          "needed_sessions": 5
+          "status": "mature",
+          "exit_date": "2026-11-30",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 4708.540039,
+            "exit_close": 5221.169922,
+            "return_pct": 10.8872,
+            "max_drawdown_pct": -6.163
+          },
+          "KOSDAQ": {
+            "entry_close": 635.450012,
+            "exit_close": 736.549988,
+            "return_pct": 15.91,
+            "max_drawdown_pct": -2.2887
+          }
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 4,
+          "completed_sessions": 7,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 4,
+          "completed_sessions": 7,
           "needed_sessions": 60
         }
       }
@@ -7396,18 +7468,30 @@
       "observed_at_kst": "2026-11-24T17:01:00.047449+09:00",
       "forward": {
         "5": {
-          "status": "pending",
-          "completed_sessions": 3,
-          "needed_sessions": 5
+          "status": "mature",
+          "exit_date": "2026-12-01",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 5006.029785,
+            "exit_close": 5284.580078,
+            "return_pct": 5.5643,
+            "max_drawdown_pct": -6.163
+          },
+          "KOSDAQ": {
+            "entry_close": 665.880005,
+            "exit_close": 731.719971,
+            "return_pct": 9.8877,
+            "max_drawdown_pct": -2.2887
+          }
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 6,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 6,
           "needed_sessions": 60
         }
       }
@@ -7462,18 +7546,30 @@
       "observed_at_kst": "2026-11-25T17:04:51.927123+09:00",
       "forward": {
         "5": {
-          "status": "pending",
-          "completed_sessions": 2,
-          "needed_sessions": 5
+          "status": "mature",
+          "exit_date": "2026-12-02",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 4697.509766,
+            "exit_close": 5336.799805,
+            "return_pct": 13.6091,
+            "max_drawdown_pct": 0.0
+          },
+          "KOSDAQ": {
+            "entry_close": 650.640015,
+            "exit_close": 734.859985,
+            "return_pct": 12.9442,
+            "max_drawdown_pct": -0.6558
+          }
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 2,
+          "completed_sessions": 5,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 2,
+          "completed_sessions": 5,
           "needed_sessions": 60
         }
       }
@@ -7529,17 +7625,17 @@
       "forward": {
         "5": {
           "status": "pending",
-          "completed_sessions": 1,
+          "completed_sessions": 4,
           "needed_sessions": 5
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 1,
+          "completed_sessions": 4,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 1,
+          "completed_sessions": 4,
           "needed_sessions": 60
         }
       }
@@ -7595,6 +7691,72 @@
       "forward": {
         "5": {
           "status": "pending",
+          "completed_sessions": 3,
+          "needed_sessions": 5
+        },
+        "20": {
+          "status": "pending",
+          "completed_sessions": 3,
+          "needed_sessions": 20
+        },
+        "60": {
+          "status": "pending",
+          "completed_sessions": 3,
+          "needed_sessions": 60
+        }
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "code": "defensive",
+      "environment": "방어 우선",
+      "rule_version": "experiment-v1-2026-11",
+      "price_flags": 2,
+      "dd_counts": {
+        "KOSPI": 5,
+        "KOSDAQ": 2
+      },
+      "ftd_count": 0,
+      "adr20_date": "2026-12-01",
+      "adr20_value": 94.68,
+      "reasons": [
+        "유효 DD 과다 또는 가격 추세 약세와 시장 폭 위축이 겹칩니다",
+        "추세 2/8, 최대 유효 DD 5회, ADR20 94.68%"
+      ],
+      "index_close": {
+        "KOSPI": 5336.7998046875,
+        "KOSDAQ": 734.8599853515625
+      },
+      "qa": {
+        "KOSPI": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-02",
+          "dd_count": 5,
+          "ftd": null,
+          "market_status": "랠리 시도",
+          "source": "네이버 지수 차트",
+          "matched": 110
+        },
+        "KOSDAQ": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-02",
+          "dd_count": 2,
+          "ftd": null,
+          "market_status": "랠리 시도",
+          "source": "네이버 지수 차트",
+          "matched": 110
+        }
+      },
+      "source_date_verified": {
+        "KOSPI": "2026-12-02",
+        "KOSDAQ": "2026-12-02"
+      },
+      "observed_at_kst": "2026-12-02T12:32:01.504362+09:00",
+      "forward": {
+        "5": {
+          "status": "pending",
           "completed_sessions": 0,
           "needed_sessions": 5
         },
@@ -7611,5 +7773,5 @@
       }
     }
   ],
-  "updated_at_kst": "2026-11-27T17:02:04.347716+09:00"
+  "updated_at_kst": "2026-12-02T12:32:01.504362+09:00"
 }
