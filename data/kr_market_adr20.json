@@ -5,15 +5,15 @@
   "market_scope": "KOSPI+KOSDAQ aggregate market breadth; as classified by provider",
   "source_data_quality": "prior-weekday dated observations; provisional current date excluded",
   "unit": "stocks",
-  "latest_date": "2026-12-02",
-  "observations": 48,
+  "latest_date": "2026-12-04",
+  "observations": 50,
   "adr20": {
-    "start_date": "2026-11-05",
-    "end_date": "2026-12-02",
+    "start_date": "2026-11-09",
+    "end_date": "2026-12-04",
     "days": 20,
-    "up_sum": 24719,
-    "down_sum": 26423,
-    "value_pct": 93.55
+    "up_sum": 26174,
+    "down_sum": 24976,
+    "value_pct": 104.8
   },
   "history": [
     {
@@ -351,24 +351,24 @@
       "down": 1141,
       "flat": 154,
       "universe_total": 2657
+    },
+    {
+      "date": "2026-12-03",
+      "up": 2139,
+      "down": 422,
+      "flat": 97,
+      "universe_total": 2658
+    },
+    {
+      "date": "2026-12-04",
+      "up": 422,
+      "down": 2159,
+      "flat": 79,
+      "universe_total": 2660
     }
   ],
-  "provisional_adr20": {
-    "date": "2026-12-03",
-    "provisional": true,
-    "up": 2139,
-    "down": 423,
-    "flat": 95,
-    "universe_total": 2657,
-    "start_date": "2026-11-06",
-    "confirmed_through": "2026-12-02",
-    "up_sum": 26134,
-    "down_sum": 25017,
-    "days": 20,
-    "value_pct": 104.46,
-    "note": "19 previously confirmed days + same-day provisional market breadth; may be revised"
-  },
-  "collected_at_kst": "2026-12-03T18:11:23.027035+09:00",
+  "provisional_adr20": null,
+  "collected_at_kst": "2026-12-05T00:20:41.893037+09:00",
   "notice": "Free public non-KRX source; the earliest/backfilled dates were not independently reconciled against KRX. Holidays absent, not zero-filled. No intraday provisional.",
   "skipped_or_invalid_dates": []
 }
