@@ -21,9 +21,9 @@
     "other_corporate_excluded": "7100",
     "other_foreign_excluded": "9001"
   },
-  "collected_at_kst": "2026-12-05T01:04:22.558579+09:00",
-  "latest_date": "2026-12-04",
-  "observations": 45,
+  "collected_at_kst": "2026-12-10T06:40:46.017420+09:00",
+  "latest_date": "2026-12-09",
+  "observations": 48,
   "history": [
     {
       "date": "2026-10-01",
@@ -788,6 +788,57 @@
         "individual_net_krw": 319573000000,
         "other_corporate_net_krw": -8186000000,
         "other_foreign_net_krw": 1746000000
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "KOSPI": {
+        "foreign_net_krw": -595486000000,
+        "institution_net_krw": -303400000000,
+        "individual_net_krw": 8068000000,
+        "other_corporate_net_krw": 889925000000,
+        "other_foreign_net_krw": 890000000
+      },
+      "KOSDAQ": {
+        "foreign_net_krw": -92704000000,
+        "institution_net_krw": -148640000000,
+        "individual_net_krw": 238775000000,
+        "other_corporate_net_krw": 766000000,
+        "other_foreign_net_krw": 1803000000
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "KOSPI": {
+        "foreign_net_krw": -1054053000000,
+        "institution_net_krw": 285047000000,
+        "individual_net_krw": -152290000000,
+        "other_corporate_net_krw": 919235000000,
+        "other_foreign_net_krw": 2061000000
+      },
+      "KOSDAQ": {
+        "foreign_net_krw": -95342000000,
+        "institution_net_krw": 87743000000,
+        "individual_net_krw": 951000000,
+        "other_corporate_net_krw": 5629000000,
+        "other_foreign_net_krw": 1019000000
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "KOSPI": {
+        "foreign_net_krw": -934005000000,
+        "institution_net_krw": -359157000000,
+        "individual_net_krw": 340911000000,
+        "other_corporate_net_krw": 948892000000,
+        "other_foreign_net_krw": 3358000000
+      },
+      "KOSDAQ": {
+        "foreign_net_krw": -122730000000,
+        "institution_net_krw": 79540000000,
+        "individual_net_krw": 60437000000,
+        "other_corporate_net_krw": -17250000000,
+        "other_foreign_net_krw": 4000000
       }
     }
   ],

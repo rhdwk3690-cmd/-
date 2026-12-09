@@ -8,9 +8,9 @@
   "nominal_quality": "estimated_from_Npay_trade_prices_million_krw",
   "nominal_is_cash_flow": false,
   "contract_multiplier_krw_per_point": 250000,
-  "latest_date": "2026-12-04",
-  "observations": 70,
-  "collected_at_kst": "2026-12-05T01:04:23.622266+09:00",
+  "latest_date": "2026-12-09",
+  "observations": 73,
+  "collected_at_kst": "2026-12-10T06:40:47.053976+09:00",
   "history": [
     {
       "date": "2026-08-25",
@@ -781,6 +781,39 @@
       "institution_net_notional_krw": -1572077000000,
       "individual_net_notional_krw": 206622000000,
       "estimated_reference_points": 850.65
+    },
+    {
+      "date": "2026-12-07",
+      "foreign_net_contracts": 1606,
+      "institution_net_contracts": -870,
+      "individual_net_contracts": -736,
+      "other_net_contracts": 0,
+      "foreign_net_notional_krw": 321860000000,
+      "institution_net_notional_krw": -168161000000,
+      "individual_net_notional_krw": -153318000000,
+      "estimated_reference_points": 812.081
+    },
+    {
+      "date": "2026-12-08",
+      "foreign_net_contracts": -2917,
+      "institution_net_contracts": 2784,
+      "individual_net_contracts": 168,
+      "other_net_contracts": -35,
+      "foreign_net_notional_krw": -623829000000,
+      "institution_net_notional_krw": 594015000000,
+      "individual_net_notional_krw": 36315000000,
+      "estimated_reference_points": 806.661
+    },
+    {
+      "date": "2026-12-09",
+      "foreign_net_contracts": -857,
+      "institution_net_contracts": 953,
+      "individual_net_contracts": -96,
+      "other_net_contracts": 0,
+      "foreign_net_notional_krw": -166649000000,
+      "institution_net_notional_krw": 186002000000,
+      "individual_net_notional_krw": -19433000000,
+      "estimated_reference_points": 808.794
     }
   ],
   "note": "Net traded futures notional, NOT cash investment. Derivatives might be hedges. Price-unit inferred from KRW-million trading value and futures multiplier with plausibility screen."
