@@ -1,6 +1,6 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-05T03:39:00.038788+09:00",
+  "collected_at_kst": "2026-12-10T09:24:29.203905+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
   "universe_asof": "2026-12-03",
@@ -8,9 +8,9 @@
     "in_top200": 200,
     "universe": 200,
     "latest_batch_count": 40,
-    "last_successes": 39,
+    "last_successes": 40,
     "last_failures": 0,
-    "api_calls": 115
+    "api_calls": 118
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -839,7 +839,7 @@
       "margin_qoq_pp": 0.68,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-23T19:58:50.753119+09:00"
+      "checked_at": "2026-12-10T09:23:52.914641+09:00"
     },
     "034730": {
       "status": "ok",
@@ -863,7 +863,7 @@
       "margin_qoq_pp": 0.68,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-23T19:59:02.357655+09:00"
+      "checked_at": "2026-12-10T09:23:54.006467+09:00"
     },
     "047040": {
       "status": "ok",
@@ -887,7 +887,7 @@
       "margin_qoq_pp": -1.42,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-23T19:59:13.013225+09:00"
+      "checked_at": "2026-12-10T09:23:55.134588+09:00"
     },
     "359410": {
       "status": "partial",
@@ -935,7 +935,7 @@
       "margin_qoq_pp": -1.68,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:34.293921+09:00"
+      "checked_at": "2026-12-10T09:24:01.893502+09:00"
     },
     "179880": {
       "status": "no_original_filing",
@@ -964,7 +964,7 @@
       "margin_qoq_pp": 0.71,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:35.227190+09:00"
+      "checked_at": "2026-12-10T09:24:02.763605+09:00"
     },
     "010120": {
       "status": "ok",
@@ -988,7 +988,7 @@
       "margin_qoq_pp": 1.12,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:36.454296+09:00"
+      "checked_at": "2026-12-10T09:24:03.878164+09:00"
     },
     "003490": {
       "status": "ok",
@@ -1012,7 +1012,7 @@
       "margin_qoq_pp": 7.63,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:37.647818+09:00"
+      "checked_at": "2026-12-10T09:24:04.975519+09:00"
     },
     "006110": {
       "status": "ok",
@@ -1060,7 +1060,7 @@
       "margin_qoq_pp": -0.1,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:38.547750+09:00"
+      "checked_at": "2026-12-10T09:24:05.822232+09:00"
     },
     "232680": {
       "status": "ok",
@@ -1108,7 +1108,7 @@
       "margin_qoq_pp": 0.69,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:39.755773+09:00"
+      "checked_at": "2026-12-10T09:24:06.934642+09:00"
     },
     "086280": {
       "status": "ok",
@@ -1132,7 +1132,7 @@
       "margin_qoq_pp": 0.57,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:40.814325+09:00"
+      "checked_at": "2026-12-10T09:24:08.035729+09:00"
     },
     "009540": {
       "status": "ok",
@@ -1156,7 +1156,7 @@
       "margin_qoq_pp": -0.96,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:41.765735+09:00"
+      "checked_at": "2026-12-10T09:24:08.913832+09:00"
     },
     "003670": {
       "status": "ok",
@@ -1180,7 +1180,7 @@
       "margin_qoq_pp": 5.91,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:42.679477+09:00"
+      "checked_at": "2026-12-10T09:24:09.789152+09:00"
     },
     "180640": {
       "status": "ok",
@@ -1204,7 +1204,7 @@
       "margin_qoq_pp": -8.7,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:43.877565+09:00"
+      "checked_at": "2026-12-10T09:24:10.905639+09:00"
     },
     "012330": {
       "status": "ok",
@@ -1228,7 +1228,7 @@
       "margin_qoq_pp": 0.81,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:44.795766+09:00"
+      "checked_at": "2026-12-10T09:24:11.769862+09:00"
     },
     "010950": {
       "status": "ok",
@@ -1252,7 +1252,7 @@
       "margin_qoq_pp": 3.24,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:45.724901+09:00"
+      "checked_at": "2026-12-10T09:24:12.663012+09:00"
     },
     "010060": {
       "status": "ok",
@@ -1276,7 +1276,7 @@
       "margin_qoq_pp": -4.16,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:46.781019+09:00"
+      "checked_at": "2026-12-10T09:24:13.773439+09:00"
     },
     "096770": {
       "status": "ok",
@@ -1300,7 +1300,7 @@
       "margin_qoq_pp": 0.91,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:47.979449+09:00"
+      "checked_at": "2026-12-10T09:24:14.887098+09:00"
     },
     "316140": {
       "status": "missing_financials",
@@ -1308,7 +1308,7 @@
       "code": "316140",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-24T19:41:49.045534+09:00"
+      "checked_at": "2026-12-10T09:24:15.882346+09:00"
     },
     "010170": {
       "status": "ok",
@@ -1332,7 +1332,7 @@
       "margin_qoq_pp": 2.9,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:49.962986+09:00"
+      "checked_at": "2026-12-10T09:24:16.713500+09:00"
     },
     "000720": {
       "status": "ok",
@@ -1356,7 +1356,7 @@
       "margin_qoq_pp": -0.28,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:50.911503+09:00"
+      "checked_at": "2026-12-10T09:24:17.561720+09:00"
     },
     "017670": {
       "status": "ok",
@@ -1380,7 +1380,7 @@
       "margin_qoq_pp": -0.71,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:52.171561+09:00"
+      "checked_at": "2026-12-10T09:24:18.688008+09:00"
     },
     "003160": {
       "status": "ok",
@@ -1428,7 +1428,7 @@
       "margin_qoq_pp": 0.57,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:53.977874+09:00"
+      "checked_at": "2026-12-10T09:24:19.562077+09:00"
     },
     "011070": {
       "status": "ok",
@@ -1452,7 +1452,7 @@
       "margin_qoq_pp": -2.96,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:00.055219+09:00"
+      "checked_at": "2026-12-10T09:24:21.843603+09:00"
     },
     "086790": {
       "status": "missing_financials",
@@ -1460,7 +1460,7 @@
       "code": "086790",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-25T19:44:03.805989+09:00"
+      "checked_at": "2026-12-10T09:24:24.630361+09:00"
     },
     "080220": {
       "status": "ok",
@@ -1484,7 +1484,7 @@
       "margin_qoq_pp": 4.16,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:04.681075+09:00"
+      "checked_at": "2026-12-10T09:24:25.528787+09:00"
     },
     "272210": {
       "status": "ok",
@@ -1508,7 +1508,7 @@
       "margin_qoq_pp": 2.65,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:05.707249+09:00"
+      "checked_at": "2026-12-10T09:24:26.492163+09:00"
     },
     "082740": {
       "status": "ok",
@@ -1556,7 +1556,7 @@
       "margin_qoq_pp": 4.09,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:07.530639+09:00"
+      "checked_at": "2026-12-10T09:24:27.345382+09:00"
     },
     "000810": {
       "status": "missing_financials",
@@ -1564,7 +1564,7 @@
       "code": "000810",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-25T19:44:08.581872+09:00"
+      "checked_at": "2026-12-10T09:24:28.335432+09:00"
     },
     "017900": {
       "status": "ok",
@@ -1636,7 +1636,7 @@
       "margin_qoq_pp": 1.9,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:09.491443+09:00"
+      "checked_at": "2026-12-10T09:24:29.203882+09:00"
     },
     "033780": {
       "status": "ok",
@@ -4941,7 +4941,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-11-24T19:41:24.657437+09:00"
+      "checked_at": "2026-12-10T09:23:57.644537+09:00"
     },
     "145020": {
       "status": "ok",
@@ -6069,7 +6069,7 @@
       "margin_qoq_pp": -0.36,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:26.446663+09:00"
+      "checked_at": "2026-12-10T09:23:58.468451+09:00"
     },
     "139480": {
       "status": "ok",
@@ -6141,7 +6141,7 @@
       "margin_qoq_pp": -1.66,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:27.344219+09:00"
+      "checked_at": "2026-12-10T09:23:59.304569+09:00"
     },
     "034230": {
       "status": "ok",
@@ -6333,7 +6333,7 @@
       "margin_qoq_pp": -1.01,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:31.286375+09:00"
+      "checked_at": "2026-12-10T09:24:00.159716+09:00"
     },
     "058610": {
       "status": "ok",
@@ -6357,7 +6357,7 @@
       "margin_qoq_pp": -0.35,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:32.226265+09:00"
+      "checked_at": "2026-12-10T09:24:01.035002+09:00"
     },
     "080580": {
       "status": "ok",
@@ -6533,7 +6533,7 @@
       "margin_qoq_pp": 8.17,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:00.971840+09:00"
+      "checked_at": "2026-12-10T09:24:22.704562+09:00"
     },
     "452190": {
       "status": "partial",
@@ -6661,7 +6661,7 @@
       "margin_qoq_pp": -2.54,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:44:02.756949+09:00"
+      "checked_at": "2026-12-10T09:24:23.554605+09:00"
     },
     "235980": {
       "status": "ok",
@@ -8533,7 +8533,7 @@
       "margin_qoq_pp": 3.62,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:16.963015+09:00"
+      "checked_at": "2026-12-10T09:23:56.110397+09:00"
     },
     "451250": {
       "status": "ok",
@@ -8581,7 +8581,7 @@
       "margin_qoq_pp": -20.58,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-24T19:41:18.793462+09:00"
+      "checked_at": "2026-12-10T09:23:56.965662+09:00"
     },
     "031330": {
       "status": "ok",
@@ -8711,7 +8711,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-11-25T19:43:49.307124+09:00"
+      "checked_at": "2026-12-10T09:24:20.136356+09:00"
     },
     "214150": {
       "status": "ok",
@@ -8759,7 +8759,7 @@
       "margin_qoq_pp": -0.81,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-25T19:43:51.378634+09:00"
+      "checked_at": "2026-12-10T09:24:20.977636+09:00"
     },
     "396300": {
       "status": "ok",
