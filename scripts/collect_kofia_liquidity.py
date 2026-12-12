@@ -69,7 +69,7 @@ def parse_service(rows,service,today):
     return result
 
 def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
-    """Single limited data window; bounded retries on HTTP200 *truncated* JSON only."""
+    """Single limited data window; bounded retries on timeouts and incomplete JSON."""
     if service not in SERVICES: raise ValidationError('unsupported service')
     payload={'dmSearch':{'tmpV40':'1000000','tmpV41':'1','tmpV1':'D',
              'tmpV45':start.strftime('%Y%m%d'),'tmpV46':end.strftime('%Y%m%d'),
@@ -82,7 +82,7 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
     opener=opener or urllib.request.build_opener(NoRedirect())
     for trial in range(1,4):
         try:
-            with opener.open(req,timeout=25) as response:
+            with opener.open(req,timeout=40) as response:
                 status=response.status
                 kind=response.headers.get('Content-Type','')
                 raw=response.read(800_001)
@@ -100,6 +100,10 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
         except urllib.error.HTTPError as e:
             # Access controls (especially 403 and 429) are never retried or bypassed.
             raise ValidationError(f'{service}/{start}:{end}: HTTP {e.code}, stop; no bypass') from e
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if not isinstance(getattr(exc,'reason',exc), TimeoutError) or trial>=2:
+                raise
+            sleeper(3)
         except (UnicodeError,json.JSONDecodeError,ValueError) as e:
             if trial>=3: raise ValidationError(f'{service}/{start}:{end}: malformed/truncated JSON after {trial} bounded attempts: {str(e)[:160]}') from e
             print(f'KOFIA {service} {start}..{end} partial response; bounded retry {trial}/2: {str(e)[:90]}',flush=True)
