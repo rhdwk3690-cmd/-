@@ -1,0 +1,39 @@
+name: Test ETF and breadth
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pulse_ui.py','.github/workflows/test_pulse.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q streamlit pandas plotly
+      - run: |
+          python - <<'PY'
+          import pandas as pd
+          from pulse_ui import daily, series, alert
+          from streamlit.testing.v1 import AppTest
+          dates=pd.bdate_range('2026-11-02',periods=25)
+          h={str(d.date()):{'KOSPI':[800-i,500+i,50,10+i,100]} for i,d in enumerate(dates)}
+          df=series(h,'KOSPI')
+          p=pd.DataFrame({'Close':range(100,125)},index=dates)
+          assert alert(df,p)[0]=='쏠림 경고'
+          assert alert(df,p.iloc[:-1]) is None
+          assert alert(df,p.iloc[::-1].reset_index(drop=True).set_index(dates))[0]=='괴리 조건 미충족'
+          data={'a':{'1':['A',1000,10000,123]},'b':{'1':['A',1100,10000,456],'2':['B',1,10,0]},'c':{'1':['A',1000,10000,12]}}
+          out=daily(data)
+          assert out.iloc[0,4]==0.01 and pd.isna(out.iloc[1,4]) and out.iloc[-1,4]==-0.01
+          for expr in ['show_risk({})','show_etf()']:
+              app=AppTest.from_string('from pulse_ui import show_risk,show_etf\n'+expr,default_timeout=35).run()
+              assert not app.exception,app.exception
+              print(expr,'PASS',len(app.metric))
+          PY
