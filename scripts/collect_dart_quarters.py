@@ -166,7 +166,7 @@ class Dart:
         for item in root.findall('.//list'):
             ticker=(item.findtext('stock_code') or '').strip()
             corp=(item.findtext('corp_code') or '').strip()
-            if re.fullmatch(r'\d{6}',ticker) and re.fullmatch(r'\d{8}',corp):
+            if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]',ticker) and re.fullmatch(r'\d{8}',corp):
                 if ticker in mapping and mapping[ticker]!=corp:amb.add(ticker)
                 mapping[ticker]=corp; names[ticker]=(item.findtext('corp_name') or '').strip()
         for t in amb:mapping.pop(t,None)
@@ -246,7 +246,7 @@ def load_top200():
     data=json.loads(TOP_FILE.read_text(encoding='utf-8'))
     if data.get('status')!='verified' or len(data.get('top200',[]))!=200:
         raise ValueError('TOP200 검증 파일을 읽을 수 없음')
-    return {str(item['ticker']):item['name'] for item in data['top200'] if re.fullmatch(r'\d{6}',str(item.get('ticker','')))}
+    return {str(item['ticker']):item['name'] for item in data['top200'] if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]',str(item.get('ticker','')))}
 
 
 def main():
@@ -258,8 +258,13 @@ def main():
         if src.get('source')=='OpenDART official periodic financial statements':
             old=src.get('rows') or {}
     manu=[x.strip() for x in os.environ.get('STOCK_CODES','').split(',') if x.strip()]
+    if os.environ.get('ONLY_MISSING')=='1':
+        manu=[k for k in top if k not in old][:40]
+        if not manu:
+            print('No new TOP200 companies')
+            return
     if manu:
-        if len(manu)>40 or any(not re.fullmatch(r'\d{6}',x) for x in manu):raise ValueError('STOCK_CODES에는 6자리 종목코드 최대 40개 입력')
+        if len(manu)>40 or any(not re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]',x) for x in manu):raise ValueError('STOCK_CODES에는 6자리 종목코드 최대 40개 입력')
         selection=list(dict.fromkeys(manu))
     else:
         # The 40 is a *daily batch size*, NOT a universe cap. Rotate across all TOP200.
