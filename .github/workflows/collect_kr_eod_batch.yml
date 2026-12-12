@@ -1,5 +1,8 @@
 name: "KR EOD: TOP200 and stock investor flows (18:35 KST)"
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/collect_kr_eod_batch.yml', 'scripts/collect_kr_flow.py']
   workflow_dispatch:
   schedule:
     # Only TOP200 and per-stock investor flow, KST 18:35 = UTC 09:35.
@@ -29,7 +32,9 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/collect_kr_flow.py
-          python scripts/collect_investor_flow.py
+          if [ "$GITHUB_EVENT_NAME" != push ]; then
+            python scripts/collect_investor_flow.py
+          fi
       - name: Report actual source dates
         if: always()
         shell: bash
