@@ -1,0 +1,37 @@
+name: Prepare KRX walk-forward history
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/bt_quotes.py', '.github/workflows/bt_quotes.yml']
+permissions:
+  contents: read
+jobs:
+  quotes:
+    strategy:
+      fail-fast: false
+      matrix:
+        market: [KOSPI, KOSDAQ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/${{ matrix.market }}
+          key: walk-v1-${{ matrix.market }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: walk-v1-${{ matrix.market }}-
+      - run: pip install -q requests
+      - run: python scripts/bt_quotes.py ${{ matrix.market }}
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: bt-cache/${{ matrix.market }}
+          key: walk-v1-${{ matrix.market }}-${{ github.run_id }}-${{ github.run_attempt }}
