@@ -32,10 +32,8 @@ def cashflow():
         '선물·현물 괴리: 매매대금과 순포지션의 차이 구분'])
 
 def etfs():
-    placeholder('📦 ETF 분석','기존 종합 상황판의 ETF 거래활동 오실레이터는 계속 이용할 수 있습니다.',[
-        'ETF 설정·환매 / 상장좌수 / NAV 기반 실제 자금 흐름',
-        'ETF 투자자별 순매수와 거래활동 신호 분리',
-        '섹터 ETF 자금 흐름 및 상대강도 순위'])
+    from pulse_ui import show_etf
+    show_etf()
 
 def top200():
     placeholder('📊 거래대금 TOP 200','ETF·ETN 제외 한국 주식 거래대금 상위 종목을 분석할 예정입니다.',[
@@ -367,6 +365,12 @@ def market_signal():
                 errors[name] = str(exc)
     for name, msg in errors.items():
         st.warning(f'{name}: 조회 실패 — {msg}')
+
+    try:
+        from pulse_ui import show_risk
+        show_risk(datasets)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        st.warning(f'시장 쏠림 판정 보류 · {exc}')
 
     # Gate every user-facing DD/FTD signal on the same independent audit.
     from market_signal_qa import assess_market_signal
