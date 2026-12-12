@@ -36,4 +36,10 @@ jobs:
               app=AppTest.from_string('from pulse_ui import show_risk,show_etf\n'+expr,default_timeout=35).run()
               assert not app.exception,app.exception
               print(expr,'PASS',len(app.metric))
+              if expr.startswith('show_etf'):
+                  assert len(app.metric)>=3 and len(app.dataframe)==1
+                  app.text_input[0].set_value('반도체').run()
+                  assert not app.exception and len(app.dataframe)==1
+              else:
+                  assert len(app.expander)==2
           PY
