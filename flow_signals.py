@@ -42,7 +42,7 @@ def summarize_snapshot(ranking: dict, flow: dict) -> dict:
     if not isinstance(ranked, list) or len(ranked) != 200:
         raise ValueError('TOP200의 종목 수가 200개가 아닙니다')
     codes = [str(x.get('ticker', '')) for x in ranked]
-    if len(set(codes)) != 200 or any(not re.fullmatch(r'\d{6}', x) for x in codes):
+    if len(set(codes)) != 200 or any(not re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]', x) for x in codes):
         raise ValueError('TOP200 코드가 중복되거나 비정상입니다')
     fp = hashlib.sha256((day + '|' + ','.join(codes)).encode('utf-8')).hexdigest()
     if flow.get('fingerprint') != fp:
