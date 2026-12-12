@@ -48,11 +48,17 @@ def load_top():
 def load_flow():
     if not FLOW_FILE.exists():
         return None
-    return json.loads(FLOW_FILE.read_text(encoding='utf-8'))
+    data = json.loads(FLOW_FILE.read_text(encoding='utf-8'))
+    if 'maedong' in str(data.get('source', '')).lower():
+        raise ValueError(f"종목별 수급은 공식 자료 연결 대기 중입니다. 기존 매동 자료({data.get('date', '-')})는 제외했습니다.")
+    return data
 
 
 def get_snapshot(df, meta):
-    flow = load_flow()
+    try:
+        flow = load_flow()
+    except (ValueError, OSError) as exc:
+        return {}, str(exc), None
     if not flow:
         return {}, '수급 파일이 없습니다. GitHub Actions의 수급 수집 작업을 확인해 주세요.', None
     codes = df['ticker'].tolist()
@@ -77,7 +83,7 @@ def prepare():
     try:
         days_behind=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(meta['date'])).days
         if days_behind>0:
-            st.warning(f'TOP200 거래대금/종목별 수급은 {meta["date"]} 원자료 기준 ({days_behind}일 전). 당일 수급으로 오인하지 마세요. KRX 최신 공시 데이터와 혼합하지 않습니다.')
+            st.warning(f'TOP200 거래대금은 {meta["date"]} 원자료 기준 ({days_behind}일 전). 당일 수급으로 오인하지 마세요. KRX 최신 공시 데이터와 혼합하지 않습니다.')
     except (KeyError,TypeError,ValueError):
         st.warning('TOP200 자료 기준일 확인 실패')
     if issue:
@@ -97,6 +103,7 @@ def prepare():
     foreign = mapped('foreign_net_krw')
     institution = mapped('institution_net_krw')
     personal = mapped('individual_net_krw')
+    frame['거래대금 기준일'] = meta['date']
     frame['수급 기준일'] = frame['ticker'].map(lambda code: (records.get(code) or {}).get('date'))
     valid_date = frame['수급 기준일'].eq(meta['date'])
     foreign = foreign.where(valid_date)
@@ -348,7 +355,7 @@ def top200():
     if sort_col:
         frame = frame.sort_values(sort_col, ascending=False, na_position='last', kind='stable')
     # 정렬 및 검색해도 최초 TOP200 거래대금 순위는 그대로 보존한다.
-    cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '수급 기준일', '확인상태',
+    cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '거래대금 기준일', '수급 기준일', '확인상태',
             '외국인 순매수(억)', '기관 순매수(억)', '개인 순매수(억)', '수급 합계(억)', '외국인 강도(%)',
             '기관 강도(%)', '수급강도(%)', '수급 분류']
     st.dataframe(frame[cols], hide_index=True, use_container_width=True,
