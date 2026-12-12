@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, review/dashboard-dec12]
-    paths: ['app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','*_ui.py','flow_pages.py','miner_volume.py']
+    paths: ['scripts/test_dashboard_views.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','*_ui.py','flow_pages.py','miner_volume.py']
 permissions:
   contents: read
 jobs:
