@@ -1,0 +1,100 @@
+"""Local dated evidence. No account data is sent or persisted here."""
+import json
+from pathlib import Path
+from datetime import date,datetime
+from zoneinfo import ZoneInfo
+import streamlit as st
+import pandas as pd
+
+DATA=Path(__file__).resolve().parent/'data'
+SOURCE='KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목'
+
+@st.cache_data(show_spinner=False,ttl=300)
+def _load(path,stamp):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def saved(name):
+    path=DATA/(name+'.json')
+    try:
+        value=_load(path,path.stat().st_mtime_ns)
+        return value if isinstance(value,dict) else {}
+    except (OSError,ValueError):
+        return {}
+
+def combined(h):
+    rows=[]
+    for day,pair in sorted(h.items()):
+        if date.fromisoformat(day).weekday()>=5: raise ValueError('주말 자료')
+        a,b=pair['KOSPI'],pair['KOSDAQ']
+        if any(len(x)!=5 or any(type(v)!=int or v<0 for v in x) or sum(x[:3])<350 or not 0<x[3]<=x[4] for x in (a,b)):
+            raise ValueError('시장 폭 원자료 불일치')
+        up,down,flat=[a[i]+b[i] for i in range(3)]
+        rows.append(dict(date=day,up=up,down=down,flat=flat,universe_total=up+down+flat))
+    if len(rows)<20: raise ValueError('20거래일 부족')
+    last=rows[-20:]
+    up=sum(x['up'] for x in last)
+    down=sum(x['down'] for x in last)
+    if not down: raise ValueError('하락 합계 0')
+    return dict(status='verified',source=SOURCE,unit='stocks',history=rows,latest_date=last[-1]['date'],
+                adr20=dict(days=20,start_date=last[0]['date'],end_date=last[-1]['date'],
+                           up_sum=up,down_sum=down,value_pct=round(100*up/down,2)))
+
+def portfolio_breadth(curve):
+    try:
+        h=saved('pulse_breadth')
+        dates=sorted(h)[-25:]
+        if len(dates)<25 or list(curve.index[-25:].strftime('%Y-%m-%d'))!=dates:
+            st.caption('계좌와 KRX 시장 폭의 최근 25거래일이 일치하지 않아 쏠림 비교를 보류합니다.')
+            return
+        if (datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(dates[-1])).days not in range(5):
+            st.caption('계좌 쏠림 비교 보류 · 시세 지연')
+            return
+        old=combined({k:h[k] for k in dates[:-5]})['adr20']['value_pct']
+        now=combined(h)['adr20']['value_pct']
+        ret=100*(curve.iloc[-1]/curve.iloc[-6]-1)
+        st.write(f'5거래일 포트폴리오 {ret:+.2f}% · 전체 시장 ADR20 {old:.2f} → {now:.2f}')
+        if ret>0 and now<old:
+            st.warning('포트폴리오는 올랐지만 ADR20은 하락했습니다. 상위 보유 종목 비중과 동반 하락 위험을 확인하세요.')
+    except (KeyError,TypeError,ValueError):
+        st.caption('계좌 쏠림 비교 보류 · 시장 폭 확인 필요')
+
+def quality_rows():
+    today=datetime.now(ZoneInfo('Asia/Seoul')).date()
+    rank=saved('kr_flow')
+    anchor=rank.get('date') if rank.get('status')=='verified' else None
+    rows=[]
+    def add(label,day,note,match=True,limit=4):
+        try:
+            age=(today-date.fromisoformat(day)).days
+            state='미래 날짜' if age<0 else '지연' if age>limit else '기준일 다름' if match and day!=anchor else '확인'
+        except (TypeError,ValueError):
+            state='미확인'
+        rows.append({'자료':label,'기준일':day or '—','상태':state,'범위와 출처':note})
+    add('거래대금 TOP200',anchor,rank.get('source','출처 미확인'))
+    u=rank.get('unified') or {}
+    add('통합 거래대금',u.get('source_nxt_day') if u.get('status')=='verified_partial_nxt_sessions' else None,'KRX + NXT 정규·종가 · 대량·바스켓 제외')
+    for key,label in [('pulse_breadth','시장 폭'),('pulse_etf','ETF'),('krx_indices','지수 거래량')]:
+        hist=saved(key)
+        add(label,max(hist,default=None),f'KRX · {len(hist)}일 저장')
+    k=saved('kr_kofia_liquidity')
+    add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)
+    dart=saved('kr_dart_quarters')
+    codes={r.get('ticker') for r in rank.get('top200',[])}
+    results=[v.get('status') for k,v in (dart.get('rows') or {}).items() if k in codes and isinstance(v,dict)]
+    good,part=results.count('ok'),results.count('partial')
+    add('분기실적 대상 선정',dart.get('universe_asof'),f'OpenDART · 확인 {good} · 일부 {part} · 미확인 {len(codes)-good-part} · 공시일은 종목별 확인')
+    for name,title in [('kr_market_total_flow','시장 현물'),('kr_futures_flow','선물')]:
+        obj=saved(name)
+        add(title,obj.get('latest_date'),obj.get('source','출처 미확인')+' · 비공식 자료')
+        if not str(obj.get('source','')).startswith('KRX '): rows[-1]['상태']='비공식 제외'
+    obj=st.session_state.get('krx_import') or {}
+    add('종목별 수급',obj.get('date'),f'KRX CSV · 세션 내 {obj.get("complete_codes",0)}개 확인' if obj else '자동 연동 대기 · TOP 200에서 CSV 불러오기')
+    return pd.DataFrame(rows)
+
+def panel():
+    table=quality_rows()
+    problems=table[table['상태']!='확인']
+    with st.expander(f'데이터 기준일 확인 · 점검 필요 {len(problems)}건'):
+        st.caption('거래일과 비공식 수급 출처를 구분합니다. 거래대금 자료일과 다르거나 4일 초과(금투협 5일 초과) 시 표시합니다. 휴장일도 포함합니다.')
+        st.dataframe(table,hide_index=True,use_container_width=True)
+        st.download_button('자료 현황 CSV',table.to_csv(index=False).encode('utf-8-sig'),'data_status.csv','text/csv',key='data_health')

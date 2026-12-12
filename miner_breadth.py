@@ -168,10 +168,19 @@ def load_adr20():
 
 def show_market_breadth():
     st.markdown('#### 🌐 전체 시장 폭 · 종목 수 기준')
-    st.caption('지수의 등락률이 아니라 몇 개 종목이 상승했는지를 봅니다. 코스피·코스닥 당일 수치와 전체시장 ADR20은 공급처와 기준일이 다를 수 있습니다.')
+    st.caption('지수의 등락률이 아니라 몇 개 종목이 상승했는지를 봅니다. 시장별 등락 종목 수와 통합 ADR20은 같은 KRX 주식 자료를 사용합니다.')
     try:
-        market, date = load_daily_breadth()
-        st.markdown(f'**KOSPI·KOSDAQ 당일 상승·하락 종목 수** · 자료일 {date} (T+1 확정 종가)')
+        from dashboard_quality import saved
+        h=saved('pulse_breadth')
+        date=max(h)
+        records=[]
+        for name in ['KOSPI','KOSDAQ']:
+            up,down,flat,_,_=h[date][name]
+            total=up+down+flat
+            if total<=0: raise ValueError('유효 표본 없음')
+            records.append({'시장':name,'상승':up,'하락':down,'보합':flat,'대상 종목':total,'상승 비중(%)':100*up/total})
+        market=pd.DataFrame(records)
+        st.markdown(f'**KOSPI·KOSDAQ 당일 상승·하락 종목 수** · 자료일 {date} (KRX 종가)')
         cols = st.columns(2)
         for col, row in zip(cols, market.to_dict('records')):
             with col:
@@ -185,7 +194,7 @@ def show_market_breadth():
                             paper_bgcolor='#101a28', plot_bgcolor='#101a28',
                             font=dict(color='#dae8f5'), legend=dict(orientation='h',y=1.14))
         st.plotly_chart(chart, use_container_width=True)
-        st.caption('자료: aikstockdata (금융위원회 공공데이터 기반). 영리 재배포 불가 · 비상업적 개인 연구용.')
+        st.caption('KRX 주식 일별 매매정보 · 거래대금 0인 종목 제외')
         st.download_button('📥 시장별 상승·하락 종목 수 CSV', market.to_csv(index=False).encode('utf-8-sig'),
                            'miner_breadth_daily.csv', mime='text/csv', key='miner_breadth_daily_csv')
     except (requests.RequestException, ValueError, KeyError, pd.errors.ParserError) as exc:
@@ -194,5 +203,6 @@ def show_market_breadth():
     from market_signal_adr_ui import show_adr_history
     show_adr_history(compact=False)
     from miner_ma_breadth import show_ma_breadth
-    show_ma_breadth()
+    if st.checkbox('이동평균선 위 종목 비중 추가 조회 · 별도 자료',key='extra_ma_breadth'):
+        show_ma_breadth()
     st.caption('ADR20은 현재 주가의 방향을 알려주는 종목 수 비율이며 투자 판단·추세 전환을 보장하지 않습니다. KRX 공식 ADR이 아닌 공개 자료 기반 자체 산출입니다.')

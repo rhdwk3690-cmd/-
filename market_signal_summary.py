@@ -48,7 +48,7 @@ def show_price(datasets,states,oneil_market_state):
             continue
         ftd_text=audit['ftd'] or '현재 유효 없음'
         st.caption(f'{name}: 검증된 유효 DD {audit["dd_count"]}회 · FTD {ftd_text} · 상태 {audit["market_status"]} · 거래량 연속 80일 검증')
-    st.caption('DD·FTD는 광부 자체 지수 가격·거래량 규칙. 네이버 지수 거래량은 야후 종가와 날짜 대조했으나 KRX/IBD 공식 신호가 아닙니다.')
+    st.caption('DD·FTD는 광부 자체 지수 가격·거래량 규칙. KRX 지수 일별 자료를 자체 분석하며 KRX·IBD 공식 신호가 아닙니다.')
 
 def show_official_liquidity():
     st.markdown('**💰 공식 증시 자금 · 예탁금·신용융자**')
@@ -57,6 +57,9 @@ def show_official_liquidity():
         st.warning('금융투자협회 공식 검증 자료 미확보. 비공식 자료로 공식 잔고를 대신 표시하지 않습니다.')
         return
     h=obj['history'];last=h[-1]
+    if not 0 <= (datetime.now(KST).date()-date.fromisoformat(last['date'])).days <= 5:
+        st.warning(f'금투협 {last["date"]} 기준 · 지연으로 현재 비교 보류')
+        return
     if any(type(last.get(k)) is not int or last[k]<=0 for k in ('deposit_million_krw','credit_million_krw')):
         st.warning('금투협 공식 금액 형식 검증 실패');return
     d=last['deposit_million_krw']/1_000_000
@@ -77,8 +80,8 @@ def show_official_liquidity():
 def show_flows():
     st.markdown('**🏦 전체 현물·선물 외국인 수급**')
     spot=read_dated('data/kr_market_total_flow.json','verified')
-    if not spot:
-        st.info('시장 전체 현물 자료를 검증할 수 없습니다.');return
+    if not spot or not str(spot.get('source','')).startswith('KRX '):
+        st.info('공식 현물·선물 자료 연결 대기 중입니다. 비공식 수치는 이 요약에서 제외했습니다.');return
     s=spot['history'][-1]
     try:
         f=sum(s[m]['foreign_net_krw'] for m in ('KOSPI','KOSDAQ'))
@@ -88,7 +91,7 @@ def show_flows():
     st.metric('전체 현물 외국인 순매수',f'{f/1e8:+,.0f}억원')
     st.caption(f'코스피+코스닥 {s["date"]} 기준 · 현물 거래대금')
     fut=read_dated('data/kr_futures_flow.json','verified')
-    if fut is None or fut.get('unit')!='contracts':
+    if fut is None or not str(fut.get('source','')).startswith('KRX ') or fut.get('unit')!='contracts':
         st.caption('선물 원자료 미확보');return
     v=fut['history'][-1]
     if v['date']!=s['date']:

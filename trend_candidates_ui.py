@@ -37,7 +37,7 @@ def load_stock_names():
         source_date = str(obj.get("date") or "미확인")
         for row in obj["top200"]:
             code, market, name = str(row.get("ticker") or ""), row.get("market"), str(row.get("name") or "").strip()
-            if not re.fullmatch(r"\d{6}", code) or market not in ("KOSPI", "KOSDAQ") or not name:
+            if not re.fullmatch(r"[0-9]{4}[0-9A-Z][0-9]", code) or market not in ("KOSPI", "KOSDAQ") or not name:
                 continue
             symbol = code + (".KS" if market == "KOSPI" else ".KQ")
             if symbol in by_symbol:
@@ -61,11 +61,11 @@ def resolve_symbols(raw: str, by_symbol: dict, by_code: dict, by_name: dict):
     found = {}
     for token in tokens:
         up = token.upper()
-        if re.fullmatch(r"\d{6}\.(KS|KQ)", up):
+        if re.fullmatch(r"[0-9]{4}[0-9A-Z][0-9]\.(KS|KQ)", up):
             symbol = up
             if symbol[:6] in by_code and symbol not in by_code[symbol[:6]]:
                 raise ValueError(f"{token}: 시장 구분(.KS/.KQ)이 종목명 목록과 일치하지 않습니다.")
-        elif re.fullmatch(r"\d{6}", token):
+        elif re.fullmatch(r"[0-9]{4}[0-9A-Z][0-9]", token):
             matches = by_code.get(token, [])
             if len(matches) != 1:
                 raise ValueError(f"{token}: 시장 구분을 확인할 수 없습니다. 000000.KS 또는 .KQ를 입력하세요.")
@@ -95,6 +95,8 @@ def analyze_pair(symbol: str, stock: pd.DataFrame, benchmark: pd.DataFrame, adx_
     if len(common) < 61:
         raise ValueError(f"{symbol}: 지수와 공통 거래일 61개 미만")
     asof = common.index[-1]
+    if not common.index[-61:].equals(benchmark.loc[:asof].index[-61:]):
+        raise ValueError(f'{symbol}: 비교지수 최근 61거래일 중 가격 누락')
     last = stock.loc[:asof].copy()
     if len(last) < 90:
         raise ValueError(f"{symbol}: DI·ADX 계산에 필요한 90거래일 미만")

@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-RULE_VERSION = 'experiment-v1-2026-11'
+RULE_VERSION = 'experiment-v2-krx-2026-12'
 
 
 def _date(value: Any):
@@ -26,7 +26,7 @@ def verified_adr20(obj: dict | None, *, as_of: date) -> tuple[dict | None, str]:
     try:
         if not isinstance(obj, dict) or obj.get('status') != 'verified':
             return None, '검증된 ADR20 저장 파일이 없습니다'
-        if obj.get('unit') != 'stocks' or obj.get('source') != 'maedong.kr public market breadth (KOSPI+KOSDAQ combined)':
+        if obj.get('unit') != 'stocks' or obj.get('source') != 'KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목':
             return None, 'ADR20 원자료의 출처 또는 종목 수 단위를 검증하지 못했습니다'
         h = obj['history']
         if not isinstance(h, list) or len(h) < 20:
@@ -36,10 +36,8 @@ def verified_adr20(obj: dict | None, *, as_of: date) -> tuple[dict | None, str]:
             return None, 'ADR20의 일별 날짜가 중복되거나 정렬되지 않았습니다'
         if str(days[-1]) != obj.get('latest_date'):
             return None, 'ADR20 최종 날짜가 저장된 메타데이터와 다릅니다'
-        if days[-1] > as_of:
-            return None, 'ADR20이 지수 가격보다 미래 날짜입니다'
-        if (as_of-days[-1]).days > 7:
-            return None, 'ADR20이 지수 가격보다 7일 넘게 지연되어 있습니다'
+        if days[-1] != as_of:
+            return None, 'ADR20과 지수의 거래일이 다릅니다'
         recent = h[-20:]
         for row in recent:
             nums = [row.get(k) for k in ('up', 'down', 'flat', 'universe_total')]

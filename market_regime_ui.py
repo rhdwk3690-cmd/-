@@ -26,9 +26,13 @@ def _sources_info():
         h=k['history'];x=h[-1]
         if isinstance(x.get('deposit_million_krw'),int) and isinstance(x.get('credit_million_krw'),int) and x['deposit_million_krw']>0:
             dep=x['deposit_million_krw']/1e6;cred=x['credit_million_krw']/1e6
+            age=(datetime.now(KST).date()-datetime.fromisoformat(x['date']).date()).days
+            if age<0 or age>5:
+                st.warning(f'금투협 공식 자료 기준일 {x["date"]} · 지연으로 비교 보류')
+                return
             st.caption(f'금투협 공식 증시 자금 **{x["date"]}** · 예탁금 {dep:.2f}조 · 신용 {cred:.2f}조 · 신용/예탁 {cred/dep*100:.1f}%')
     spot=_json('data/kr_market_total_flow.json')
-    if spot and spot.get('status')=='verified' and spot.get('history'):
+    if spot and str(spot.get('source','')).startswith('KRX ') and spot.get('status')=='verified' and spot.get('history'):
         x=spot['history'][-1]
         try:
             f=x['KOSPI']['foreign_net_krw']+x['KOSDAQ']['foreign_net_krw']
@@ -53,8 +57,9 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
                     quality_reports[name] = assess_market_signal(datasets[name], oneil_market_state)
                 except Exception as exc:
                     quality_reports[name] = {'status':'withheld', 'reason':type(exc).__name__}
+    from market_signal_adr_ui import read_adr
     result = classify_environment(
-        states, quality_reports, _json('data/kr_market_adr20.json'),
+        states, quality_reports, read_adr()[0],
         today=datetime.now(KST).date())
     icon = {
         'defensive':'🛡️', 'watch':'👀', 'conditional':'🧪',

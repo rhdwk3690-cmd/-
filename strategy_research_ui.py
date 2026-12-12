@@ -55,7 +55,11 @@ def render():
     a,b,c = st.columns(3)
     a.metric('기준 H1 평균 순수익률', f'{baseline["평균 순수익률(%)"]:+.2f}%')
     b.metric('기준 H1 승률', f'{baseline["승률(%)"]:.1f}%')
-    c.metric('재무자료 확인', '135 / 143', help='2022~2026년 전체 H1 신호의 94.41%에 OpenDART 재무정보 매칭')
+    c.metric('선택 기간 재무 확인', f'{int(baseline["발생 신호"])} / {int(view.loc[view["실험군"]=="H1 전체","발생 신호"].iloc[0])}')
+    view['기준 대비 평균(%p)']=(view['평균 순수익률(%)']-baseline['평균 순수익률(%)']).round(3)
+    view['기준 대비 중앙값(%p)']=(view['중앙값(%)']-baseline['중앙값(%)']).round(3)
+    view['미평가 건수']=view['발생 신호']-view['평가 완료']
+    st.caption('차이는 선택한 기간의 H1 재무확인 그룹 대비입니다. 미평가 건수는 수익률 집계에서 제외됩니다.')
     chart = view.loc[view['실험군'].isin(['H1 재무확인','H2-A 매출성장','H2-B 이익률개선','H2-C 동시충족']),
                      ['실험군','평균 순수익률(%)']].set_index('실험군')
     st.markdown('#### 진입 후 평균 수익률 비교')

@@ -83,14 +83,14 @@ def stock_catalog():
                 code = str(item.get('ticker', '')).zfill(6)
                 market = item.get('market')
                 name = str(item.get('name', '')).strip()
-                if re.fullmatch(r'\d{6}', code) and market in ('KOSPI', 'KOSDAQ') and name:
+                if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]', code) and market in ('KOSPI', 'KOSDAQ') and name:
                     ticker = code + ('.KS' if market == 'KOSPI' else '.KQ')
                     catalog.setdefault(normalize(name), set()).add((name, ticker))
                     code_map[code] = ticker
         except (OSError, ValueError, TypeError):
             pass
     for name, ticker in KNOWN.items():
-        if re.fullmatch(r'\d{6}\.(KS|KQ)', ticker):
+        if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]\.(KS|KQ)', ticker):
             code_map.setdefault(ticker[:6], ticker)
     return catalog, code_map
 
@@ -104,9 +104,9 @@ def resolve_stock(raw, catalog, code_map):
         if len(tickers) == 1:
             return next(iter(tickers)), None
         return None, f'{raw}: 같은 이름의 종목이 여러 개입니다. 코드를 입력해 주세요.'
-    if re.fullmatch(r'\d{6}\.(KS|KQ)', raw, flags=re.I):
+    if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]\.(KS|KQ)', raw, flags=re.I):
         return raw.upper(), None
-    if re.fullmatch(r'\d{6}', raw):
+    if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]', raw):
         if raw in code_map:
             return code_map[raw], None
         return None, f'{raw}: 시장 구분이 필요합니다. .KS 또는 .KQ를 붙여 주세요.'
@@ -202,15 +202,19 @@ try:
     if len(prices) < 65:
         st.error('공통 거래일이 65일 미만입니다. 분석할 수 없습니다.')
         st.stop()
+    if not np.isfinite(prices.to_numpy()).all() or (prices<=0).any().any():
+        raise ValueError('0 이하 또는 유효하지 않은 가격이 있습니다.')
     returns = prices.pct_change(fill_method=None).dropna()
     weights = df.set_index('티커')['비중(%)'].div(100)
     portfolio_returns = sum(returns[t] * float(weights[t]) for t in tickers)
-    curve = (1 + portfolio_returns).cumprod()
-    benchmark_curve = (1 + returns[benchmark]).cumprod()
+    initial=pd.Series([1.0],index=prices.index[:1])
+    curve=pd.concat([initial,(1+portfolio_returns).cumprod()])
+    benchmark_curve=pd.concat([initial,(1+returns[benchmark]).cumprod()])
     drawdown = curve / curve.cummax() - 1
     mdd = float(drawdown.min())
     annual_vol = float(portfolio_returns.std() * np.sqrt(252))
-    hhi = float((weights ** 2).sum())
+    invested=weights.loc[tickers]
+    hhi = float(((invested/invested.sum()) ** 2).sum())
     latest_date = prices.index[-1].date()
     age = (pd.Timestamp.now(tz='Asia/Seoul').date() - latest_date).days
 
@@ -219,8 +223,12 @@ try:
     k[0].metric('시세 기준일', str(latest_date))
     k[1].metric('과거 최대 낙폭 (MDD)', f'{mdd:.1%}')
     k[2].metric('연환산 변동성', f'{annual_vol:.1%}')
-    k[3].metric('최대 종목 비중', f'{weights.max():.0%}')
-    k[4].metric('집중도 HHI', f'{hhi:.3f}')
+    k[3].metric('최대 종목 비중', f'{invested.max():.1%}')
+    k[4].metric('투자분 HHI', f'{hhi:.3f}')
+    st.caption(f'현재 고점 대비 {drawdown.iloc[-1]:.2%} · 현금 {weights.get("CASH",0):.1%} · 최대 종목은 총자산 기준, HHI는 현금 제외 투자분의 비중 제곱합입니다.')
+    if all(t.endswith(('.KS','.KQ')) for t in tickers):
+        from dashboard_quality import portfolio_breadth
+        portfolio_breadth(curve)
     if age > 3:
         st.warning(f'마지막 공통 시세가 {age}일 전입니다. 최신 판단에 사용하지 마세요.')
     if mdd <= -warning_limit / 100:

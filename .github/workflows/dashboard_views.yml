@@ -1,0 +1,21 @@
+name: Dashboard page regression tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, review/dashboard-dec12]
+    paths: ['app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','*_ui.py','flow_pages.py','miner_volume.py']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - run: python scripts/test_dashboard_views.py
