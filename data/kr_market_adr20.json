@@ -403,7 +403,7 @@
     }
   ],
   "provisional_adr20": null,
-  "collected_at_kst": "2026-12-12T08:55:12.852717+09:00",
+  "collected_at_kst": "2026-12-12T09:38:09.538626+09:00",
   "notice": "Free public non-KRX source; the earliest/backfilled dates were not independently reconciled against KRX. Holidays absent, not zero-filled. No intraday provisional.",
   "skipped_or_invalid_dates": []
 }
