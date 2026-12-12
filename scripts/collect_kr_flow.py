@@ -70,7 +70,7 @@ def validate_universe(rows: list[dict], label: str) -> list[dict]:
     counts = {"KOSPI": 0, "KOSDAQ": 0}
     for row in rows:
         code = row["ticker"]
-        if not re.fullmatch(r"\d{6}", code):
+        if not re.fullmatch(r"[0-9]{4}[0-9A-Z][0-9]", code):
             raise DataValidationError(f"{label}: 종목코드 오류: {code}")
         if code in code_set:
             raise DataValidationError(f"{label}: 종목코드 중복: {code}")
@@ -104,7 +104,7 @@ def official(day: str, key: str, session: requests.Session) -> list[dict]:
             # KRX Open API daily trade schema: ISU_CD (ISU_SRT_CD is an optional alias).
             raw_code = str(item.get("ISU_SRT_CD") or item.get("ISU_CD") or "").strip()
             code = raw_code[1:] if len(raw_code) == 7 and raw_code.startswith("A") else raw_code
-            if not re.fullmatch(r"\d{6}", code):
+            if not re.fullmatch(r"[0-9]{4}[0-9A-Z][0-9]", code):
                 continue
             volume = integer(item.get("ACC_TRDVAL"), "ACC_TRDVAL")
             close = integer(item.get("TDD_CLSPRC"), "TDD_CLSPRC")
@@ -143,7 +143,7 @@ def parse_aik_stock_csv(csv_bytes: bytes, index: dict, today: dict, now_day: dat
         if record_date != date_index:
             raise DataValidationError(f"CSV 기준일 혼합: {record_date} != {date_index}")
         code = str(item.get("종목코드") or "").strip().zfill(6)
-        if not re.fullmatch(r"\d{6}", code) or code in all_codes:
+        if not re.fullmatch(r"[0-9]{4}[0-9A-Z][0-9]", code) or code in all_codes:
             raise DataValidationError(f"CSV 종목코드 중복/형식 오류: {code}")
         all_codes.add(code)
         market = str(item.get("mrktCtg") or "").strip().upper()
