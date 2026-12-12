@@ -1,0 +1,32 @@
+name: Check KRX investor data availability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check_krx_investors.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -q requests
+          python - <<'PY'
+          import requests, json
+          day=json.load(open('data/kr_flow.json'))['date'].replace('-','')
+          r=requests.post('https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd',
+             data=dict(bld='dbms/MDC/STAT/standard/MDCSTAT02401',strtDd=day,endDd=day,mktId='STK',invstTpCd='9000',money='1',share='1',locale='ko_KR'),
+             timeout=40)
+          print(day,r.status_code,r.headers.get('Content-Type'),len(r.content))
+          if r.text.strip() in ('LOGOUT','LOGOUT!','DENIED'): print(r.text.strip())
+          r.raise_for_status()
+          d=r.json()
+          print(list(d),len(d.get('output',[])))
+          assert d.get('output')
+          print(list(d['output'][0]))
+          PY
