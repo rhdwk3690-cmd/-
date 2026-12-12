@@ -44,8 +44,45 @@ def load_top():
     return df, obj
 
 
-@st.cache_data(ttl=120, show_spinner=False)
+def csv_panel():
+    import csv
+    from krx_csv_flow import build
+    try:
+        _, ranking = load_top()
+    except (ValueError, KeyError, OSError):
+        return
+    day = ranking['date']
+    key = 'krx_import'
+    active = st.session_state.get(key)
+    if active and active['date'] != day:
+        st.session_state.pop(key, None)
+        active = None
+    with st.expander('KRX 종목별 순매수 CSV 불러오기 · ' + day, expanded=not active):
+        st.markdown('[KRX 투자자별 순매수상위종목 열기](https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT024)')
+        st.caption(f'{day} 하루 · 전체시장 · KRX 거래만 · 금액 단위 원. 외국인과 기관합계를 각각 CSV로 저장하세요. 개인은 선택입니다.')
+        st.caption('파일은 현재 세션에서만 사용합니다. 기준일 열이 없으면 직접 확인한 날짜를 사용합니다. 누락된 종목은 미확인으로 남깁니다.')
+        if active and st.button('불러온 수급 지우기'):
+            del st.session_state[key]
+            st.rerun()
+        with st.form('krx_files_' + day, clear_on_submit=True):
+            files = [st.file_uploader(label, type=['csv']) for label in ('외국인', '기관합계', '개인 (선택)')]
+            ok = st.checkbox(f'{day} 하루의 KRX 자료이며 주체와 원 단위를 확인했습니다.')
+            if st.form_submit_button('수급 적용'):
+                st.session_state.pop(key, None)
+                if not ok or not all(files[:2]):
+                    st.warning('필수 CSV 2개와 확인란을 체크해 주세요.')
+                else:
+                    try:
+                        st.session_state[key] = build(ranking, [f.getvalue() for f in files if f])
+                    except (ValueError, csv.Error) as exc:
+                        st.error(str(exc))
+                    else:
+                        st.rerun()
+
+
 def load_flow():
+    if st.session_state.get('krx_import'):
+        return st.session_state['krx_import']
     if not FLOW_FILE.exists():
         return None
     data = json.loads(FLOW_FILE.read_text(encoding='utf-8'))
@@ -90,7 +127,7 @@ def prepare():
         st.warning(issue)
     elif flow:
         st.caption(f'수급 기준일 **{flow["date"]}** · {flow.get("source", "출처 미확인")} · 수집시각 {flow.get("collected_at_kst", "-")}')
-        st.caption(f'수급 확인 {flow.get("complete_codes", 0)}/200종목 · 실패/제외 {len(flow.get("errors") or [])}건')
+        st.caption(f'수급 확인 {flow.get("complete_codes", 0)}/200종목 · 미확인 {200 - flow.get("complete_codes", 0)}종목')
         if flow.get('errors'):
             with st.expander('수집 오류 상세'):
                 for error in flow['errors'][:50]:
@@ -103,6 +140,7 @@ def prepare():
     foreign = mapped('foreign_net_krw')
     institution = mapped('institution_net_krw')
     personal = mapped('individual_net_krw')
+    frame['수급 출처'] = flow.get('source') if flow and not issue else None
     frame['거래대금 기준일'] = meta['date']
     frame['수급 기준일'] = frame['ticker'].map(lambda code: (records.get(code) or {}).get('date'))
     valid_date = frame['수급 기준일'].eq(meta['date'])
@@ -234,6 +272,7 @@ def cashflow():
     st.title('💸 자금 흐름 | 코스피·코스닥 전체 현물 수급')
     st.caption('KRX 시장 전체 현물 순매수와 거래대금 상위 TOP200 표본을 분리합니다.')
     render_market_totals()
+    csv_panel()
     with st.expander('🔎 거래대금 TOP200 표본 수급 비교 (시장 전체 집계 아님)'):
         st.caption('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
         summary, flow, issue = _summary_data()
@@ -312,6 +351,7 @@ def top200():
     st.title('📊 TOP 200 | 종목별 매수세 탐색')
     st.caption('기존 수급은 KRX 중심 TOP200 표본입니다. 통합 거래대금 순위는 별도로 검증해 제공합니다.')
     show_unified_top200()
+    csv_panel()
     frame = prepare()
     if frame is None:
         return
@@ -355,7 +395,7 @@ def top200():
     if sort_col:
         frame = frame.sort_values(sort_col, ascending=False, na_position='last', kind='stable')
     # 정렬 및 검색해도 최초 TOP200 거래대금 순위는 그대로 보존한다.
-    cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '거래대금 기준일', '수급 기준일', '확인상태',
+    cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '거래대금 기준일', '수급 기준일', '수급 출처', '확인상태',
             '외국인 순매수(억)', '기관 순매수(억)', '개인 순매수(억)', '수급 합계(억)', '외국인 강도(%)',
             '기관 강도(%)', '수급강도(%)', '수급 분류']
     st.dataframe(frame[cols], hide_index=True, use_container_width=True,
