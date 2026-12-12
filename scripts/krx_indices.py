@@ -39,7 +39,7 @@ def main():
             hist[key]=pair
             print(key,len(hist),flush=True)
             file.write_text(json.dumps({k:hist[k] for k in sorted(hist)[-260:]},ensure_ascii=False)+'\n')
-        if sum(k>=key for k in hist)>=90 or time.monotonic()>deadline: break
-    if len(hist)<80: raise ValueError('Waiting for 80 official sessions')
+        if sum(k>=key for k in hist)>=220 or time.monotonic()>deadline: break
+    if len(hist)<205: raise ValueError('Waiting for 205 official sessions')
 
 if __name__=='__main__': main()
