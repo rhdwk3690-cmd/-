@@ -1,5 +1,5 @@
 {
-  "collected_at_kst": "2026-12-12T21:18:49.429226+09:00",
+  "collected_at_kst": "2026-12-12T21:19:29.673304+09:00",
   "status": "verified",
   "top200": [
     {
@@ -17,6 +17,15 @@
       "market": "KOSPI",
       "close": 175900,
       "traded_krw": 2806271672794,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0091L0",
+      "name": "엔키화이트햇",
+      "market": "KOSDAQ",
+      "close": 56000,
+      "traded_krw": 1307829546975,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -44,6 +53,15 @@
       "market": "KOSPI",
       "close": 680000,
       "traded_krw": 297097500500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0035S0",
+      "name": "빅웨이브로보틱스",
+      "market": "KOSDAQ",
+      "close": 28850,
+      "traded_krw": 231867065025,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -1281,6 +1299,15 @@
       "institution_net_krw": null
     },
     {
+      "ticker": "0039P0",
+      "name": "매드업",
+      "market": "KOSDAQ",
+      "close": 12690,
+      "traded_krw": 26640496795,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
       "ticker": "440110",
       "name": "파두",
       "market": "KOSDAQ",
@@ -1774,33 +1801,6 @@
       "traded_krw": 17918176250,
       "foreign_net_krw": null,
       "institution_net_krw": null
-    },
-    {
-      "ticker": "489790",
-      "name": "한화비전",
-      "market": "KOSPI",
-      "close": 43850,
-      "traded_krw": 17886803150,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "289080",
-      "name": "SV인베스트먼트",
-      "market": "KOSDAQ",
-      "close": 2480,
-      "traded_krw": 17837751839,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "259960",
-      "name": "크래프톤",
-      "market": "KOSPI",
-      "close": 198700,
-      "traded_krw": 17650643050,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
     }
   ],
   "date": "2026-12-11",
@@ -1831,6 +1831,15 @@
         "krx_traded_krw": 2806271672794,
         "nxt_traded_krw": 1443368444750,
         "traded_krw": 4249640117544
+      },
+      {
+        "ticker": "0091L0",
+        "name": "엔키화이트햇",
+        "market": "KOSDAQ",
+        "close": 56000,
+        "krx_traded_krw": 1307829546975,
+        "nxt_traded_krw": 0,
+        "traded_krw": 1307829546975
       },
       {
         "ticker": "009150",
@@ -1930,6 +1939,15 @@
         "krx_traded_krw": 119097398500,
         "nxt_traded_krw": 132097908000,
         "traded_krw": 251195306500
+      },
+      {
+        "ticker": "0035S0",
+        "name": "빅웨이브로보틱스",
+        "market": "KOSDAQ",
+        "close": 28850,
+        "krx_traded_krw": 231867065025,
+        "nxt_traded_krw": 0,
+        "traded_krw": 231867065025
       },
       {
         "ticker": "005380",
@@ -3363,6 +3381,15 @@
         "traded_krw": 26721928825
       },
       {
+        "ticker": "0039P0",
+        "name": "매드업",
+        "market": "KOSDAQ",
+        "close": 12690,
+        "krx_traded_krw": 26640496795,
+        "nxt_traded_krw": 0,
+        "traded_krw": 26640496795
+      },
+      {
         "ticker": "440110",
         "name": "파두",
         "market": "KOSDAQ",
@@ -3586,40 +3613,13 @@
         "krx_traded_krw": 18514489000,
         "nxt_traded_krw": 4269098500,
         "traded_krw": 22783587500
-      },
-      {
-        "ticker": "006340",
-        "name": "대원전선",
-        "market": "KOSPI",
-        "close": 10340,
-        "krx_traded_krw": 22726282905,
-        "nxt_traded_krw": 0,
-        "traded_krw": 22726282905
-      },
-      {
-        "ticker": "175330",
-        "name": "JB금융지주",
-        "market": "KOSPI",
-        "close": 23450,
-        "krx_traded_krw": 20711300325,
-        "nxt_traded_krw": 1939166550,
-        "traded_krw": 22650466875
-      },
-      {
-        "ticker": "209640",
-        "name": "와이제이링크",
-        "market": "KOSDAQ",
-        "close": 4135,
-        "krx_traded_krw": 22574964746,
-        "nxt_traded_krw": 0,
-        "traded_krw": 22574964746
       }
     ],
     "coverage": "KRX + NXT regular/closing; NXT block/basket excluded",
     "investor_flow_scope": "KRX ONLY; no NXT investor net flows",
-    "matched_nxt_codes": 597,
-    "unmatched_nxt_codes": 4,
-    "krx_universe_count": 2555,
+    "matched_nxt_codes": 601,
+    "unmatched_nxt_codes": 0,
+    "krx_universe_count": 2630,
     "source_nxt_day": "2026-12-11"
   },
   "market_flows": {},
