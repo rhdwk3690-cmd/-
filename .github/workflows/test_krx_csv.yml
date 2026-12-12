@@ -1,0 +1,56 @@
+name: Test KRX CSV dashboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['flow_pages.py', 'krx_csv_flow.py', 'flow_signals.py', '.github/workflows/test_krx_csv.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q -r requirements.txt
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from krx_csv_flow import build
+          rank=json.loads(Path('data/kr_flow.json').read_text(encoding='utf8'))
+          codes=[x['ticker'] for x in rank['top200']]
+          day=rank['date']
+          def sample(keys,v,encoding='utf8',date=day):
+              return ('일자,종목코드,거래대금_매도,거래대금_매수,거래대금_순매수\n'+''.join(
+                  f'{date},{k},"1,000",{1000+v},{v}\n' for k in keys)).encode(encoding)
+          a,b=sample(codes,100,'cp949'),sample(codes,-70)
+          out=build(rank,[a,b])
+          assert out['complete_codes']==200 and out['summary']['metrics']['ALL']['joint_net_krw']==6000
+          assert out['rows'][codes[0]]['individual_net_krw'] is None
+          out=build(rank,[a,sample(codes[1:],0)])
+          assert out['complete_codes']==199 and out['rows'][codes[0]]['institution_net_krw'] is None
+          assert out['rows'][codes[1]]['institution_net_krw']==0
+          for bad in [a, sample(codes,-20,date='2000-01-01'),sample(codes*2,1),b.replace(b',930,',b',931,'),sample(codes,10**17),b'']:
+              try:build(rank,[a,bad])
+              except ValueError:continue
+              raise AssertionError('bad data accepted')
+          print('CSV tests passed',day)
+          from streamlit.testing.v1 import AppTest
+          for page in ('top200','cashflow'):
+              app=AppTest.from_string(f'from flow_pages import {page}\n{page}()',default_timeout=45)
+              app.run()
+              assert not app.exception, app.exception
+              assert len(app.get('file_uploader'))==3
+              app.session_state['krx_import']=build(rank,[a,b])
+              app.run()
+              assert not app.exception, app.exception
+              if page=='top200':
+                  assert any('수급 확인 200/200' in c.value for c in app.caption)
+              print(page,'PASS')
+          PY
