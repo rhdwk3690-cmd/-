@@ -1,0 +1,48 @@
+name: KRX TOP200 relative strength and risk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/krx_technicals.py', '.github/workflows/krx_technicals.yml']
+  workflow_run:
+    workflows: ['KRX daily index volume']
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '35 13 * * 1-5'
+permissions:
+  contents: write
+concurrency: top200-technicals
+jobs:
+  technicals:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .krx-daily-v1
+          key: krx-quotes-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: krx-quotes-v1-
+      - run: python -m pip install -q requests
+      - run: python scripts/krx_technicals.py
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .krx-daily-v1
+          key: krx-quotes-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/kr_top_technicals.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data: KRX TOP200 relative strength and volatility"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
