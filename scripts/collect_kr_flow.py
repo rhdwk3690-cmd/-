@@ -91,7 +91,7 @@ def official(day: str, key: str, session: requests.Session) -> list[dict]:
     for typ, market in (("stk_bydd_trd", "KOSPI"), ("ksq_bydd_trd", "KOSDAQ")):
         resp = session.get(f"https://data-dbg.krx.co.kr/svc/apis/sto/{typ}",
                            headers={"AUTH_KEY": key, **HEADERS},
-                           params={"basDd": day.replace("-", "")}, timeout=25)
+                           params={"basDd": day.replace("-", "")}, timeout=(8, 45))
         resp.raise_for_status()
         payload = resp.json()
         block = payload.get("OutBlock_1") if isinstance(payload, dict) else None
@@ -286,7 +286,13 @@ def main() -> None:
                     continue
                 try:
                     asof = requested.isoformat()
-                    rows, universe = official(asof, key, session)
+                    try:
+                        rows, universe = official(asof, key, session)
+                    except requests.Timeout:
+                        if lag > 2:
+                            raise
+                        print(f"::warning::KRX {asof} timeout, retrying once")
+                        rows, universe = official(asof, key, session)
                     result = {"top200": rows, "date": asof,
                               "date_quality": "official_requested_date",
                               "source": "KRX Open API (authenticated daily stock trades)",
@@ -295,6 +301,8 @@ def main() -> None:
                     break
                 except (requests.RequestException, ValueError) as exc:
                     errors.append(f"KRX {requested}: {type(exc).__name__}: {str(exc)[:160]}")
+                    if isinstance(exc, requests.Timeout):
+                        break
         if result is None:
             try:
                 rows, asof, check, universe = aik_public(session, today_day)
@@ -307,6 +315,16 @@ def main() -> None:
                 errors.append(f"aikstockdata: {type(exc).__name__}: {str(exc)[:250]}")
 
     if result is not None:
+        prior = previous_verified()
+        day = date.fromisoformat(result['date'])
+        if prior and prior['date'] > result['date']:
+            raise RuntimeError(f"TOP200 기준일 역행 {prior['date']} -> {day}, 기존 자료 보존")
+        weekdays = sum((day + timedelta(days=i)).weekday() < 5
+                       for i in range(1, (today_day - day).days + 1))
+        if weekdays > 2:
+            for err in errors:
+                print("INFO:", err)
+            raise RuntimeError(f"TOP200 기준일 {day}, 평일 {weekdays}일 경과 (공휴일 포함). 갱신 보류")
         result['unified'] = build_unified_top200(universe, result['date'])
 
     if result is None:
@@ -314,7 +332,7 @@ def main() -> None:
         if prior is not None:
             print("Collection failed; keeping previous VERIFIED TOP200 unchanged.")
             for err in errors: print("INFO:", err)
-            return
+            raise RuntimeError("TOP200 수집 실패, 이전 자료 보존")
         result = {"top200": [], "date": None, "date_quality": "unverified",
                   "source": "none", "source_url": None, "verification": {}}
         status = "unavailable"
