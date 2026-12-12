@@ -23,18 +23,23 @@ def test(name,app):
 
 if __name__=='__main__':
     yf.download=prices
-    app=test('home',AppTest.from_file('app.py',default_timeout=60))
+    app=test('home',AppTest.from_file(str(Path.cwd()/'app.py'),default_timeout=60))
     print('HOME', [w.value for w in app.warning],flush=True)
     for detail in ['시장 체력','매도 압력','반등 확인','추세 차트','증시 자금','외국인·기관 수급']:
         app.session_state['miner_signal_view']=detail
         test(detail,app)
     for page in sorted(Path('pages').glob('[12]_*.py')):
-        a=test(page.name,AppTest.from_file(str(page),default_timeout=40))
+        a=test(page.name,AppTest.from_file(str(page.resolve()),default_timeout=40))
         if page.name.startswith('2_계좌'):
             mdd=next(m.value for m in a.metric if 'MDD' in m.label)
             assert mdd=='-20.0%',mdd
     for module,func in [('flow_pages','cashflow'),('pulse_ui','show_etf'),('flow_pages','top200'),('stock_analysis_ui','render'),('strategy_research_ui','render')]:
         a=test(module+'.'+func,AppTest.from_string(f'from {module} import {func}\n{func}()',default_timeout=45))
+        if func=='top200':
+            assert any(m.value=='미확인' for m in a.metric)
+            a.selectbox(key='earnings_screen').select('매출·영업이익 동반 증가')
+            test('earnings',a)
+            assert 0<len(a.dataframe[-1].value)<200
         if module=='pulse_ui' and a.metric:
             whole=a.metric[1].value
             a.text_input[0].set_value('반도체')

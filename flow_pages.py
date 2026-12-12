@@ -394,13 +394,39 @@ def top200():
         frame = frame[frame['name'].str.contains(term, regex=False, case=False, na=False) |
                       frame['ticker'].str.contains(term, regex=False, na=False)]
 
+    from quarter_fundamentals_ui import get_financials, op_value
+    statements=(get_financials() or {}).get('rows',{})
+    def report(row):
+        rec=statements.get(row['ticker'],{})
+        day=rec.get('filing_date')
+        if rec.get('status') not in ('ok','partial') or not day or day>row['거래대금 기준일']:
+            return {}
+        return rec
+    reports=frame.apply(report,axis=1) if len(frame) else pd.Series(index=frame.index,dtype=object)
+    for title,field in [('공시분기','period'),('공시일','filing_date'),('매출 YoY(%)','revenue_yoy_pct'),('매출 QoQ(%)','revenue_qoq_pct'),('이익률 QoQ(%p)','margin_qoq_pp')]:
+        frame[title]=reports.map(lambda rec:rec.get(field))
+    frame['영업이익 YoY']=reports.map(lambda r:op_value(r,'yoy'))
+    frame['영업이익 QoQ']=reports.map(lambda r:op_value(r,'qoq'))
+    scope=st.selectbox('최근 공시 실적 조건 · OpenDART',['전체','매출·영업이익 동반 증가','영업이익 전분기 증가','영업이익 흑자전환','비교 자료 부족'],key='earnings_screen')
+    if scope!='전체':
+        def match(rec):
+            q=rec.get('op_qoq_pct')
+            y=rec.get('op_yoy_pct')
+            rev=rec.get('revenue_qoq_pct')
+            annual=rec.get('revenue_yoy_pct')
+            if scope=='영업이익 흑자전환': return rec.get('op_qoq_status')=='흑자전환'
+            if scope=='영업이익 전분기 증가': return q is not None and q>0
+            if scope=='비교 자료 부족': return rec.get('status')!='ok'
+            return all(x is not None and x>0 for x in (q,y,rev,annual))
+        frame=frame.loc[reports.map(match).astype(bool)]
+    st.caption('동반 증가는 매출과 영업이익이 전년 동기·전분기 대비 모두 증가한 경우입니다. 흑자전환은 전분기 기준이며 누락 수치는 0으로 채우지 않습니다. 종목별 공시분기를 확인하세요.')
     n_matched = int(frame['확인상태'].eq('확인').sum())
     n_both_buy = int(frame['수급 분류'].eq('동반 순매수').sum())
     n_both_sell = int(frame['수급 분류'].eq('동반 순매도').sum())
     c1, c2, c3 = st.columns(3)
     c1.metric('현재 필터 종목', f'{len(frame)}개')
-    c2.metric('외국인·기관 동반 매수', f'{n_both_buy}개')
-    c3.metric('동반 매도', f'{n_both_sell}개')
+    c2.metric('외국인·기관 동반 매수', f'{n_both_buy}개' if n_matched else '미확인')
+    c3.metric('동반 매도', f'{n_both_sell}개' if n_matched else '미확인')
     st.caption(f'금액 확인 {n_matched}개 · 수급강도는 개별 종목 순매수 합계 ÷ 해당 종목 거래대금 × 100 (매매 신호 아님)')
 
     sort_col = {
@@ -413,11 +439,11 @@ def top200():
     if sort_col:
         frame = frame.sort_values(sort_col, ascending=False, na_position='last', kind='stable')
     # 정렬 및 검색해도 최초 TOP200 거래대금 순위는 그대로 보존한다.
-    cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '거래대금 기준일', '수급 기준일', '수급 출처', '확인상태',
+    cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '거래대금 기준일', '공시분기','공시일','매출 YoY(%)','매출 QoQ(%)','영업이익 YoY','영업이익 QoQ','이익률 QoQ(%p)', '수급 기준일', '수급 출처', '확인상태',
             '외국인 순매수(억)', '기관 순매수(억)', '개인 순매수(억)', '수급 합계(억)', '외국인 강도(%)',
             '기관 강도(%)', '수급강도(%)', '수급 분류']
     st.dataframe(frame[cols], hide_index=True, use_container_width=True,
                  column_config={'name': '종목명', 'ticker': '종목코드', 'market': '시장', 'close': '종가'})
     st.download_button('📥 필터 결과 TOP200 수급 CSV', frame[cols].to_csv(index=False).encode('utf-8-sig'),
                        'miner_flow_top200.csv', mime='text/csv', key='miner_top200_csv')
-    st.caption('표본 바깥 종목은 표시하지 않습니다. 상대강도(RS)·DI·ADX·실적 필터는 아직 연결되지 않았으므로 매수 후보 확정 지표로 사용하지 않습니다.')
+    st.caption('표본 바깥 종목은 표시하지 않습니다. 상대강도(RS)·DI·ADX는 종목분석에서 확인하세요.')
