@@ -29,6 +29,10 @@ def etfs():
     from pulse_ui import show_etf
     show_etf()
 
+def candidates():
+    from opportunity_ui import render
+    render()
+
 def individual():
     try:
         from stock_analysis_ui import render
@@ -1083,6 +1087,7 @@ pages=[
     st.Page(cashflow,title='자금 흐름',icon='💸'),
     st.Page(etfs,title='ETF 분석',icon='📦'),
     st.Page(top200,title='TOP 200',icon='📊'),
+    st.Page(candidates,title='종목 발굴',icon='🧭'),
     st.Page(individual,title='종목분석',icon='🔎'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon='🛡️'),
     st.Page(research,title='전략 연구실',icon='🧪'),

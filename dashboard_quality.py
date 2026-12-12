@@ -76,6 +76,9 @@ def quality_rows():
     for key,label in [('pulse_breadth','시장 폭'),('pulse_etf','ETF'),('krx_indices','지수 거래량')]:
         hist=saved(key)
         add(label,max(hist,default=None),f'KRX · {len(hist)}일 저장')
+    tech=saved('kr_top_technicals')
+    count=sum(1 for r in tech.get('rows',{}).values() if 'issue' not in r)
+    add('종목 발굴',tech.get('date'),f'KRX · 90거래일 추세 산출 {count}개')
     k=saved('kr_kofia_liquidity')
     add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)
     dart=saved('kr_dart_quarters')

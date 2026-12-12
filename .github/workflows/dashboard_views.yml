@@ -2,8 +2,8 @@ name: Dashboard page regression tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, review/dashboard-dec12]
-    paths: ['app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','*_ui.py','flow_pages.py','miner_volume.py']
+    branches: [main, review/dashboard-dec12, review/scan-dec12]
+    paths: ['scripts/krx_technicals.py','scripts/test_technicals.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','*_ui.py','flow_pages.py','miner_volume.py']
 permissions:
   contents: read
 jobs:
@@ -18,4 +18,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q -r requirements.txt
+      - run: python scripts/test_technicals.py
       - run: python scripts/test_dashboard_views.py

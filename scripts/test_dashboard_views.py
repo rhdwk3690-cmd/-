@@ -48,6 +48,15 @@ if __name__=='__main__':
             test('ETF search',a)
             assert a.metric[1].value!=whole
             assert all('반도체' in x for x in a.dataframe[0].value['ETF'])
+    screen=test('candidates',AppTest.from_string('from opportunity_ui import render\nrender()',default_timeout=45))
+    if screen.metric:
+        assert len(screen.metric)==4
+        screen.selectbox(key='scan_view').select('전체 판정')
+        test('all decisions',screen)
+        assert len(screen.dataframe[-1].value)==200
+        screen.text_input(key='scan_query').set_value(screen.dataframe[-1].value['종목코드'].iloc[0])
+        test('find ticker',screen)
+        assert len(screen.dataframe[-1].value)==1
     from dashboard_quality import combined,saved
     from market_regime import verified_adr20
     from datetime import date,timedelta
