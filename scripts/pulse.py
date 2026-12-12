@@ -70,7 +70,11 @@ def collect(name, fn, n):
         if sum(k>=key for k in history)>=n: break
 
 if __name__=='__main__':
+    failures=[]
     for name,fn,n in [('etf',etf,22),('breadth',breadth,32)]:
         try: collect(name,fn,n)
         except Exception as exc:
-            print(f'::warning::{name} {type(exc).__name__} {str(exc)[:120]}',flush=True)
+            failures.append(name)
+            print(f'::error::{name} {type(exc).__name__} {str(exc)[:120]}',flush=True)
+
+    if failures: raise SystemExit('Collection incomplete: '+', '.join(failures))

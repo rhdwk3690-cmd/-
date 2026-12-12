@@ -1,0 +1,51 @@
+"""App smoke tests with local KRX records and deterministic external-price fixtures."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from streamlit.testing.v1 import AppTest
+
+def prices(*args,**kw):
+    # The only loss is the first day, to catch a missing MDD origin.
+    days=pd.bdate_range(end='2026-12-11',periods=260)
+    values=np.linspace(80,95,260)
+    values[0]=100
+    values[1]=80
+    return pd.DataFrame(dict(Close=values,High=values+1,Low=values-1,Open=values,Volume=10000),index=days)
+
+def test(name,app):
+    app.run()
+    assert not app.exception and not app.error,(name,app.exception,app.error)
+    print('PASS',name,len(app.metric),flush=True)
+    return app
+
+if __name__=='__main__':
+    yf.download=prices
+    app=test('home',AppTest.from_file('app.py',default_timeout=60))
+    print('HOME', [w.value for w in app.warning],flush=True)
+    for detail in ['시장 체력','매도 압력','반등 확인','추세 차트','증시 자금','외국인·기관 수급']:
+        app.session_state['miner_signal_view']=detail
+        test(detail,app)
+    for page in sorted(Path('pages').glob('[12]_*.py')):
+        a=test(page.name,AppTest.from_file(str(page),default_timeout=40))
+        if page.name.startswith('2_계좌'):
+            mdd=next(m.value for m in a.metric if 'MDD' in m.label)
+            assert mdd=='-20.0%',mdd
+    for module,func in [('flow_pages','cashflow'),('pulse_ui','show_etf'),('flow_pages','top200'),('stock_analysis_ui','render'),('strategy_research_ui','render')]:
+        a=test(module+'.'+func,AppTest.from_string(f'from {module} import {func}\n{func}()',default_timeout=45))
+        if module=='pulse_ui' and a.metric:
+            whole=a.metric[1].value
+            a.text_input[0].set_value('반도체')
+            test('ETF search',a)
+            assert a.metric[1].value!=whole
+            assert all('반도체' in x for x in a.dataframe[0].value['ETF'])
+    from dashboard_quality import combined,saved
+    from market_regime import verified_adr20
+    from datetime import date,timedelta
+    adr=combined(saved('pulse_breadth'))
+    day=date.fromisoformat(adr['latest_date'])
+    assert verified_adr20(adr,as_of=day)[0]
+    assert not verified_adr20(adr,as_of=day+timedelta(days=1))[0]
+    print('PASS aligned ADR',day,adr['adr20']['value_pct'])

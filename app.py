@@ -25,21 +25,9 @@ def placeholder(title, description, next_steps):
     st.warning('데이터 소스와 수급 원자료가 검증되기 전까지 실제 수급 수치를 만들어 표시하지 않습니다.')
 
 
-def cashflow():
-    placeholder('💸 자금 흐름','외국인·기관·개인 순매수 및 선물·현물 흐름을 연결할 예정입니다.',[
-        'KRX 투자자별 순매수 원자료 확보와 기준일 표시',
-        '5·20·60일 순매수 누적 및 거래대금 대비 순매수',
-        '선물·현물 괴리: 매매대금과 순포지션의 차이 구분'])
-
 def etfs():
     from pulse_ui import show_etf
     show_etf()
-
-def top200():
-    placeholder('📊 거래대금 TOP 200','ETF·ETN 제외 한국 주식 거래대금 상위 종목을 분석할 예정입니다.',[
-        '당일 거래대금 기준과 최근 20일 평균 기준 각각 산출',
-        '외국인·기관별 수급 오실레이터',
-        '수급 확산도, 동시순매수, 다이버전스 탐지'])
 
 def individual():
     try:
@@ -344,14 +332,16 @@ def market_signal():
        <div class="miner-sub">검정색 시장 신호판 · 요약 카드를 눌러 상세 분석으로 이동</div>
     </div>''', unsafe_allow_html=True)
     if view == '종합':
-        st.caption('KOSPI·KOSDAQ · Yahoo Finance 일봉(지연 가능) · 종가 확정 전 수치 변동 가능 · 캐시 15분')
+        st.caption('KOSPI·KOSDAQ · KRX 지수 일별시세 · 장 마감 후 수집 · 캐시 5분')
     else:
         if st.button('←  시장 신호 종합으로 돌아가기', key='miner_signal_back'):
             st.session_state.miner_signal_view = '종합'
             st.rerun()
-        st.caption('상세 분석 · Yahoo Finance 일봉 · 연구용 자체 계산')
+        st.caption('상세 분석 · KRX 지수 일봉 · 연구용 자체 계산')
 
-    if st.button('🔄 시장 신호 데이터 새로 조회', key='miner_signal_refresh'):
+    if st.button('🔄 저장된 시장 신호 다시 읽기', key='miner_signal_refresh'):
+        from dashboard_quality import _load
+        _load.clear()
         load_signal_data.clear()
         st.rerun()
 
@@ -474,7 +464,7 @@ def market_signal():
             ('증시 자금','💰 증시 자금',
              '예탁금 · 신용잔고 · 5/20일 오실레이터  |  일별 게시 자료'),
             ('외국인·기관 수급','🏦 외국인·기관 수급',
-             '일별 순매수 금액은 기존 「자금 흐름」에 연결됨'),
+             'TOP200 표본 · KRX CSV를 불러오면 조회 가능'),
             ('추세 차트','📈 시장 추세 변화',
              '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
         ]
@@ -575,14 +565,14 @@ def market_signal():
                               paper_bgcolor='#101a28',plot_bgcolor='#101a28',
                               font=dict(color='#dae8f5'))
             st.plotly_chart(fig, use_container_width=True)
-            st.caption(f'{name} · 기준 {df.index[-1]:%Y-%m-%d} · Yahoo Finance')
+            st.caption(f'{name} · 기준 {df.index[-1]:%Y-%m-%d} · KRX 일별시세')
 
     elif view == '증시 자금':
         from kofia_liquidity_ui import render_kofia_liquidity
         render_kofia_liquidity()
 
     elif view == '외국인·기관 수급':
-        st.success('외국인·기관·개인의 종목별 일별 순매수 금액은 왼쪽 「자금 흐름」 메뉴에서 조회할 수 있습니다.')
+        st.info('종목별 수급은 TOP 200 또는 자금 흐름에서 KRX CSV를 불러온 뒤 확인하세요.')
         st.info('장중 잠정 수급은 보류 중입니다. 일별 확정/게시 데이터와 장중 추정치를 섞지 않습니다.')
 
     with st.expander('🔎 신호 계산 근거 · 한계'):
@@ -1098,6 +1088,11 @@ pages=[
     st.Page(research,title='전략 연구실',icon='🧪'),
 ]
 nav=st.navigation(pages,position='sidebar',expanded=True)
+from dashboard_quality import panel
+try:
+    panel()
+except (TypeError,KeyError,ValueError,AttributeError):
+    st.caption('데이터 기준일 요약을 불러오지 못했습니다.')
 nav.run()
 
 

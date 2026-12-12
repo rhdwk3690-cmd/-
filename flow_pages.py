@@ -269,9 +269,20 @@ def show_flow_signals(meta=None, market='ALL'):
 
 def cashflow():
     """시장 전체 자금 흐름을 우선 표시하고 TOP200은 표본 비교로만 제공."""
-    st.title('💸 자금 흐름 | 코스피·코스닥 전체 현물 수급')
-    st.caption('KRX 시장 전체 현물 순매수와 거래대금 상위 TOP200 표본을 분리합니다.')
-    render_market_totals()
+    st.title('💸 자금 흐름 | 시장 거래대금과 TOP200 수급')
+    st.caption('시장 전체 집계와 TOP200 표본은 범위가 다릅니다. 종목별 수급은 별도로 불러온 KRX CSV 기준입니다.')
+    from dashboard_quality import saved
+    if str(saved('kr_market_total_flow').get('source','')).startswith('KRX ') and str(saved('kr_futures_flow').get('source','')).startswith('KRX '):
+        render_market_totals()
+    else:
+        st.info('현재 저장된 시장 현물·선물은 비공식 출처여서 표시를 보류합니다. 아래 종목별 수급은 TOP200 표본입니다.')
+        history=saved('pulse_breadth')
+        if history:
+            values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
+            st.subheader('KRX 주식 거래대금 추이 · 억원')
+            st.caption('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.')
+            st.line_chart(values.set_index('기준일'))
+            st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
     csv_panel()
     with st.expander('🔎 거래대금 TOP200 표본 수급 비교 (시장 전체 집계 아님)'):
         st.caption('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
@@ -290,7 +301,7 @@ def cashflow():
             selected = {'전체 TOP200': 'ALL', 'KOSPI 표본': 'KOSPI',
                         'KOSDAQ 표본': 'KOSDAQ'}[choice]
             show_flow_signals(market=selected)
-    st.caption('KOSPI200 선물 투자자별 매매동향은 아직 미연결. 현물 수급을 선물로 오인하지 않습니다.')
+    st.caption('선물 명목금액은 현물 순매수에 합산하지 않습니다.')
 
 
 
@@ -326,6 +337,13 @@ def show_unified_top200():
         if df[['krx_traded_krw','nxt_traded_krw','traded_krw']].isna().any().any():
             st.warning('통합 TOP 200 숫자 변환 실패')
             return
+        if (df['ticker'].duplicated().any() or not df['traded_krw'].is_monotonic_decreasing
+            or (df[['krx_traded_krw','nxt_traded_krw']]<0).any().any()
+            or (df['traded_krw']!=df['krx_traded_krw']+df['nxt_traded_krw']).any()
+            or info.get('source_nxt_day')!=source_day):
+            st.warning('날짜·중복·순위·합산 검증 실패로 통합 표를 숨겼습니다.')
+            return
+        df['거래 기준일']=source_day
         df['KRX 거래대금(억)'] = (df['krx_traded_krw']/1e8).round(1)
         df['NXT 거래대금(억)'] = (df['nxt_traded_krw']/1e8).round(1)
         df['통합 거래대금(억)'] = (df['traded_krw']/1e8).round(1)
@@ -337,7 +355,7 @@ def show_unified_top200():
             df = df.loc[df['name'].str.contains(term, case=False, regex=False, na=False) |
                         df['ticker'].str.contains(term, case=False, regex=False, na=False)]
         cols = ['통합 순위','name','ticker','market','close','KRX 거래대금(억)',
-                'NXT 거래대금(억)','통합 거래대금(억)']
+                'NXT 거래대금(억)','통합 거래대금(억)','거래 기준일']
         st.dataframe(df[cols], hide_index=True, use_container_width=True)
         st.download_button('📥 통합 TOP 200 CSV', df[cols].to_csv(index=False).encode('utf-8-sig'),
                            file_name='miner_combined_top200.csv', mime='text/csv',

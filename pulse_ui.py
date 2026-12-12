@@ -37,11 +37,17 @@ def series(h, market):
 
 
 def alert(df, price):
-    last = df.iloc[-1]
     if len(df)<25 or df.ADR20.tail(6).isna().any() or price is None:
         return None
-    closes = price['Close'].reindex(pd.to_datetime(df.index[-25:]))
-    if closes.isna().any() or (closes <= 0).any():
+    last = df.iloc[-1]
+    days = pd.to_datetime(df.index[-25:])
+    end = days[-1]
+    if 'Close' not in price or not price.index.is_unique or not price.index.is_monotonic_increasing:
+        return None
+    if not price.index[price.index<=end][-25:].equals(days):
+        return None
+    closes = price['Close'].reindex(days)
+    if closes.isin([float('inf'),-float('inf')]).any() or closes.isna().any() or (closes <= 0).any():
         return None
     change = 100*(closes.iloc[-1]/closes.iloc[-6]-1)
     delta = last.ADR20 - df.ADR20.iloc[-6]
@@ -77,7 +83,7 @@ def show_risk(datasets):
                 st.line_chart(df[['ADR20']].dropna())
                 st.line_chart(df[['상위10 비중(%)','상승 비중(%)']])
                 download(df.rename_axis('기준일').reset_index(),market+'_breadth')
-    st.caption('지수가 오르고 ADR20이 하락하면 시장 폭 약화, 상위 10종목 거래대금 비중도 오르면 쏠림 경고입니다. ADR20은 20일 상승 종목 수 합계 ÷ 하락 종목 수 합계 × 100입니다. 지수는 Yahoo Finance 종가를 사용합니다.')
+    st.caption('지수가 오르고 ADR20이 하락하면 시장 폭 약화, 상위 10종목 거래대금 비중도 오르면 쏠림 경고입니다. ADR20은 20일 상승 종목 수 합계 ÷ 하락 종목 수 합계 × 100입니다. 지수는 KRX 종가를 사용합니다.')
 
 def daily(h):
     days=sorted(h)
@@ -102,9 +108,28 @@ def show_etf():
     day=max(h)
     if stale(day):
         st.warning('TOP200 기준일과 다르거나 자료가 지연됐습니다. 아래 수치는 과거 자료입니다.')
+    from dashboard_quality import saved
+    calendar=sorted(saved('krx_indices'))
+    if not calendar or day not in calendar or calendar.index(day)==0 or sorted(h)[-2]!=calendar[calendar.index(day)-1]:
+        st.warning('KRX 지수와 ETF의 최근 두 거래일이 일치하지 않아 순설정 추정을 보류합니다.')
+        return
     all_rows=daily(h)
     f,t='순설정 추정(억)','거래대금(억)'
+    q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500').strip()
+    exclude=st.checkbox('이름에 레버리지 또는 인버스가 들어간 ETF 제외')
     latest=all_rows[all_rows['기준일']==day].copy()
+    if exclude:
+        latest=latest[~latest['ETF'].str.contains('레버리지|인버스|leverage|inverse',case=False)]
+    if q:
+        latest=latest[latest['ETF'].str.contains(q,case=False,regex=False)|latest['코드'].str.contains(q,case=False,regex=False)]
+    if latest.empty:
+        st.info('기준일에 일치하는 ETF가 없습니다.')
+        return
+    sub=all_rows[all_rows['코드'].isin(latest['코드'])] if q or exclude else all_rows
+    now=latest.copy()
+    st.subheader(f'검색 결과 {len(now):,}개' if q or exclude else '전체 ETF')
+    if q or exclude:
+        st.caption('요약·차트·다운로드 모두 현재 선택한 코드 기준입니다.')
     st.caption(f'KRX · {day} · 직전 자료일 {latest.iloc[0]["비교일"]} · 좌수 비교 가능 {latest[f].count():,}/{len(latest):,}개')
     a,b,c=st.columns(3)
     total=latest[f].sum(min_count=1)
@@ -112,30 +137,37 @@ def show_etf():
     b.metric('장내 거래대금',f'{latest[t].sum():,.0f}억')
     c.metric('순설정 / 순환매 ETF',f'{(latest[f]>0).sum()} / {(latest[f]<0).sum()}')
     st.caption('1차 시장은 상장좌수 증감 × 당일 NAV로 추정합니다. 신규 상장·NAV 누락·급변은 제외하며 분할이나 상장 반영 시차로 실제 설정액과 다를 수 있습니다. 2차 시장 거래대금에는 매도와 매수가 함께 있어 방향을 알 수 없습니다.')
-    q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500').strip()
-    sub=all_rows[all_rows['ETF'].str.contains(q,case=False,regex=False)|all_rows['코드'].str.contains(q,case=False,regex=False)] if q else all_rows
-    now=sub[sub['기준일']==day].copy()
-    if now.empty:
-        st.info('기준일에 일치하는 ETF가 없습니다.')
-        return
-    st.subheader('검색 결과 추이' if q else '전체 ETF 추이')
     g=sub.groupby('기준일')[[f,t]].sum(min_count=1)
     fig=go.Figure()
     fig.add_bar(x=g.index,y=g[f],name=f,marker_color=['#d97706' if v>=0 else '#3288cc' for v in g[f]])
     fig.add_scatter(x=g.index,y=g[t],name=t,yaxis='y2',line_color='#159c88',mode='lines+markers')
     fig.update_layout(yaxis_title='순설정 추정(억)',yaxis2=dict(overlaying='y',side='right',title='거래대금(억)',rangemode='tozero'),legend=dict(orientation='h',y=1.16),height=335,margin=dict(t=55,b=25),xaxis_type='category')
     st.plotly_chart(fig,use_container_width=True)
-    if len(g)>=20:
+    dates=sorted(h)[1:]
+    g=g.reindex(dates)
+    for n in (5,20):
+        sums=sub[sub['기준일'].isin(dates[-n:])].groupby('코드')[f].sum(min_count=n)
+        now[f'{n}일 누적 순설정(억)']=now['코드'].map(sums)
+    st.caption('개별 ETF의 5일·20일 누적은 기간 내 자료가 모두 있는 경우만 표시합니다. 미확인 값은 합계에서 제외됩니다.')
+    from dashboard_quality import saved
+    complete=sorted(saved('krx_indices'))[-21:]==sorted(h)[-21:]
+    if not complete:
+        st.warning('지수와 ETF의 최근 거래일이 달라 누적 및 평균 비교를 보류합니다.')
+        now[['5일 누적 순설정(억)','20일 누적 순설정(억)']]=float('nan')
+    elif len(g)>=20:
         avg=g.tail(20).mean()
         short=g.tail(5).mean()
-        if avg[t]>0 and not g.tail(20).isna().any().any():
+        if g.tail(20).isna().any().any() or not avg[t]>0:
+            st.caption('일별 자료 부족 또는 거래대금 0으로 5일·20일 비교를 보류합니다.')
+        else:
             x,y=st.columns(2)
             x.metric('순설정 일평균 차이 · 5일 − 20일',f'{short[f]-avg[f]:+,.1f}억')
             y.metric('거래대금 변화 · 5일 / 20일 − 1',f'{100*(short[t]/avg[t]-1):+.1f}%')
     else:
         st.caption(f'5일·20일 비교에 필요한 자료 {len(g)}/20일')
-    order=st.radio('순위',['순설정','순환매','거래대금'],horizontal=True)
-    now=now.sort_values(t if order=='거래대금' else f,ascending=order=='순환매',na_position='last')
+    order=st.radio('순위',['순설정','순환매','거래대금','5일 누적','20일 누적'],horizontal=True)
+    sort_col={'거래대금':t,'5일 누적':'5일 누적 순설정(억)','20일 누적':'20일 누적 순설정(억)'}.get(order,f)
+    now=now.sort_values(sort_col,ascending=order=='순환매',na_position='last')
     st.dataframe(now.round(2),hide_index=True,use_container_width=True)
     download(now,'etf_rank','기준일 순위 CSV')
     download(sub,'etf_history','기간 전체 CSV')
