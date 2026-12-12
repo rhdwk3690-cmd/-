@@ -1,5 +1,8 @@
 name: Collect NXT EOD trades (isolated staging)
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/collect_nxt_trades.yml', 'scripts/collect_nxt_trades.py']
   workflow_dispatch:
   schedule:
     # 20:20 Asia/Seoul (11:20 UTC), Monday-Friday
@@ -23,7 +26,24 @@ jobs:
       - name: Test independent collector
         run: python scripts/collect_nxt_trades.py --self-test
       - name: Collect NXT regular and closing trades
-        run: python scripts/collect_nxt_trades.py
+        run: |
+          day=$(TZ=Asia/Seoul python - <<'PY'
+          from datetime import datetime, timedelta
+          import json
+          from pathlib import Path
+          now = datetime.now()
+          day = now.date()
+          if now.hour < 20:
+              day -= timedelta(days=1)
+          while day.weekday() >= 5:
+              day -= timedelta(days=1)
+          existing = Path('data/nxt_trades_eod.json')
+          if existing.exists() and json.loads(existing.read_text())['date'] > day.isoformat():
+              raise SystemExit('Refusing to rewind NXT date')
+          print(day)
+          PY
+          )
+          python scripts/collect_nxt_trades.py --date "$day"
       - name: Commit verified staging data
         run: |
           git config user.name 'github-actions[bot]'
