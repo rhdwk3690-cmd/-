@@ -1,6 +1,11 @@
-name: Collect official KOFIA liquidity and activate market signal
+name: Collect official KOFIA liquidity
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/collect_kofia_liquidity.yml', 'scripts/collect_kofia_liquidity.py']
+  schedule:
+    - cron: '45 10 * * 1-5'
 permissions:
   contents: write
 concurrency:
@@ -17,14 +22,13 @@ jobs:
           python-version: '3.11'
       - name: Read official FreeSIS daily deposits and credit balances; validate dates and homepage anchor
         run: python scripts/collect_kofia_liquidity.py
-      - name: Activate official credit and deposits view only after verified source data
-        run: python scripts/activate_kofia_liquidity_ui.py
-      - name: Commit official dated statistics and the narrow UI replacement
+      - name: Commit validated FreeSIS data only
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/kr_kofia_liquidity.json app.py
+          git add data/kr_kofia_liquidity.json
           if ! git diff --cached --quiet; then
             git commit -m 'data: verify official KOFIA deposits and credit; show in market signal'
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
