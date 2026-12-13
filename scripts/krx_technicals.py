@@ -4,7 +4,10 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from pulse import ROOT, get
+if __package__:
+    from .pulse import ROOT, get
+else:
+    from pulse import ROOT, get
 
 CACHE=Path('.krx-daily-v1')
 OUT=ROOT/'kr_top_technicals.json'

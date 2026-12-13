@@ -97,6 +97,15 @@ if __name__=='__main__':
     assert len(imported.metric)==3
     assert imported.metric[0].value=='+0.03억'
     assert len(imported.dataframe[0].value)==9
+    from scripts.test_portal import Mock
+    from scripts.data_portal import read_day
+    private=AppTest.from_string('from flow_pages import load_top\nfrom pulse_ui import read\nimport streamlit as st\nst.write(load_top()[1]["source"],len(read("etf")))',default_timeout=45)
+    private.session_state['portal_snapshot']=read_day(Mock(),day)
+    test('portal session',private)
+    assert any('공공데이터포털' in x.value for x in private.markdown)
+    private.session_state['portal_snapshot']={}
+    test('default source',private)
+    assert all('공공데이터포털' not in x.value for x in private.markdown)
     from scripts.report_period import eligible
     r=saved('kr_flow')
     d=saved('kr_dart_quarters')['rows']

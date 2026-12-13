@@ -51,7 +51,8 @@ def dmi_snapshot(prices, period=14):
 
 def render():
     st.caption('거래대금 TOP200에서 종목을 골라 수급·추세·상대강도와 공시 실적을 확인합니다.')
-    rank = json.loads((ROOT/'data'/'kr_flow.json').read_text(encoding='utf-8'))
+    from dashboard_quality import saved
+    rank = saved('kr_flow')
     if rank.get('status') != 'verified' or not isinstance(rank.get('top200'),list):
         st.warning('종목 목록의 확정 데이터가 없습니다.')
         return
@@ -74,6 +75,7 @@ def render():
     symbol = code+('.KS' if market=='KOSPI' else '.KQ')
     asof = rank['date']
     origin='KRX' if rank.get('date_quality')=='official_requested_date' else '대체 시세'
+    if st.session_state.get('portal_snapshot'):origin='금융위 공공데이터포털'
     st.caption(f"{origin} 기준일 {asof} · 거래대금 순위 {stocks.index(row)+1}위 · 당일 자료 아닐 수 있음")
     cols = st.columns(3)
     cols[0].metric(f'{origin} 거래대금',f"{row['traded_krw']/1e8:,.0f}억")

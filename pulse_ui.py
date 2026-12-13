@@ -12,12 +12,13 @@ DATA = Path(__file__).resolve().parent/'data'
 
 
 def read(kind):
-    path = DATA/f'pulse_{kind}.json'
-    return json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
+    from dashboard_quality import saved
+    return saved('pulse_'+kind)
 
 
 def stale(day):
-    anchor = json.loads((DATA/'kr_flow.json').read_text(encoding='utf8'))['date']
+    from dashboard_quality import saved
+    anchor = saved('kr_flow')['date']
     lag = (datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days
     return day != anchor or not 0 <= lag <= 4
 

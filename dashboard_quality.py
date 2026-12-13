@@ -14,6 +14,8 @@ def _load(path,stamp):
     return json.loads(path.read_text(encoding='utf-8'))
 
 def saved(name):
+    live=st.session_state.get('portal_snapshot') or {}
+    if name in live:return live[name]
     path=DATA/(name+'.json')
     try:
         value=_load(path,path.stat().st_mtime_ns)
@@ -35,7 +37,7 @@ def combined(h):
     up=sum(x['up'] for x in last)
     down=sum(x['down'] for x in last)
     if not down: raise ValueError('하락 합계 0')
-    return dict(status='verified',source=SOURCE,unit='stocks',history=rows,latest_date=last[-1]['date'],
+    return dict(status='verified',source='공공데이터포털 · KRX 시장 폭' if st.session_state.get('portal_snapshot') else SOURCE,unit='stocks',history=rows,latest_date=last[-1]['date'],
                 adr20=dict(days=20,start_date=last[0]['date'],end_date=last[-1]['date'],
                            up_sum=up,down_sum=down,value_pct=round(100*up/down,2)))
 
@@ -73,9 +75,10 @@ def quality_rows():
     add('거래대금 TOP200',anchor,rank.get('source','출처 미확인'))
     u=rank.get('unified') or {}
     add('통합 거래대금',u.get('source_nxt_day') if u.get('status')=='verified_partial_nxt_sessions' else None,'KRX + NXT 정규·종가 · 대량·바스켓 제외')
+    feed='금융위 공공데이터포털 · KRX 기존 이력 포함' if st.session_state.get('portal_snapshot') else 'KRX'
     for key,label in [('pulse_breadth','시장 폭'),('pulse_etf','ETF'),('krx_indices','지수 거래량')]:
         hist=saved(key)
-        add(label,max(hist,default=None),f'KRX · {len(hist)}일 저장')
+        add(label,max(hist,default=None),f'{feed} · {len(hist)}일')
     tech=saved('kr_top_technicals')
     count=sum(1 for r in tech.get('rows',{}).values() if 'issue' not in r)
     add('종목 발굴',tech.get('date'),f'KRX · 90거래일 추세 산출 {count}개')

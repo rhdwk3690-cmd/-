@@ -24,7 +24,8 @@ def assemble(rank,idx,signals,dart):
     stocks=rank.get('top200') or []
     if not day or rank.get('status')!='verified' or rank.get('date_quality')!='official_requested_date':
         raise ValueError('KRX 공식 거래대금 순위 수집 대기 중입니다.')
-    if signals.get('source')!='KRX Open API' or signals.get('date')!=day or len(idx)<90 or signals.get('days')!=sorted(idx)[-90:] or max(idx)!=day:
+    from scripts.data_portal import SOURCE
+    if signals.get('source') not in ('KRX Open API',SOURCE) or signals.get('date')!=day or len(idx)<90 or signals.get('days')!=sorted(idx)[-90:] or max(idx)!=day:
         raise ValueError(f'기준일 일치 대기 · TOP200 {day} / 지수 {max(idx,default="미수집")} / 추세 {signals.get("date","미수집")}')
     rows=signals.get('rows') or {}
     if len(stocks)!=200 or len(rows)!=200 or {r['ticker'] for r in stocks}!=set(rows):
@@ -99,6 +100,8 @@ def reset_filters():
 
 
 def render():
+    from portal_ui import technical_panel
+    technical_panel()
     st.caption('KRX 거래대금 TOP200 · OpenDART 분기 실적 · 소속 시장 대비 상대수익률')
     try:
         prices=saved('kr_top_technicals')

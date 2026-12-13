@@ -3,22 +3,24 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/data_portal.yml']
+    paths: ['.github/workflows/data_portal.yml','scripts/data_portal.py','scripts/test_portal.py','scripts/portal_check.py','portal_ui.py']
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Locate market API clients and configuration references
-        run: |
-          git grep -lE 'data-dbg.krx|KRX_API_KEY|apis.data.go.kr|data.go.kr|from pulse import|from scripts.pulse import' -- '*.py' '.github/workflows/*.yml'
-          git grep -hoE 'secrets\.[A-Za-z_0-9]+' -- '.github/workflows/*.yml' | grep -Ei 'PORTAL|DATA|SERVICE_KEY|GOKR|FSC' | sort -u || true
-      - name: Check whether a portal credential is configured
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q requests
+      - run: python -m scripts.test_portal
+      - name: Verify same-day FSC data without publishing responses
+        if: github.ref == 'refs/heads/main'
         env:
-          CONFIGURED: ${{ secrets.DATA_GO_KR_SERVICE_KEY != '' || secrets.DATA_GO_KR_KEY != '' || secrets.DATA_GO_KR_API_KEY != '' || secrets.PUBLIC_DATA_API_KEY != '' || secrets.PUBLIC_DATA_SERVICE_KEY != '' || secrets.FSC_API_KEY != '' }}
-        run: echo "Portal key configured = $CONFIGURED"
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: python -m scripts.portal_check

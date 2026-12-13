@@ -6,9 +6,8 @@ import numpy as np
 
 def install(yahoo_loader,original_state):
     @st.cache_data(ttl=300, show_spinner=False)
-    def load_signal_data(ticker):
+    def build_signal_data(ticker,hist,feed):
         name={'^KS11':'KOSPI','^KQ11':'KOSDAQ'}[ticker]
-        hist=saved('krx_indices')
         days=sorted(hist)
         if len(days)<205:
             raise ValueError(f'KRX 지수 {len(days)}일 확보 · 205거래일 필요')
@@ -22,8 +21,13 @@ def install(yahoo_loader,original_state):
             raise ValueError('저장된 지수 기준일 지연 또는 미래 날짜')
         for n in (20,50,200):
             frame[f'MA{n}']=frame.Close.rolling(n).mean()
-        frame.attrs.update(index_volume_source='KRX Open API · '+name,index_volume_matched=len(frame))
+        frame.attrs.update(index_volume_source=feed+' · '+name,index_volume_matched=len(frame))
         return frame
+
+    def load_signal_data(ticker):
+        feed='금융위 공공데이터포털 · KRX 기존 이력 포함' if st.session_state.get('portal_snapshot') else 'KRX Open API'
+        return build_signal_data(ticker,saved('krx_indices'),feed)
+    load_signal_data.clear=build_signal_data.clear
 
     def signal_volume_ok(df):
         """판정에 필요한 최소 80일 연속 정상 거래량 검사."""

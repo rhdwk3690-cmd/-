@@ -759,6 +759,8 @@ pages=[
 
 groups={'시장':pages[:4],'종목':pages[4:7],'계좌와 전략':pages[7:]}
 nav=st.navigation(groups,position='sidebar',expanded=True)
+from portal_ui import sync as _sync_portal
+_sync_portal()
 from dashboard_quality import saved as _saved
 from krx_connect_ui import sync as _sync
 _sync(_saved('kr_flow'))

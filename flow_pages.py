@@ -18,14 +18,13 @@ import streamlit as st
 from flow_signals import merge_history, rolling_strength, summarize_snapshot, valid_history
 
 ROOT = Path(__file__).resolve().parent
-RANK_FILE = ROOT / 'data' / 'kr_flow.json'
+from dashboard_quality import saved as _saved
 MONEY_FIELDS = ('외국인 순매수(억)', '기관 순매수(억)', '개인 순매수(억)')
 MARKET_NAMES = {'ALL': 'TOP 200 전체', 'KOSPI': '코스피 표본', 'KOSDAQ': '코스닥 표본'}
 
 
-@st.cache_data(ttl=120, show_spinner=False)
 def load_top():
-    obj = json.loads(RANK_FILE.read_text(encoding='utf-8'))
+    obj = _saved('kr_flow')
     if obj.get('status') != 'verified' or not obj.get('date'):
         raise ValueError('TOP200 거래대금 원자료의 거래일이 검증되지 않았습니다.')
     df = pd.DataFrame(obj.get('top200') or [])
@@ -80,7 +79,7 @@ def csv_panel():
 
 def load_flow():
     active=st.session_state.get('krx_import')
-    if active and active.get('date')==json.loads(RANK_FILE.read_text(encoding='utf-8'))['date']:
+    if active and active.get('date')==_saved('kr_flow')['date']:
         return active
     return None
 
@@ -170,7 +169,7 @@ def _as_100m(value):
 def _summary_data():
     """요약은 금액 집계용 순수 계산 모듈을 공유하고, 미검증 스냅샷은 숨긴다."""
     try:
-        meta = json.loads(RANK_FILE.read_text(encoding='utf-8'))
+        meta = _saved('kr_flow')
         flow = load_flow()
         if flow is None:
             return None, None, 'KRX 종목별 순매수 CSV 연결 대기 중입니다.'
@@ -307,7 +306,7 @@ def show_unified_top200():
     """Combined traded-value ranking, independent of legacy maedong investor flow panel."""
     with st.expander('KRX + NXT 통합 거래대금 순위', expanded=False):
         try:
-            meta = json.loads(RANK_FILE.read_text(encoding='utf-8'))
+            meta = _saved('kr_flow')
             info = meta.get('unified') or {}
             nxt_path = ROOT / 'data' / 'nxt_trades_eod.json'
             nxt = json.loads(nxt_path.read_text(encoding='utf-8')) if nxt_path.is_file() else {}

@@ -26,7 +26,7 @@ def verified_adr20(obj: dict | None, *, as_of: date) -> tuple[dict | None, str]:
     try:
         if not isinstance(obj, dict) or obj.get('status') != 'verified':
             return None, '검증된 ADR20 저장 파일이 없습니다'
-        if obj.get('unit') != 'stocks' or obj.get('source') != 'KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목':
+        if obj.get('unit') != 'stocks' or obj.get('source') not in ('KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목','공공데이터포털 · KRX 시장 폭'):
             return None, 'ADR20 원자료의 출처 또는 종목 수 단위를 검증하지 못했습니다'
         h = obj['history']
         if not isinstance(h, list) or len(h) < 20:
