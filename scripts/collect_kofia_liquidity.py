@@ -81,8 +81,12 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
          'User-Agent':'Mozilla/5.0 (compatible; MinerPersonalResearch/1.0)'})
     opener=opener or urllib.request.build_opener(NoRedirect())
     for trial in range(1,4):
+        started=time.monotonic()
+        phase='connect/headers'
+        print(f'FreeSIS {service} {start}..{end} attempt={trial}',flush=True)
         try:
-            with opener.open(req,timeout=40) as response:
+            with opener.open(req,timeout=20) as response:
+                phase='body'
                 status=response.status
                 kind=response.headers.get('Content-Type','')
                 raw=response.read(800_001)
@@ -101,6 +105,8 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
             # Access controls (especially 403 and 429) are never retried or bypassed.
             raise ValidationError(f'{service}/{start}:{end}: HTTP {e.code}, stop; no bypass') from e
         except (urllib.error.URLError, TimeoutError) as exc:
+            reason=type(getattr(exc,'reason',exc)).__name__
+            print(f'FreeSIS {service} {phase} {reason} after {time.monotonic()-started:.1f}s',flush=True)
             if not isinstance(getattr(exc,'reason',exc), TimeoutError) or trial>=2:
                 raise
             sleeper(3)
@@ -133,7 +139,7 @@ def assemble(deposits,credits,previous,today):
     if min(len(deposits),len(credits))<60: raise ValidationError('official source returned <60 dates for one series')
     common=sorted(set(deposits)&set(credits))
     if len(common)<60:raise ValidationError(f'official date overlap too small: {len(common)}')
-    if (today-date.fromisoformat(common[-1])).days>10:raise ValidationError(f'stale official source latest={common[-1]}')
+    if (today-date.fromisoformat(common[-1])).days>5:raise ValidationError(f'stale official source latest={common[-1]}')
     if abs((date.fromisoformat(max(deposits))-date.fromisoformat(max(credits))).days)>5:
         raise ValidationError('deposit and credit latest days differ >5 days')
     history={}
@@ -167,15 +173,49 @@ def assemble(deposits,credits,previous,today):
         'history':ordered,
         'note':'Official published balances, not real-time flows. Compare Npay on matching dates only; no synthetic data.'}
 
+def update(previous,today,request=request_chunk):
+    """Re-fetch the last five reported dates and everything since. No interpolation."""
+    recent=None
+    if (isinstance(previous,dict) and previous.get('source')==SOURCE and
+        previous.get('status')=='official_source_validated' and previous.get('unit')=='KRW_million'
+        and len(previous.get('history',[]))>=60):
+        recent=previous['history'][-60:]
+        dates=[r['date'] for r in recent]
+        if dates!=sorted(set(dates)) or dates[-1]!=previous['latest_date']:
+            raise ValidationError('invalid saved date order')
+        start=date.fromisoformat(dates[-5])
+        if start>today:raise ValidationError('future history')
+        if (today-start).days>90:recent=None
+    if not recent:start=today-timedelta(days=405)
+    dep=parse_service(retrieve_service('deposit',start,today,request=request),'deposit',today)
+    cred=parse_service(retrieve_service('credit',start,today,request=request),'credit',today)
+    end=min(max(dep),max(cred))
+    if any(k<=end for k in dep.keys()^cred.keys()):
+        raise ValidationError('unpaired deposit or credit dates within common interval')
+    if recent:
+        if end<dates[-1] or not set(dates[-5:]).issubset(dep.keys()&cred.keys()):
+            raise ValidationError('recent overlap missing or stale')
+        matches=sum(all(abs(row[k]-(dep if k.startswith('deposit') else cred)[row['date']][k])<=1
+                        for k in ANCHOR) for row in recent[-5:])
+        if matches<3:raise ValidationError('saved balances do not match recent official overlap')
+        print(f'FreeSIS matched {matches}/5 prior days, latest common day {end}',flush=True)
+        for row in recent[:-5]:
+            d=row['date']
+            dep[d]={'deposit_million_krw':row['deposit_million_krw']}
+            cred[d]={k:v for k,v in row.items() if k.startswith('credit_')}
+    output=assemble(dep,cred,previous,today)
+    output['note']='FreeSIS published balances only. Joint dates, no estimates.'
+    return output
+
+
 def run(dest=DEST,today=None,request=request_chunk):
     today=today or datetime.now(KST).date()
     try:previous=json.loads(dest.read_text(encoding='utf-8'))
-    except (OSError,ValueError):previous=None
-    # First pass requests enough history for 60-day indicator, subsequent passes update last 110 days.
-    start=today-timedelta(days=110 if isinstance(previous,dict) and previous.get('status')=='official_source_validated' and len(previous.get('history',[]))>=60 else 405)
-    dep=parse_service(retrieve_service('deposit',start,today,request=request), 'deposit', today)
-    cred=parse_service(retrieve_service('credit',start,today,request=request), 'credit', today)
-    output=assemble(dep,cred,previous,today)
+    except FileNotFoundError:previous=None
+    output=update(previous,today,request)
+    if previous and output['history']==previous.get('history'):
+        print('FreeSIS validated, no changes',output['latest_date'])
+        return previous
     dest.parent.mkdir(parents=True,exist_ok=True)
     tmp=dest.with_suffix('.json.tmp')
     tmp.write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
