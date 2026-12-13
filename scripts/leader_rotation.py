@@ -53,15 +53,19 @@ def snapshot(bars, index, t):
     old = [x for x in members if x['old'] and x['r5'] is not None]
     if len(old)<16:
         raise ValueError('기존 주도주 비교 자료 부족')
-    return dict(wins=sum(x['beat'] for x in old), valid=len(old),
+    # Fixed baskets over the two adjacent five-session windows. A change of
+    # share measures turnover concentration, not the transfer of investor funds.
+    comparable = [x for x in members if x['turn'] is not None]
+    totals = [sum(q[5] for i in range(a,a+5) for q in bars[i].values()) for a in (t-9,t-4)]
+    def move(flag):
+        group = [x['code'] for x in comparable if x[flag]]
+        shares = [100*sum(bars[i][c][5] for c in group for i in range(a,a+5))/total
+                  for a,total in zip((t-9,t-4),totals)]
+        return round(shares[1]-shares[0],4)
+    return dict(old_pp=move('old'),new_pp=move('candidate'),covered=sum(x['old'] for x in comparable),
+                wins=sum(x['beat'] for x in old), valid=len(old),
                 entered=len(members)-20, qualified=sum(x['candidate'] for x in members),
                 index5=round(100*bench,4),members=members)
-
-
-def phase(r):
-    if r['wins']*2>=r['valid']:
-        return '기존 주도주 선방'
-    return '교체 후보 다수' if r['qualified']>=THRESHOLD else '교체 후보 부족'
 
 
 def calculate(market, days, idx, folder, research=False):
@@ -79,7 +83,7 @@ def calculate(market, days, idx, folder, research=False):
         members=r.pop('members')
         hist[days[i]]=r
         if research:
-            print('ROT',market,days[i],r['wins'],r['valid'],r['entered'],r['qualified'])
+            print('ROT',market,days[i],r['wins'],r['valid'],r['entered'],r['qualified'],r['old_pp'],r['new_pp'],r['covered'])
     return dict(history=dict(list(hist.items())[-20:]),members=members)
 
 
@@ -108,7 +112,8 @@ if __name__=='__main__':
     result=build(research)
     if research:
         for m in MARKETS:
-            print('HISTORY',m,json.dumps(result[m]['history'],separators=(',',':')))
+            for day,entry in result[m]['history'].items():
+                print('DAY',m,day,json.dumps(entry,separators=(',',':')))
             for item in result[m]['members']:
                 print('MEMBER',m,json.dumps(item,separators=(',',':')))
     else:
