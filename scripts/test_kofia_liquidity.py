@@ -60,6 +60,34 @@ class TestCollector(unittest.TestCase):
         with self.assertRaises(k.ValidationError):
             from_tables(self.prior,self.today,rows)
 
+    def test_visible_tables(self):
+        import kofia_daily as daily
+        def row(r, keys):
+            return [r['date'].replace('-', '/')]+[f'{r[key]:,}' for key in keys]
+        dep = [row(r,['deposit_million_krw']) for r in self.history[-16:]]
+        cred = [row(r,['credit_million_krw','credit_kospi_million_krw','credit_kosdaq_million_krw'])
+                for r in self.history[-16:]]
+        dep[0][0] = '1Row 1Column '+dep[0][0]
+        a,b = daily.parse_table(dep,2),daily.parse_table(cred,4)
+        self.assertEqual(daily.combine(self.prior,self.today,a,b)['history'],self.history)
+        with self.assertRaises(k.ValidationError):
+            daily.parse_table(cred+cred[:1],4)
+        a.pop(max(a))
+        with self.assertRaises(k.ValidationError):
+            daily.combine(self.prior,self.today,a,b)
+
+    def test_only_timeouts_use_tables(self):
+        import kofia_daily as daily
+        from unittest.mock import patch
+        with patch.object(k,'run') as run, patch.object(daily,'recover') as recover:
+            run.side_effect = k.ValidationError('HTTP 403')
+            with self.assertRaises(k.ValidationError):
+                daily.main()
+            recover.assert_not_called()
+            run.side_effect = URLError(TimeoutError())
+            daily.main()
+            recover.assert_called_once()
+
     def test_network_retry(self):
         from http.client import IncompleteRead
         opener=Mock()

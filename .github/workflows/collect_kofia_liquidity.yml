@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/collect_kofia_liquidity.yml', 'scripts/collect_kofia_liquidity.py']
+    paths: ['.github/workflows/collect_kofia_liquidity.yml', 'scripts/collect_kofia_liquidity.py', 'scripts/kofia_daily.py', 'scripts/test_kofia_liquidity.py']
   schedule:
     - cron: '45 10 * * 1-5'
     # One additional pre-open check at 07:20 KST, Mon through Fri.
@@ -25,7 +25,9 @@ jobs:
       - name: Replay validated data and test failure handling
         run: python scripts/test_kofia_liquidity.py
       - name: Read official FreeSIS daily deposits and credit balances; validate dates and homepage anchor
-        run: python scripts/collect_kofia_liquidity.py
+        run: |
+          python -m pip install -q playwright==1.55.0 || echo "::warning::FreeSIS table reader unavailable, running primary collector"
+          python scripts/kofia_daily.py
       - name: Report latest validated reference date
         if: always()
         run: |
