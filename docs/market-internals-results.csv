@@ -1,0 +1,411 @@
+market,horizon,period,rule,signal_hit,no_signal_hit,difference_pp
+KOSPI,1,all,rising,17/92 (18.5%),27/102 (26.5%),-8.0
+KOSPI,1,all,adr_down,24/106 (22.6%),20/88 (22.7%),-0.1
+KOSPI,1,all,narrow,9/44 (20.5%),35/150 (23.3%),-2.9
+KOSPI,1,all,crowding,18/79 (22.8%),26/115 (22.6%),+0.2
+KOSPI,1,all,weak,26/121 (21.5%),18/73 (24.7%),-3.2
+KOSPI,1,all,two,18/95 (18.9%),26/99 (26.3%),-7.3
+KOSPI,1,all,rising_two,9/45 (20.0%),35/149 (23.5%),-3.5
+KOSPI,1,all,all_three,9/44 (20.5%),35/150 (23.3%),-2.9
+KOSPI,1,all,live_crowding,6/30 (20.0%),38/164 (23.2%),-3.2
+KOSPI,1,all,live_watch,26/93 (28.0%),18/101 (17.8%),+10.1
+KOSPI,1,through_aug,rising,10/63 (15.9%),17/61 (27.9%),-12.0
+KOSPI,1,through_aug,adr_down,16/65 (24.6%),11/59 (18.6%),+6.0
+KOSPI,1,through_aug,narrow,7/30 (23.3%),20/94 (21.3%),+2.1
+KOSPI,1,through_aug,crowding,14/52 (26.9%),13/72 (18.1%),+8.9
+KOSPI,1,through_aug,weak,17/77 (22.1%),10/47 (21.3%),+0.8
+KOSPI,1,through_aug,two,15/60 (25.0%),12/64 (18.8%),+6.2
+KOSPI,1,through_aug,rising_two,7/28 (25.0%),20/96 (20.8%),+4.2
+KOSPI,1,through_aug,all_three,8/29 (27.6%),19/95 (20.0%),+7.6
+KOSPI,1,through_aug,live_crowding,5/19 (26.3%),22/105 (21.0%),+5.4
+KOSPI,1,through_aug,live_watch,13/45 (28.9%),14/79 (17.7%),+11.2
+KOSPI,1,from_sep,rising,7/28 (25.0%),10/41 (24.4%),+0.6
+KOSPI,1,from_sep,adr_down,8/41 (19.5%),9/28 (32.1%),-12.6
+KOSPI,1,from_sep,narrow,2/14 (14.3%),15/55 (27.3%),-13.0
+KOSPI,1,from_sep,crowding,4/27 (14.8%),13/42 (31.0%),-16.1
+KOSPI,1,from_sep,weak,9/44 (20.5%),8/25 (32.0%),-11.5
+KOSPI,1,from_sep,two,3/35 (8.6%),14/34 (41.2%),-32.6
+KOSPI,1,from_sep,rising_two,2/17 (11.8%),15/52 (28.8%),-17.1
+KOSPI,1,from_sep,all_three,1/15 (6.7%),16/54 (29.6%),-23.0
+KOSPI,1,from_sep,live_crowding,1/11 (9.1%),16/58 (27.6%),-18.5
+KOSPI,1,from_sep,live_watch,13/48 (27.1%),4/21 (19.0%),+8.0
+KOSPI,1,no_recent_crash,rising,11/57 (19.3%),1/6 (16.7%),+2.6
+KOSPI,1,no_recent_crash,adr_down,8/34 (23.5%),4/29 (13.8%),+9.7
+KOSPI,1,no_recent_crash,narrow,7/30 (23.3%),5/33 (15.2%),+8.2
+KOSPI,1,no_recent_crash,crowding,6/29 (20.7%),6/34 (17.6%),+3.0
+KOSPI,1,no_recent_crash,weak,10/45 (22.2%),2/18 (11.1%),+11.1
+KOSPI,1,no_recent_crash,two,7/34 (20.6%),5/29 (17.2%),+3.3
+KOSPI,1,no_recent_crash,rising_two,7/31 (22.6%),5/32 (15.6%),+7.0
+KOSPI,1,no_recent_crash,all_three,5/20 (25.0%),7/43 (16.3%),+8.7
+KOSPI,1,no_recent_crash,live_crowding,5/22 (22.7%),7/41 (17.1%),+5.7
+KOSPI,1,no_recent_crash,live_watch,7/26 (26.9%),5/37 (13.5%),+13.4
+KOSPI,1,up_5d,rising,17/92 (18.5%),—,
+KOSPI,1,up_5d,adr_down,9/44 (20.5%),8/48 (16.7%),+3.8
+KOSPI,1,up_5d,narrow,9/44 (20.5%),8/48 (16.7%),+3.8
+KOSPI,1,up_5d,crowding,7/39 (17.9%),10/53 (18.9%),-0.9
+KOSPI,1,up_5d,weak,16/70 (22.9%),1/22 (4.5%),+18.3
+KOSPI,1,up_5d,two,9/45 (20.0%),8/47 (17.0%),+3.0
+KOSPI,1,up_5d,rising_two,9/45 (20.0%),8/47 (17.0%),+3.0
+KOSPI,1,up_5d,all_three,6/27 (22.2%),11/65 (16.9%),+5.3
+KOSPI,1,up_5d,live_crowding,6/30 (20.0%),11/62 (17.7%),+2.3
+KOSPI,1,up_5d,live_watch,12/42 (28.6%),5/50 (10.0%),+18.6
+KOSPI,1,nonoverlap_0,live_watch,26/93 (28.0%),18/101 (17.8%),+10.1
+KOSPI,1,transition,off,14/83 (16.9%),,
+KOSPI,1,transition_quiet,off,3/31 (9.7%),,
+KOSPI,1,transition,onset,2/17 (11.8%),,
+KOSPI,1,transition_quiet,onset,2/9 (22.2%),,
+KOSPI,1,transition,ongoing,23/75 (30.7%),,
+KOSPI,1,transition_quiet,ongoing,4/16 (25.0%),,
+KOSPI,1,transition,ended,4/18 (22.2%),,
+KOSPI,1,transition_quiet,ended,2/6 (33.3%),,
+KOSPI,1,transition,second_day_only,2/12 (16.7%),,
+KOSPI,1,transition_quiet,second_day_only,0/5 (0.0%),,
+KOSPI,1,before_event,any,25/42 (59.5%),,
+KOSPI,2,before_event,any,28/42 (66.7%),,
+KOSPI,3,before_event,any,30/42 (71.4%),,
+KOSPI,1,before_event,quiet,6/11 (54.5%),,
+KOSPI,2,before_event,quiet,8/11 (72.7%),,
+KOSPI,3,before_event,quiet,8/11 (72.7%),,
+KOSPI,1,before_event,gap,8/14 (57.1%),,
+KOSPI,2,before_event,gap,10/14 (71.4%),,
+KOSPI,3,before_event,gap,10/14 (71.4%),,
+KOSPI,1,before_event,other_open,17/27 (63.0%),,
+KOSPI,2,before_event,other_open,18/27 (66.7%),,
+KOSPI,3,before_event,other_open,20/27 (74.1%),,
+KOSPI,1,before_event,unknown,0/1 (0.0%),,
+KOSPI,2,before_event,unknown,0/1 (0.0%),,
+KOSPI,3,before_event,unknown,0/1 (0.0%),,
+KOSPI,1,quiet_3_prior_days,flag,8/36 (22.2%),3/26 (11.5%),+10.7
+KOSPI,3,all,rising,42/92 (45.7%),61/100 (61.0%),-15.3
+KOSPI,3,all,adr_down,59/106 (55.7%),44/86 (51.2%),+4.5
+KOSPI,3,all,narrow,23/44 (52.3%),80/148 (54.1%),-1.8
+KOSPI,3,all,crowding,49/79 (62.0%),54/113 (47.8%),+14.2
+KOSPI,3,all,weak,64/119 (53.8%),39/73 (53.4%),+0.4
+KOSPI,3,all,two,53/95 (55.8%),50/97 (51.5%),+4.2
+KOSPI,3,all,rising_two,25/45 (55.6%),78/147 (53.1%),+2.5
+KOSPI,3,all,all_three,28/44 (63.6%),75/148 (50.7%),+13.0
+KOSPI,3,all,live_crowding,18/30 (60.0%),85/162 (52.5%),+7.5
+KOSPI,3,all,live_watch,60/93 (64.5%),43/99 (43.4%),+21.1
+KOSPI,3,through_aug,rising,24/62 (38.7%),41/60 (68.3%),-29.6
+KOSPI,3,through_aug,adr_down,40/65 (61.5%),25/57 (43.9%),+17.7
+KOSPI,3,through_aug,narrow,15/30 (50.0%),50/92 (54.3%),-4.3
+KOSPI,3,through_aug,crowding,37/52 (71.2%),28/70 (40.0%),+31.2
+KOSPI,3,through_aug,weak,43/76 (56.6%),22/46 (47.8%),+8.8
+KOSPI,3,through_aug,two,39/60 (65.0%),26/62 (41.9%),+23.1
+KOSPI,3,through_aug,rising_two,17/28 (60.7%),48/94 (51.1%),+9.7
+KOSPI,3,through_aug,all_three,22/29 (75.9%),43/93 (46.2%),+29.6
+KOSPI,3,through_aug,live_crowding,13/19 (68.4%),52/103 (50.5%),+17.9
+KOSPI,3,through_aug,live_watch,32/45 (71.1%),33/77 (42.9%),+28.3
+KOSPI,3,from_sep,rising,17/28 (60.7%),19/39 (48.7%),+12.0
+KOSPI,3,from_sep,adr_down,19/41 (46.3%),17/26 (65.4%),-19.0
+KOSPI,3,from_sep,narrow,8/14 (57.1%),28/53 (52.8%),+4.3
+KOSPI,3,from_sep,crowding,12/27 (44.4%),24/40 (60.0%),-15.6
+KOSPI,3,from_sep,weak,21/42 (50.0%),15/25 (60.0%),-10.0
+KOSPI,3,from_sep,two,14/35 (40.0%),22/32 (68.8%),-28.7
+KOSPI,3,from_sep,rising_two,8/17 (47.1%),28/50 (56.0%),-8.9
+KOSPI,3,from_sep,all_three,6/15 (40.0%),30/52 (57.7%),-17.7
+KOSPI,3,from_sep,live_crowding,5/11 (45.5%),31/56 (55.4%),-9.9
+KOSPI,3,from_sep,live_watch,28/48 (58.3%),8/19 (42.1%),+16.2
+KOSPI,3,no_recent_crash,rising,26/57 (45.6%),2/6 (33.3%),+12.3
+KOSPI,3,no_recent_crash,adr_down,16/34 (47.1%),12/29 (41.4%),+5.7
+KOSPI,3,no_recent_crash,narrow,15/30 (50.0%),13/33 (39.4%),+10.6
+KOSPI,3,no_recent_crash,crowding,16/29 (55.2%),12/34 (35.3%),+19.9
+KOSPI,3,no_recent_crash,weak,21/45 (46.7%),7/18 (38.9%),+7.8
+KOSPI,3,no_recent_crash,two,17/34 (50.0%),11/29 (37.9%),+12.1
+KOSPI,3,no_recent_crash,rising_two,17/31 (54.8%),11/32 (34.4%),+20.5
+KOSPI,3,no_recent_crash,all_three,11/20 (55.0%),17/43 (39.5%),+15.5
+KOSPI,3,no_recent_crash,live_crowding,13/22 (59.1%),15/41 (36.6%),+22.5
+KOSPI,3,no_recent_crash,live_watch,15/26 (57.7%),13/37 (35.1%),+22.6
+KOSPI,3,up_5d,rising,42/92 (45.7%),—,
+KOSPI,3,up_5d,adr_down,23/44 (52.3%),19/48 (39.6%),+12.7
+KOSPI,3,up_5d,narrow,23/44 (52.3%),19/48 (39.6%),+12.7
+KOSPI,3,up_5d,crowding,21/39 (53.8%),21/53 (39.6%),+14.2
+KOSPI,3,up_5d,weak,36/70 (51.4%),6/22 (27.3%),+24.2
+KOSPI,3,up_5d,two,25/45 (55.6%),17/47 (36.2%),+19.4
+KOSPI,3,up_5d,rising_two,25/45 (55.6%),17/47 (36.2%),+19.4
+KOSPI,3,up_5d,all_three,16/27 (59.3%),26/65 (40.0%),+19.3
+KOSPI,3,up_5d,live_crowding,18/30 (60.0%),24/62 (38.7%),+21.3
+KOSPI,3,up_5d,live_watch,27/42 (64.3%),15/50 (30.0%),+34.3
+KOSPI,3,nonoverlap_0,live_watch,22/33 (66.7%),13/31 (41.9%),+24.7
+KOSPI,3,nonoverlap_1,live_watch,18/29 (62.1%),17/35 (48.6%),+13.5
+KOSPI,3,nonoverlap_2,live_watch,20/31 (64.5%),13/33 (39.4%),+25.1
+KOSPI,3,transition,off,36/81 (44.4%),,
+KOSPI,3,transition_quiet,off,11/31 (35.5%),,
+KOSPI,3,transition,onset,7/17 (41.2%),,
+KOSPI,3,transition_quiet,onset,4/9 (44.4%),,
+KOSPI,3,transition,ongoing,52/75 (69.3%),,
+KOSPI,3,transition_quiet,ongoing,10/16 (62.5%),,
+KOSPI,3,transition,ended,7/18 (38.9%),,
+KOSPI,3,transition_quiet,ended,2/6 (33.3%),,
+KOSPI,3,transition,second_day_only,5/12 (41.7%),,
+KOSPI,3,transition_quiet,second_day_only,2/5 (40.0%),,
+KOSPI,5,all,rising,57/90 (63.3%),71/100 (71.0%),-7.7
+KOSPI,5,all,adr_down,73/106 (68.9%),55/84 (65.5%),+3.4
+KOSPI,5,all,narrow,31/44 (70.5%),97/146 (66.4%),+4.0
+KOSPI,5,all,crowding,60/79 (75.9%),68/111 (61.3%),+14.7
+KOSPI,5,all,weak,79/117 (67.5%),49/73 (67.1%),+0.4
+KOSPI,5,all,two,67/95 (70.5%),61/95 (64.2%),+6.3
+KOSPI,5,all,rising_two,33/45 (73.3%),95/145 (65.5%),+7.8
+KOSPI,5,all,all_three,34/44 (77.3%),94/146 (64.4%),+12.9
+KOSPI,5,all,live_crowding,23/30 (76.7%),105/160 (65.6%),+11.0
+KOSPI,5,all,live_watch,73/93 (78.5%),55/97 (56.7%),+21.8
+KOSPI,5,through_aug,rising,32/61 (52.5%),45/59 (76.3%),-23.8
+KOSPI,5,through_aug,adr_down,47/64 (73.4%),30/56 (53.6%),+19.9
+KOSPI,5,through_aug,narrow,20/30 (66.7%),57/90 (63.3%),+3.3
+KOSPI,5,through_aug,crowding,41/52 (78.8%),36/68 (52.9%),+25.9
+KOSPI,5,through_aug,weak,49/74 (66.2%),28/46 (60.9%),+5.3
+KOSPI,5,through_aug,two,44/59 (74.6%),33/61 (54.1%),+20.5
+KOSPI,5,through_aug,rising_two,20/28 (71.4%),57/92 (62.0%),+9.5
+KOSPI,5,through_aug,all_three,24/29 (82.8%),53/91 (58.2%),+24.5
+KOSPI,5,through_aug,live_crowding,15/19 (78.9%),62/101 (61.4%),+17.6
+KOSPI,5,through_aug,live_watch,36/45 (80.0%),41/75 (54.7%),+25.3
+KOSPI,5,from_sep,rising,22/26 (84.6%),25/39 (64.1%),+20.5
+KOSPI,5,from_sep,adr_down,26/41 (63.4%),21/24 (87.5%),-24.1
+KOSPI,5,from_sep,narrow,11/14 (78.6%),36/51 (70.6%),+8.0
+KOSPI,5,from_sep,crowding,19/27 (70.4%),28/38 (73.7%),-3.3
+KOSPI,5,from_sep,weak,28/40 (70.0%),19/25 (76.0%),-6.0
+KOSPI,5,from_sep,two,23/35 (65.7%),24/30 (80.0%),-14.3
+KOSPI,5,from_sep,rising_two,13/17 (76.5%),34/48 (70.8%),+5.6
+KOSPI,5,from_sep,all_three,10/15 (66.7%),37/50 (74.0%),-7.3
+KOSPI,5,from_sep,live_crowding,8/11 (72.7%),39/54 (72.2%),+0.5
+KOSPI,5,from_sep,live_watch,37/48 (77.1%),10/17 (58.8%),+18.3
+KOSPI,5,no_recent_crash,rising,33/57 (57.9%),4/6 (66.7%),-8.8
+KOSPI,5,no_recent_crash,adr_down,22/34 (64.7%),15/29 (51.7%),+13.0
+KOSPI,5,no_recent_crash,narrow,20/30 (66.7%),17/33 (51.5%),+15.2
+KOSPI,5,no_recent_crash,crowding,18/29 (62.1%),19/34 (55.9%),+6.2
+KOSPI,5,no_recent_crash,weak,27/45 (60.0%),10/18 (55.6%),+4.4
+KOSPI,5,no_recent_crash,two,21/34 (61.8%),16/29 (55.2%),+6.6
+KOSPI,5,no_recent_crash,rising_two,20/31 (64.5%),17/32 (53.1%),+11.4
+KOSPI,5,no_recent_crash,all_three,13/20 (65.0%),24/43 (55.8%),+9.2
+KOSPI,5,no_recent_crash,live_crowding,15/22 (68.2%),22/41 (53.7%),+14.5
+KOSPI,5,no_recent_crash,live_watch,18/26 (69.2%),19/37 (51.4%),+17.9
+KOSPI,5,up_5d,rising,57/90 (63.3%),—,
+KOSPI,5,up_5d,adr_down,31/44 (70.5%),26/46 (56.5%),+13.9
+KOSPI,5,up_5d,narrow,31/44 (70.5%),26/46 (56.5%),+13.9
+KOSPI,5,up_5d,crowding,28/39 (71.8%),29/51 (56.9%),+14.9
+KOSPI,5,up_5d,weak,48/68 (70.6%),9/22 (40.9%),+29.7
+KOSPI,5,up_5d,two,33/45 (73.3%),24/45 (53.3%),+20.0
+KOSPI,5,up_5d,rising_two,33/45 (73.3%),24/45 (53.3%),+20.0
+KOSPI,5,up_5d,all_three,21/27 (77.8%),36/63 (57.1%),+20.6
+KOSPI,5,up_5d,live_crowding,23/30 (76.7%),34/60 (56.7%),+20.0
+KOSPI,5,up_5d,live_watch,33/42 (78.6%),24/48 (50.0%),+28.6
+KOSPI,5,nonoverlap_0,live_watch,15/20 (75.0%),11/18 (61.1%),+13.9
+KOSPI,5,nonoverlap_1,live_watch,17/19 (89.5%),10/19 (52.6%),+36.8
+KOSPI,5,nonoverlap_2,live_watch,15/18 (83.3%),13/20 (65.0%),+18.3
+KOSPI,5,nonoverlap_3,live_watch,12/16 (75.0%),12/22 (54.5%),+20.5
+KOSPI,5,nonoverlap_4,live_watch,14/20 (70.0%),9/18 (50.0%),+20.0
+KOSPI,5,transition,off,44/79 (55.7%),,
+KOSPI,5,transition_quiet,off,15/31 (48.4%),,
+KOSPI,5,transition,onset,8/17 (47.1%),,
+KOSPI,5,transition_quiet,onset,4/9 (44.4%),,
+KOSPI,5,transition,ongoing,64/75 (85.3%),,
+KOSPI,5,transition_quiet,ongoing,13/16 (81.2%),,
+KOSPI,5,transition,ended,11/18 (61.1%),,
+KOSPI,5,transition_quiet,ended,4/6 (66.7%),,
+KOSPI,5,transition,second_day_only,7/12 (58.3%),,
+KOSPI,5,transition_quiet,second_day_only,3/5 (60.0%),,
+KOSDAQ,1,all,rising,14/79 (17.7%),24/115 (20.9%),-3.1
+KOSDAQ,1,all,adr_down,20/100 (20.0%),18/94 (19.1%),+0.9
+KOSDAQ,1,all,narrow,4/24 (16.7%),34/170 (20.0%),-3.3
+KOSDAQ,1,all,crowding,13/81 (16.0%),25/113 (22.1%),-6.1
+KOSDAQ,1,all,weak,31/151 (20.5%),7/43 (16.3%),+4.3
+KOSDAQ,1,all,two,24/116 (20.7%),14/78 (17.9%),+2.7
+KOSDAQ,1,all,rising_two,9/44 (20.5%),29/150 (19.3%),+1.1
+KOSDAQ,1,all,all_three,6/31 (19.4%),32/163 (19.6%),-0.3
+KOSDAQ,1,all,live_crowding,2/14 (14.3%),36/180 (20.0%),-5.7
+KOSDAQ,1,all,live_watch,23/103 (22.3%),15/91 (16.5%),+5.8
+KOSDAQ,1,through_aug,rising,10/50 (20.0%),15/74 (20.3%),-0.3
+KOSDAQ,1,through_aug,adr_down,12/63 (19.0%),13/61 (21.3%),-2.3
+KOSDAQ,1,through_aug,narrow,3/15 (20.0%),22/109 (20.2%),-0.2
+KOSDAQ,1,through_aug,crowding,9/49 (18.4%),16/75 (21.3%),-3.0
+KOSDAQ,1,through_aug,weak,20/92 (21.7%),5/32 (15.6%),+6.1
+KOSDAQ,1,through_aug,two,15/70 (21.4%),10/54 (18.5%),+2.9
+KOSDAQ,1,through_aug,rising_two,7/27 (25.9%),18/97 (18.6%),+7.4
+KOSDAQ,1,through_aug,all_three,3/15 (20.0%),22/109 (20.2%),-0.2
+KOSDAQ,1,through_aug,live_crowding,1/8 (12.5%),24/116 (20.7%),-8.2
+KOSDAQ,1,through_aug,live_watch,16/68 (23.5%),9/56 (16.1%),+7.5
+KOSDAQ,1,from_sep,rising,4/28 (14.3%),9/41 (22.0%),-7.7
+KOSDAQ,1,from_sep,adr_down,8/37 (21.6%),5/32 (15.6%),+6.0
+KOSDAQ,1,from_sep,narrow,1/9 (11.1%),12/60 (20.0%),-8.9
+KOSDAQ,1,from_sep,crowding,4/32 (12.5%),9/37 (24.3%),-11.8
+KOSDAQ,1,from_sep,weak,11/58 (19.0%),2/11 (18.2%),+0.8
+KOSDAQ,1,from_sep,two,9/46 (19.6%),4/23 (17.4%),+2.2
+KOSDAQ,1,from_sep,rising_two,2/17 (11.8%),11/52 (21.2%),-9.4
+KOSDAQ,1,from_sep,all_three,3/16 (18.8%),10/53 (18.9%),-0.1
+KOSDAQ,1,from_sep,live_crowding,1/6 (16.7%),12/63 (19.0%),-2.4
+KOSDAQ,1,from_sep,live_watch,7/35 (20.0%),6/34 (17.6%),+2.4
+KOSDAQ,1,no_recent_crash,rising,8/59 (13.6%),2/18 (11.1%),+2.4
+KOSDAQ,1,no_recent_crash,adr_down,4/34 (11.8%),6/43 (14.0%),-2.2
+KOSDAQ,1,no_recent_crash,narrow,2/20 (10.0%),8/57 (14.0%),-4.0
+KOSDAQ,1,no_recent_crash,crowding,3/33 (9.1%),7/44 (15.9%),-6.8
+KOSDAQ,1,no_recent_crash,weak,9/69 (13.0%),1/8 (12.5%),+0.5
+KOSDAQ,1,no_recent_crash,two,6/45 (13.3%),4/32 (12.5%),+0.8
+KOSDAQ,1,no_recent_crash,rising_two,4/33 (12.1%),6/44 (13.6%),-1.5
+KOSDAQ,1,no_recent_crash,all_three,1/17 (5.9%),9/60 (15.0%),-9.1
+KOSDAQ,1,no_recent_crash,live_crowding,0/12 (0.0%),10/65 (15.4%),-15.4
+KOSDAQ,1,no_recent_crash,live_watch,5/29 (17.2%),5/48 (10.4%),+6.8
+KOSDAQ,1,up_5d,rising,14/79 (17.7%),—,
+KOSDAQ,1,up_5d,adr_down,4/24 (16.7%),10/55 (18.2%),-1.5
+KOSDAQ,1,up_5d,narrow,4/24 (16.7%),10/55 (18.2%),-1.5
+KOSDAQ,1,up_5d,crowding,7/37 (18.9%),7/42 (16.7%),+2.3
+KOSDAQ,1,up_5d,weak,13/72 (18.1%),1/7 (14.3%),+3.8
+KOSDAQ,1,up_5d,two,9/44 (20.5%),5/35 (14.3%),+6.2
+KOSDAQ,1,up_5d,rising_two,9/44 (20.5%),5/35 (14.3%),+6.2
+KOSDAQ,1,up_5d,all_three,2/12 (16.7%),12/67 (17.9%),-1.2
+KOSDAQ,1,up_5d,live_crowding,2/14 (14.3%),12/65 (18.5%),-4.2
+KOSDAQ,1,up_5d,live_watch,8/34 (23.5%),6/45 (13.3%),+10.2
+KOSDAQ,1,nonoverlap_0,live_watch,23/103 (22.3%),15/91 (16.5%),+5.8
+KOSDAQ,1,transition,off,13/78 (16.7%),,
+KOSDAQ,1,transition_quiet,off,4/41 (9.8%),,
+KOSDAQ,1,transition,onset,1/12 (8.3%),,
+KOSDAQ,1,transition_quiet,onset,0/6 (0.0%),,
+KOSDAQ,1,transition,ongoing,22/91 (24.2%),,
+KOSDAQ,1,transition_quiet,ongoing,5/23 (21.7%),,
+KOSDAQ,1,transition,ended,1/12 (8.3%),,
+KOSDAQ,1,transition_quiet,ended,0/6 (0.0%),,
+KOSDAQ,1,transition,second_day_only,1/9 (11.1%),,
+KOSDAQ,1,transition_quiet,second_day_only,1/6 (16.7%),,
+KOSDAQ,1,before_event,any,23/36 (63.9%),,
+KOSDAQ,2,before_event,any,24/36 (66.7%),,
+KOSDAQ,3,before_event,any,25/36 (69.4%),,
+KOSDAQ,1,before_event,quiet,5/9 (55.6%),,
+KOSDAQ,2,before_event,quiet,5/9 (55.6%),,
+KOSDAQ,3,before_event,quiet,6/9 (66.7%),,
+KOSDAQ,1,before_event,gap,3/6 (50.0%),,
+KOSDAQ,2,before_event,gap,3/6 (50.0%),,
+KOSDAQ,3,before_event,gap,3/6 (50.0%),,
+KOSDAQ,1,before_event,other_open,20/29 (69.0%),,
+KOSDAQ,2,before_event,other_open,21/29 (72.4%),,
+KOSDAQ,3,before_event,other_open,22/29 (75.9%),,
+KOSDAQ,1,before_event,unknown,0/1 (0.0%),,
+KOSDAQ,2,before_event,unknown,0/1 (0.0%),,
+KOSDAQ,3,before_event,unknown,0/1 (0.0%),,
+KOSDAQ,1,quiet_3_prior_days,flag,6/42 (14.3%),3/34 (8.8%),+5.5
+KOSDAQ,3,all,rising,28/79 (35.4%),61/113 (54.0%),-18.5
+KOSDAQ,3,all,adr_down,46/99 (46.5%),43/93 (46.2%),+0.2
+KOSDAQ,3,all,narrow,6/24 (25.0%),83/168 (49.4%),-24.4
+KOSDAQ,3,all,crowding,34/80 (42.5%),55/112 (49.1%),-6.6
+KOSDAQ,3,all,weak,70/150 (46.7%),19/42 (45.2%),+1.4
+KOSDAQ,3,all,two,53/115 (46.1%),36/77 (46.8%),-0.7
+KOSDAQ,3,all,rising_two,14/44 (31.8%),75/148 (50.7%),-18.9
+KOSDAQ,3,all,all_three,12/31 (38.7%),77/161 (47.8%),-9.1
+KOSDAQ,3,all,live_crowding,3/14 (21.4%),86/178 (48.3%),-26.9
+KOSDAQ,3,all,live_watch,54/103 (52.4%),35/89 (39.3%),+13.1
+KOSDAQ,3,through_aug,rising,18/49 (36.7%),40/73 (54.8%),-18.1
+KOSDAQ,3,through_aug,adr_down,29/63 (46.0%),29/59 (49.2%),-3.1
+KOSDAQ,3,through_aug,narrow,5/15 (33.3%),53/107 (49.5%),-16.2
+KOSDAQ,3,through_aug,crowding,20/48 (41.7%),38/74 (51.4%),-9.7
+KOSDAQ,3,through_aug,weak,45/90 (50.0%),13/32 (40.6%),+9.4
+KOSDAQ,3,through_aug,two,32/69 (46.4%),26/53 (49.1%),-2.7
+KOSDAQ,3,through_aug,rising_two,10/27 (37.0%),48/95 (50.5%),-13.5
+KOSDAQ,3,through_aug,all_three,6/15 (40.0%),52/107 (48.6%),-8.6
+KOSDAQ,3,through_aug,live_crowding,2/8 (25.0%),56/114 (49.1%),-24.1
+KOSDAQ,3,through_aug,live_watch,39/68 (57.4%),19/54 (35.2%),+22.2
+KOSDAQ,3,from_sep,rising,10/28 (35.7%),21/39 (53.8%),-18.1
+KOSDAQ,3,from_sep,adr_down,17/36 (47.2%),14/31 (45.2%),+2.1
+KOSDAQ,3,from_sep,narrow,1/9 (11.1%),30/58 (51.7%),-40.6
+KOSDAQ,3,from_sep,crowding,14/31 (45.2%),17/36 (47.2%),-2.1
+KOSDAQ,3,from_sep,weak,25/57 (43.9%),6/10 (60.0%),-16.1
+KOSDAQ,3,from_sep,two,21/45 (46.7%),10/22 (45.5%),+1.2
+KOSDAQ,3,from_sep,rising_two,4/17 (23.5%),27/50 (54.0%),-30.5
+KOSDAQ,3,from_sep,all_three,6/16 (37.5%),25/51 (49.0%),-11.5
+KOSDAQ,3,from_sep,live_crowding,1/6 (16.7%),30/61 (49.2%),-32.5
+KOSDAQ,3,from_sep,live_watch,15/35 (42.9%),16/32 (50.0%),-7.1
+KOSDAQ,3,no_recent_crash,rising,18/59 (30.5%),5/18 (27.8%),+2.7
+KOSDAQ,3,no_recent_crash,adr_down,9/34 (26.5%),14/43 (32.6%),-6.1
+KOSDAQ,3,no_recent_crash,narrow,4/20 (20.0%),19/57 (33.3%),-13.3
+KOSDAQ,3,no_recent_crash,crowding,7/33 (21.2%),16/44 (36.4%),-15.2
+KOSDAQ,3,no_recent_crash,weak,20/69 (29.0%),3/8 (37.5%),-8.5
+KOSDAQ,3,no_recent_crash,two,11/45 (24.4%),12/32 (37.5%),-13.1
+KOSDAQ,3,no_recent_crash,rising_two,7/33 (21.2%),16/44 (36.4%),-15.2
+KOSDAQ,3,no_recent_crash,all_three,3/17 (17.6%),20/60 (33.3%),-15.7
+KOSDAQ,3,no_recent_crash,live_crowding,1/12 (8.3%),22/65 (33.8%),-25.5
+KOSDAQ,3,no_recent_crash,live_watch,11/29 (37.9%),12/48 (25.0%),+12.9
+KOSDAQ,3,up_5d,rising,28/79 (35.4%),—,
+KOSDAQ,3,up_5d,adr_down,6/24 (25.0%),22/55 (40.0%),-15.0
+KOSDAQ,3,up_5d,narrow,6/24 (25.0%),22/55 (40.0%),-15.0
+KOSDAQ,3,up_5d,crowding,13/37 (35.1%),15/42 (35.7%),-0.6
+KOSDAQ,3,up_5d,weak,25/72 (34.7%),3/7 (42.9%),-8.1
+KOSDAQ,3,up_5d,two,14/44 (31.8%),14/35 (40.0%),-8.2
+KOSDAQ,3,up_5d,rising_two,14/44 (31.8%),14/35 (40.0%),-8.2
+KOSDAQ,3,up_5d,all_three,3/12 (25.0%),25/67 (37.3%),-12.3
+KOSDAQ,3,up_5d,live_crowding,3/14 (21.4%),25/65 (38.5%),-17.0
+KOSDAQ,3,up_5d,live_watch,15/34 (44.1%),13/45 (28.9%),+15.2
+KOSDAQ,3,nonoverlap_0,live_watch,19/35 (54.3%),11/29 (37.9%),+16.4
+KOSDAQ,3,nonoverlap_1,live_watch,17/34 (50.0%),12/30 (40.0%),+10.0
+KOSDAQ,3,nonoverlap_2,live_watch,18/34 (52.9%),12/30 (40.0%),+12.9
+KOSDAQ,3,transition,off,31/76 (40.8%),,
+KOSDAQ,3,transition_quiet,off,10/41 (24.4%),,
+KOSDAQ,3,transition,onset,4/12 (33.3%),,
+KOSDAQ,3,transition_quiet,onset,1/6 (16.7%),,
+KOSDAQ,3,transition,ongoing,50/91 (54.9%),,
+KOSDAQ,3,transition_quiet,ongoing,10/23 (43.5%),,
+KOSDAQ,3,transition,ended,3/12 (25.0%),,
+KOSDAQ,3,transition_quiet,ended,1/6 (16.7%),,
+KOSDAQ,3,transition,second_day_only,2/9 (22.2%),,
+KOSDAQ,3,transition_quiet,second_day_only,2/6 (33.3%),,
+KOSDAQ,5,all,rising,40/79 (50.6%),74/111 (66.7%),-16.0
+KOSDAQ,5,all,adr_down,57/99 (57.6%),57/91 (62.6%),-5.1
+KOSDAQ,5,all,narrow,8/24 (33.3%),106/166 (63.9%),-30.5
+KOSDAQ,5,all,crowding,44/78 (56.4%),70/112 (62.5%),-6.1
+KOSDAQ,5,all,weak,88/148 (59.5%),26/42 (61.9%),-2.4
+KOSDAQ,5,all,two,67/113 (59.3%),47/77 (61.0%),-1.7
+KOSDAQ,5,all,rising_two,21/44 (47.7%),93/146 (63.7%),-16.0
+KOSDAQ,5,all,all_three,13/31 (41.9%),101/159 (63.5%),-21.6
+KOSDAQ,5,all,live_crowding,4/14 (28.6%),110/176 (62.5%),-33.9
+KOSDAQ,5,all,live_watch,68/103 (66.0%),46/87 (52.9%),+13.1
+KOSDAQ,5,through_aug,rising,24/48 (50.0%),51/72 (70.8%),-20.8
+KOSDAQ,5,through_aug,adr_down,38/62 (61.3%),37/58 (63.8%),-2.5
+KOSDAQ,5,through_aug,narrow,7/15 (46.7%),68/105 (64.8%),-18.1
+KOSDAQ,5,through_aug,crowding,28/48 (58.3%),47/72 (65.3%),-6.9
+KOSDAQ,5,through_aug,weak,55/88 (62.5%),20/32 (62.5%),+0.0
+KOSDAQ,5,through_aug,two,43/68 (63.2%),32/52 (61.5%),+1.7
+KOSDAQ,5,through_aug,rising_two,15/27 (55.6%),60/93 (64.5%),-9.0
+KOSDAQ,5,through_aug,all_three,6/15 (40.0%),69/105 (65.7%),-25.7
+KOSDAQ,5,through_aug,live_crowding,3/8 (37.5%),72/112 (64.3%),-26.8
+KOSDAQ,5,through_aug,live_watch,49/68 (72.1%),26/52 (50.0%),+22.1
+KOSDAQ,5,from_sep,rising,16/28 (57.1%),23/37 (62.2%),-5.0
+KOSDAQ,5,from_sep,adr_down,19/36 (52.8%),20/29 (69.0%),-16.2
+KOSDAQ,5,from_sep,narrow,1/9 (11.1%),38/56 (67.9%),-56.7
+KOSDAQ,5,from_sep,crowding,16/29 (55.2%),23/36 (63.9%),-8.7
+KOSDAQ,5,from_sep,weak,33/55 (60.0%),6/10 (60.0%),+0.0
+KOSDAQ,5,from_sep,two,24/43 (55.8%),15/22 (68.2%),-12.4
+KOSDAQ,5,from_sep,rising_two,6/17 (35.3%),33/48 (68.8%),-33.5
+KOSDAQ,5,from_sep,all_three,7/16 (43.8%),32/49 (65.3%),-21.6
+KOSDAQ,5,from_sep,live_crowding,1/6 (16.7%),38/59 (64.4%),-47.7
+KOSDAQ,5,from_sep,live_watch,19/35 (54.3%),20/30 (66.7%),-12.4
+KOSDAQ,5,no_recent_crash,rising,26/59 (44.1%),7/18 (38.9%),+5.2
+KOSDAQ,5,no_recent_crash,adr_down,11/34 (32.4%),22/43 (51.2%),-18.8
+KOSDAQ,5,no_recent_crash,narrow,5/20 (25.0%),28/57 (49.1%),-24.1
+KOSDAQ,5,no_recent_crash,crowding,11/33 (33.3%),22/44 (50.0%),-16.7
+KOSDAQ,5,no_recent_crash,weak,28/69 (40.6%),5/8 (62.5%),-21.9
+KOSDAQ,5,no_recent_crash,two,15/45 (33.3%),18/32 (56.2%),-22.9
+KOSDAQ,5,no_recent_crash,rising_two,11/33 (33.3%),22/44 (50.0%),-16.7
+KOSDAQ,5,no_recent_crash,all_three,3/17 (17.6%),30/60 (50.0%),-32.4
+KOSDAQ,5,no_recent_crash,live_crowding,2/12 (16.7%),31/65 (47.7%),-31.0
+KOSDAQ,5,no_recent_crash,live_watch,12/29 (41.4%),21/48 (43.8%),-2.4
+KOSDAQ,5,up_5d,rising,40/79 (50.6%),—,
+KOSDAQ,5,up_5d,adr_down,8/24 (33.3%),32/55 (58.2%),-24.8
+KOSDAQ,5,up_5d,narrow,8/24 (33.3%),32/55 (58.2%),-24.8
+KOSDAQ,5,up_5d,crowding,19/37 (51.4%),21/42 (50.0%),+1.4
+KOSDAQ,5,up_5d,weak,36/72 (50.0%),4/7 (57.1%),-7.1
+KOSDAQ,5,up_5d,two,21/44 (47.7%),19/35 (54.3%),-6.6
+KOSDAQ,5,up_5d,rising_two,21/44 (47.7%),19/35 (54.3%),-6.6
+KOSDAQ,5,up_5d,all_three,3/12 (25.0%),37/67 (55.2%),-30.2
+KOSDAQ,5,up_5d,live_crowding,4/14 (28.6%),36/65 (55.4%),-26.8
+KOSDAQ,5,up_5d,live_watch,19/34 (55.9%),21/45 (46.7%),+9.2
+KOSDAQ,5,nonoverlap_0,live_watch,15/22 (68.2%),10/16 (62.5%),+5.7
+KOSDAQ,5,nonoverlap_1,live_watch,14/19 (73.7%),10/19 (52.6%),+21.1
+KOSDAQ,5,nonoverlap_2,live_watch,12/19 (63.2%),11/19 (57.9%),+5.3
+KOSDAQ,5,nonoverlap_3,live_watch,13/21 (61.9%),8/17 (47.1%),+14.8
+KOSDAQ,5,nonoverlap_4,live_watch,14/22 (63.6%),7/16 (43.8%),+19.9
+KOSDAQ,5,transition,off,40/74 (54.1%),,
+KOSDAQ,5,transition_quiet,off,17/41 (41.5%),,
+KOSDAQ,5,transition,onset,5/12 (41.7%),,
+KOSDAQ,5,transition_quiet,onset,2/6 (33.3%),,
+KOSDAQ,5,transition,ongoing,63/91 (69.2%),,
+KOSDAQ,5,transition_quiet,ongoing,10/23 (43.5%),,
+KOSDAQ,5,transition,ended,5/12 (41.7%),,
+KOSDAQ,5,transition_quiet,ended,3/6 (50.0%),,
+KOSDAQ,5,transition,second_day_only,3/9 (33.3%),,
+KOSDAQ,5,transition_quiet,second_day_only,2/6 (33.3%),,
