@@ -100,3 +100,10 @@
   .stApp [class*="st-key-overview_tile_"] button {padding:9px 10px;min-height:128px}
   .stApp [class*="st-key-overview_tile_"] button strong {font-size:1.06rem}
 }
+@media(max-width:420px) {
+  .stApp .st-key-desk_head button {padding:.3rem .42rem}
+  .st-key-desk_head .st-key-desk_menu [data-testid="stIconMaterial"],
+  .st-key-desk_head .st-key-desk_health [data-testid="stIconMaterial"] {display:none}
+  .st-key-desk_title {min-width:5rem!important}
+  .stApp h1.desk-title {font-size:1.13rem}
+}

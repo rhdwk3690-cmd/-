@@ -1,0 +1,53 @@
+"""Smoke-test desktop and phone layouts against the runner's local Streamlit server."""
+from playwright.sync_api import sync_playwright
+from shutil import which
+import subprocess
+import sys
+from urllib.request import urlopen
+import time
+
+url='http://127.0.0.1:8501'
+server=subprocess.Popen([sys.executable,'-m','streamlit','run','app.py','--server.address=127.0.0.1',
+                         '--server.port=8501','--server.headless=true','--browser.gatherUsageStats=false'])
+try:
+    for _ in range(40):
+        try:
+            with urlopen(url+'/_stcore/health',timeout=1) as r:
+                if r.status==200:break
+        except OSError:time.sleep(.3)
+    with sync_playwright() as driver:
+        browser=driver.chromium.launch(executable_path=which('google-chrome'))
+        for width in (390,360,1440):
+            page=browser.new_page(viewport={'width':width,'height':850})
+            page.goto(url)
+            page.locator('.desk-title').wait_for()
+            page.get_by_text('신호별 상세 분석',exact=True).first.wait_for()
+            assert not page.locator('[data-testid="stException"]').count()
+            title=page.locator('.desk-title').bounding_box()
+            menu=page.locator('.st-key-desk_menu').is_visible()
+            status=page.locator('.st-key-desk_health').bounding_box()
+            print('header',width,title,status,menu,flush=True)
+            assert menu==(width<769)
+            assert abs(status['y']-title['y'])<30
+            cards=page.locator('.desk-index')
+            if cards.count()==2 and page.locator('.desk-spark').count()==2:
+                a,b=[el.bounding_box() for el in cards.all()]
+                print('cards',width,a,b,flush=True)
+                assert page.locator('.desk-spark svg polyline').count()==2
+                assert (a['y']==b['y'])==(width>768)
+                assert b['x']+b['width']<=width
+                assert a['y']<350
+            if width==390 and page.locator('.desk-index').count()==2 and page.locator('.desk-spark').count()==2:
+                page.locator('.st-key-desk_menu button').click()
+                page.get_by_role('link',name='종목 발굴',exact=True).filter(visible=True).last.click()
+                page.locator('.desk-title').filter(has_text='종목 발굴').wait_for()
+                page.locator('.st-key-scan_reset, [data-testid="stAlert"]').first.wait_for()
+                if page.locator('.st-key-scan_jump').count():
+                    page.locator('.st-key-scan_jump button').click()
+                    page.locator('.desk-title').filter(has_text='종목분석').wait_for()
+                    page.locator('.st-key-miner_study_stock').wait_for()
+            page.close()
+        browser.close()
+finally:
+    server.terminate()
+    server.wait(timeout=10)
