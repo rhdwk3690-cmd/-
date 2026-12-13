@@ -54,12 +54,14 @@ def sparkline(frame):
     values=frame['Close'].tail(20).tolist()
     if len(values)!=20: return ''
     low,high=min(values),max(values)
-    coords=[(i*148/19, 25 if low==high else 46-(v-low)*42/(high-low)) for i,v in enumerate(values)]
-    points=' '.join(f'{x:.2f},{y:.2f}' for x,y in coords)
-    return (f'<div class="desk-spark"><svg viewBox="-2 0 156 52" role="img" aria-label="최근 20거래일 종가">'
-            f'<polygon points="0,51 {points} 148,51" fill="currentColor" opacity=".09"/>'
-            f'<polyline points="{points}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>'
-            f'<circle cx="148" cy="{coords[-1][1]:.2f}" r="3.3" fill="currentColor"/></svg>'
+    # st.html strips inline SVG. Build a 2.5px line and fill from the same closes.
+    points=[(i*100/19,50 if low==high else 92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
+    upper=','.join(f'{x:.3f}% {y:.3f}%' for x,y in points)
+    lower=','.join(f'{x:.3f}% {y+5:.3f}%' for x,y in reversed(points))
+    return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="최근 20거래일 종가">'
+            f'<i style="clip-path:polygon({upper},100% 100%,0% 100%);opacity:.12"></i>'
+            f'<i style="clip-path:polygon({upper},{lower})"></i>'
+            f'<b style="top:{points[-1][1]+2.5:.3f}%"></b></div>'
             '<small>최근 20거래일</small></div>')
 
 

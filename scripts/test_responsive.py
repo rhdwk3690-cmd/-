@@ -33,7 +33,8 @@ try:
             if cards.count()==2 and page.locator('.desk-spark').count()==2:
                 a,b=[el.bounding_box() for el in cards.all()]
                 print('cards',width,a,b,flush=True)
-                assert page.locator('.desk-spark svg polyline').count()==2
+                curves=page.locator('.mini-plot i:nth-child(2)').evaluate_all('(els)=>els.map(el=>getComputedStyle(el).clipPath)')
+                assert len(curves)==2 and all(v.startswith('polygon') for v in curves)
                 assert (a['y']==b['y'])==(width>768)
                 assert b['x']+b['width']<=width
                 assert a['y']<350

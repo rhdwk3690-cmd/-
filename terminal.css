@@ -54,7 +54,9 @@
 .gain,.loss,.flat {margin:12px 0;flex-wrap:nowrap}
 .gain {color:#53dfb3}.loss {color:#ff8996}.flat {color:#cdd9ea}
 .desk-spark {width:38%;max-width:175px;text-align:right}
-.desk-spark svg {width:100%;display:block}
+.mini-plot {position:relative;width:100%;height:50px;margin-bottom:2px}
+.mini-plot i {display:block;position:absolute;inset:0;background:currentColor}
+.mini-plot b {position:absolute;right:-3px;border-radius:50%;width:7px;height:7px;transform:translateY(-50%);background:currentColor}
 .desk-spark small {font-size:.75rem}
 .desk-foot {border-top:1px solid #2b4157;margin-top:14px;padding-top:11px;font-size:.88rem}
 .desk-foot b {color:#95cfe9}
