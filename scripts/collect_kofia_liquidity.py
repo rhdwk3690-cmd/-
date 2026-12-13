@@ -68,7 +68,7 @@ def parse_service(rows,service,today):
         else:raise ValidationError('unknown service')
     return result
 
-def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
+def request_chunk(service,start,end,opener=None,sleeper=time.sleep,*,timeouts=(20,95)):
     """Single limited data window; bounded retries on timeouts and incomplete JSON."""
     if service not in SERVICES: raise ValidationError('unsupported service')
     payload={'dmSearch':{'tmpV40':'1000000','tmpV41':'1','tmpV1':'D',
@@ -85,7 +85,7 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
         phase='connect/headers'
         print(f'FreeSIS {service} {start}..{end} attempt={trial}',flush=True)
         try:
-            with opener.open(req,timeout=20) as response:
+            with opener.open(req,timeout=timeouts[min(trial,len(timeouts))-1]) as response:
                 phase='body'
                 status=response.status
                 kind=response.headers.get('Content-Type','')
@@ -107,9 +107,11 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep):
         except (urllib.error.URLError, TimeoutError) as exc:
             reason=type(getattr(exc,'reason',exc)).__name__
             print(f'FreeSIS {service} {phase} {reason} after {time.monotonic()-started:.1f}s',flush=True)
-            if not isinstance(getattr(exc,'reason',exc), TimeoutError) or trial>=2:
+            if not isinstance(getattr(exc,'reason',exc), TimeoutError) or trial>=len(timeouts):
                 raise
             sleeper(3)
+        except ValidationError:
+            raise
         except (UnicodeError,json.JSONDecodeError,ValueError) as e:
             if trial>=3: raise ValidationError(f'{service}/{start}:{end}: malformed/truncated JSON after {trial} bounded attempts: {str(e)[:160]}') from e
             print(f'KOFIA {service} {start}..{end} partial response; bounded retry {trial}/2: {str(e)[:90]}',flush=True)
