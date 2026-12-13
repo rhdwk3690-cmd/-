@@ -2,8 +2,8 @@ name: Dashboard page regression tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, review/dashboard-dec12, review/scan-dec12, review/ui-dec13]
-    paths: ['scripts/market_watch.py','scripts/night_quote.py','scripts/test_market_watch.py','market_signal_qa.py','kofia_runtime.py','krx_inbox.py','scripts/test_krx_inbox.py','krx_market_csv.py','krx_csv_flow.py','scripts/krx_technicals.py','scripts/test_technicals.py','scripts/test_responsive.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','terminal.css','*_ui.py','flow_pages.py','miner_volume.py']
+    branches: [main, review/dashboard-dec12, review/scan-dec12, review/ui-dec13, research/market-internals-202612]
+    paths: ['scripts/leader_rotation.py','scripts/test_rotation.py','scripts/market_watch.py','scripts/night_quote.py','scripts/test_market_watch.py','market_signal_qa.py','kofia_runtime.py','krx_inbox.py','scripts/test_krx_inbox.py','krx_market_csv.py','krx_csv_flow.py','scripts/krx_technicals.py','scripts/test_technicals.py','scripts/test_responsive.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','terminal.css','*_ui.py','flow_pages.py','miner_volume.py']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q -r requirements.txt
+      - run: python scripts/test_rotation.py
       - run: python scripts/test_market_watch.py
       - run: python scripts/test_kofia_liquidity.py
       - run: python scripts/test_report_period.py

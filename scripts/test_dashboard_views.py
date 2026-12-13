@@ -29,6 +29,27 @@ if __name__=='__main__':
     assert any('급락 위험 점검' in s.value for s in app.subheader)
     assert any('위험 조건 CSV' in s.proto.label for s in app.get('download_button'))
     print('HOME', [w.value for w in app.warning],flush=True)
+    app.button(key='miner_card_rotation_KOSPI').click()
+    test('KOSPI rotation',app)
+    if any(x.key=='rotation_market' for x in app.radio):
+        assert app.radio(key='rotation_market').value=='KOSPI'
+        assert any('20거래일 추이 CSV' in x.proto.label for x in app.get('download_button'))
+        app.radio(key='rotation_market').set_value('KOSDAQ')
+        app.radio(key='rotation_filter').set_value('전체')
+        test('KOSDAQ rotation',app)
+        assert 20<=len(app.dataframe[0].value)<=40
+        code=app.dataframe[0].value.iloc[0]['종목코드']
+        app.text_input(key='rotation_query').set_value(code)
+        test('rotation search',app)
+        assert len(app.dataframe[0].value)==1
+        app.radio(key='rotation_mode').set_value('거래대금 비중 변화')
+        test('rotation turnover',app)
+        app.radio(key='rotation_mode').set_value('날짜별 표')
+        test('rotation dated history',app)
+        assert len(app.dataframe[-1].value)==20
+        print('PASS rotation market, drill-down, search and exports')
+    app.button(key='miner_signal_back').click()
+    test('rotation return',app)
     app.button(key='miner_signal_refresh').click()
     test('refresh indices',app)
     app.button(key='desk_health').click()
