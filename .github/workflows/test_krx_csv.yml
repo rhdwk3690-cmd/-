@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['flow_pages.py', 'krx_csv_flow.py', 'flow_signals.py', '.github/workflows/test_krx_csv.yml']
+    paths: ['krx_market_ui.py', 'krx_market_csv.py', 'flow_pages.py', 'krx_csv_flow.py', 'flow_signals.py', '.github/workflows/test_krx_csv.yml']
 permissions:
   contents: read
 jobs:
@@ -46,7 +46,11 @@ jobs:
               app=AppTest.from_string(f'from flow_pages import {page}\n{page}()',default_timeout=45)
               app.run()
               assert not app.exception, app.exception
-              assert len(app.get('file_uploader'))==3
+              expected=['외국인','기관합계','개인 (선택)']
+              if page=='cashflow':
+                  expected+=['코스피 거래실적','코스닥 거래실적','코스피200 선물 거래실적']
+              labels=[x.proto.label for x in app.get('file_uploader')]
+              assert sorted(labels)==sorted(expected),labels
               app.session_state['krx_import']=build(rank,[a,b])
               app.run()
               assert not app.exception, app.exception
