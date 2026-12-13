@@ -11,7 +11,6 @@ def download(frame,label,name):
 
 
 def render():
-    st.title('전략 연구실 · TOP200')
     data=saved('strategy_bt')
     if not data:
         st.info('검증을 마친 모의매매 기록이 아직 없습니다.')
@@ -25,11 +24,11 @@ def render():
         st.warning('모든 조건에서 손실이 났습니다. 주식 비중이 낮으면 하락장에서 손실이 줄어들 수 있으므로 수익률과 평균 주식 비중을 함께 보세요.')
     chosen=st.selectbox('비교할 매매 조건',list(cases),key='bt_case')
     r=cases[chosen]
-    left,right=st.columns(2)
+    left,right,third,fourth=st.columns(4)
     left.metric('누적 수익률',f"{r['ret']:+.2f}%")
     right.metric('최대낙폭',f"{r['mdd']:.2f}%")
-    left.metric('ATR 손절',f"{r['stops']}건")
-    right.metric('재진입 후 다시 손절',f"{r['repeats']}건")
+    third.metric('ATR 손절',f"{r['stops']}건")
+    fourth.metric('반복 손절',f"{r['repeats']}건")
     st.caption(f"총 {r['count']}건 중 손실 {r['losses']}건  ·  손절 후 10거래일 안에 재진입 {r['reentries']}건  ·  평균 주식 비중 {r['exposure']:.1f}%")
     st.caption('반복 손절은 같은 종목을 손절 후 10거래일 이내에 다시 사고, 그 거래도 ATR 손절로 끝난 경우입니다. 추세 이탈 손실은 별도로 집계합니다.')
     view=st.radio('곡선 선택',['누적 수익률','고점 대비 낙폭'],horizontal=True,key='bt_view',label_visibility='collapsed')

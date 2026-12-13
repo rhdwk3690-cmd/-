@@ -50,8 +50,7 @@ def dmi_snapshot(prices, period=14):
 
 
 def render():
-    st.title('🔎 종목분석 | 가치 × 수급 × 추세')
-    st.caption('실적·리포트·수급·추세를 연결하는 종목 연구 공간. 현재는 검증된 수급과 DMI/ADX/ATR·RS부터 제공')
+    st.caption('거래대금 TOP200에서 종목을 골라 수급·추세·상대강도와 공시 실적을 확인합니다.')
     rank = json.loads((ROOT/'data'/'kr_flow.json').read_text(encoding='utf-8'))
     if rank.get('status') != 'verified' or not isinstance(rank.get('top200'),list):
         st.warning('종목 목록의 확정 데이터가 없습니다.')
@@ -61,6 +60,13 @@ def render():
                if x.get('ticker') and x.get('market') in ('KOSPI','KOSDAQ')}
     if not options:
         st.warning('종목 목록이 비었습니다.');return
+    target=st.session_state.pop('study_request',None)
+    if target:
+        match=next((label for label,item in options.items() if item['ticker']==target),None)
+        if match:
+            st.session_state['miner_study_stock']=match
+        else:
+            st.warning('선택한 종목이 현재 TOP200에 없습니다. 목록에서 다시 선택하세요.')
     name = st.selectbox('거래대금 TOP200 종목 검색', list(options), key='miner_study_stock')
     row = options[name]
     code, market = row['ticker'], row['market']

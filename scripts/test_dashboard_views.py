@@ -27,6 +27,11 @@ if __name__=='__main__':
     yf.download=prices
     app=test('home',AppTest.from_file(str(Path.cwd()/'app.py'),default_timeout=60))
     print('HOME', [w.value for w in app.warning],flush=True)
+    app.button(key='miner_signal_refresh').click()
+    test('refresh indices',app)
+    app.button(key='desk_health').click()
+    test('source dates',app)
+    assert any('범위와 출처' in d.value.columns for d in app.dataframe)
     for detail in ['시장 체력','매도 압력','반등 확인','추세 차트','증시 자금','외국인·기관 수급']:
         app.session_state['miner_signal_view']=detail
         test(detail,app)
@@ -42,6 +47,10 @@ if __name__=='__main__':
             a.selectbox(key='earnings_screen').select('매출·영업이익 동반 증가')
             test('earnings',a)
             assert 0<len(a.dataframe[-1].value)<200
+            for name in ['실적','수급','전체 열']:
+                a.radio(key='top_columns').set_value(name)
+                test('TOP200 '+name,a)
+            assert '수급강도(%)' in a.dataframe[-1].value.columns
         if module=='pulse_ui' and a.metric:
             whole=a.metric[1].value
             a.text_input[0].set_value('반도체')
@@ -57,6 +66,10 @@ if __name__=='__main__':
         screen.text_input(key='scan_query').set_value(screen.dataframe[-1].value['종목코드'].iloc[0])
         test('find ticker',screen)
         assert len(screen.dataframe[-1].value)==1
+        screen.button(key='scan_reset').click()
+        test('reset filters',screen)
+        assert screen.text_input(key='scan_query').value==''
+        assert screen.selectbox(key='scan_view').value=='조건 충족'
     from dashboard_quality import combined,saved
     from market_regime import verified_adr20
     from datetime import date,timedelta

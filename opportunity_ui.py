@@ -90,8 +90,12 @@ def evaluate(frame,mode,horizon,cutoff,cap):
     return df,counts
 
 
+def reset_filters():
+    st.session_state.update(scan_mode=BOTH,scan_market='전체',scan_rs=R60,scan_adx=20,scan_cap=0.,
+                            scan_query='',scan_view='조건 충족',scan_columns=False)
+
+
 def render():
-    st.title('종목 발굴')
     st.caption('KRX 거래대금 TOP200 · OpenDART 분기 실적 · 소속 시장 대비 상대수익률')
     try:
         prices=saved('kr_top_technicals')
@@ -108,16 +112,18 @@ def render():
     if len(periods)>1:
         st.caption('공시분기가 서로 다릅니다. '+ ' · '.join(f'{k} {int(data["공시분기"].eq(k).sum())}개' for k in periods))
     st.caption(f'{day} 종가 · 추세 계산 가능 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
-    a,b=st.columns([2,1])
+    filters=st.container(border=True)
+    a,b=filters.columns([2,1])
     mode=a.selectbox('실적 조건',GROWTH,key='scan_mode')
     market=b.selectbox('대상 시장',['전체','KOSPI','KOSDAQ'],key='scan_market')
-    a,b,c=st.columns(3)
+    a,b,c=filters.columns(3)
     horizon=a.selectbox('시장 대비 수익률 > 0',[R60,R20],key='scan_rs')
     cutoff=b.slider('ADX 최솟값',0,60,20,step=1,key='scan_adx')
     cap=c.slider('ATR 상한(%) · 0은 제한 없음',0.0,20.0,0.0,step=0.5,key='scan_cap')
     if market!='전체': data=data[data['시장']==market]
     out,counts=evaluate(data,mode,horizon,cutoff,cap)
-    st.subheader('단계별 남은 종목')
+    filters.button('필터 초기화',key='scan_reset',icon=':material/restart_alt:',on_click=reset_filters)
+    st.subheader('조건별 통과 종목')
     for col,title,v in zip(st.columns(4),['실적','시장 대비 우위','DI·ADX','최종 조건'],[counts[0],counts[2],counts[4],counts[5]]):
         col.metric(title,f'{v}개')
     st.caption(f'대상 {len(out)}개 중 실적 단계 이후 추세 자료 보류 {counts[0]-counts[1]}개 · +DI > −DI 충족 {counts[3]}개 · 설정값은 연구용이며 매수 신호로 검증되지 않았습니다.')
@@ -143,7 +149,7 @@ def render():
     view=view[cols+[k for k in view.columns if k not in cols]]
     summary=['종목명','판정',horizon,'ADX',VOL,'+DI','-DI','영업이익 QoQ(%)','매출 QoQ(%)','종목코드']
     detailed=st.checkbox('공시일·거래대금·수익률 등 전체 열 보기',key='scan_columns')
-    st.dataframe((view if detailed else view[summary]).round(2),hide_index=True,width='stretch')
+    st.dataframe((view if detailed else view[summary]).round(2),hide_index=True,width='stretch',column_config={'종목명':st.column_config.TextColumn('종목명',pinned=True)})
     export=view.assign(실적조건=mode,RS기간=horizon,ADX하한=cutoff,ATR상한=cap or '제한 없음')
     st.download_button('현재 결과와 조건 CSV',export.round(4).to_csv(index=False).encode('utf-8-sig'),f'screen_{day}.csv','text/csv')
     st.subheader('한 종목 자세히 보기')
@@ -159,7 +165,7 @@ def render():
     st.write(f'영업이익 · 전년 동기 {op(FIN[2],"영업이익 전년 동기")} / 전분기 {op(FIN[3],"영업이익 전분기")}')
     if row['추세 자료']!='확인':
         st.info(row['추세 자료'])
-        return
+        return row['종목코드']
     n='60' if horizon==R60 else '20'
     ret=row[n+'일 수익률(%)']
     st.write(f'{n}거래일 수익률 {ret:+.2f}% · {row["시장"]} {ret-row[horizon]:+.2f}% · RS {row[horizon]:+.2f}%p')
@@ -169,3 +175,4 @@ def render():
     loss=min(100.0,mult*row[VOL])
     st.info(f'종가에서 {loss:.2f}% 하락하면 1주당 약 {row["종가(원)"]*loss/100:,.0f}원, 전체 계좌에는 −{loss*weight/100:.2f}% 영향')
     st.caption('다른 보유 자산의 가격이 그대로인 현금 매수 가정입니다. 손실 한도나 손절 주문이 아니며 실제 손실은 더 클 수 있습니다.')
+    return row['종목코드']

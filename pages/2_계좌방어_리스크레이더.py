@@ -9,55 +9,6 @@ import plotly.graph_objects as go
 import streamlit as st
 import yfinance as yf
 
-# 계좌 방어 레이더 가독성 개선
-st.markdown("""
-<style>
-
-/* 선택창, 슬라이더, 입력 항목 제목 */
-.stApp [data-testid="stWidgetLabel"],
-.stApp [data-testid="stWidgetLabel"] *,
-.stApp [data-testid="stSelectbox"] label *,
-.stApp [data-testid="stSlider"] label * {
-    color: #f0f7ff !important;
-    -webkit-text-fill-color: #f0f7ff !important;
-    opacity: 1 !important;
-    font-weight: 600 !important;
-}
-
-/* 보유 종목 입력 접기/펼치기 제목 */
-.stApp [data-testid="stExpander"] summary {
-    background: #16283a !important;
-    color: #f0f7ff !important;
-    border-radius: 10px !important;
-}
-
-.stApp [data-testid="stExpander"] summary *,
-.stApp [data-testid="stExpander"] summary p {
-    color: #f0f7ff !important;
-    -webkit-text-fill-color: #f0f7ff !important;
-    opacity: 1 !important;
-    font-weight: 700 !important;
-}
-
-/* 보조 설명 */
-.stApp [data-testid="stCaptionContainer"],
-.stApp [data-testid="stCaptionContainer"] * {
-    color: #b9cadb !important;
-    opacity: 1 !important;
-}
-
-/* 경고 및 안내 문구 */
-.stApp [data-testid="stAlert"] p {
-    color: #f4f4f5 !important;
-    -webkit-text-fill-color: #f4f4f5 !important;
-    opacity: 1 !important;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
-st.title('🛡️ 광부 투자터미널 | 계좌 방어 레이더')
 st.caption('실제 계좌가 아닌, 입력한 종목·비중에 대한 과거 위험 분석입니다.')
 
 KNOWN = {
@@ -143,7 +94,7 @@ with st.expander('① 보유 종목과 비중 입력', expanded=True):
         period = st.selectbox('분석 기간', ['1y', '2y', '3y', '5y'], index=1)
     with c:
         warning_limit = st.slider('경고 낙폭(%)', 5, 40, 15)
-    refresh = st.button('🔄 최신 데이터 다시 조회')
+    refresh = st.button('최신 데이터 다시 조회')
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_prices(ticker, span):
@@ -241,12 +192,13 @@ try:
         chart = go.Figure()
         chart.add_trace(go.Scatter(x=curve.index, y=curve, name='포트폴리오'))
         chart.add_trace(go.Scatter(x=benchmark_curve.index, y=benchmark_curve, name='비교 지수'))
-        chart.update_layout(title='누적 가치 (초기값 1)', height=350)
+        chart.update_layout(title='누적 가치 (초기값 1)',height=340,hovermode='x unified',
+                            margin=dict(t=55,l=12,b=40,r=12),legend=dict(orientation='h',y=-.16))
         st.plotly_chart(chart, use_container_width=True)
     with right:
         chart = go.Figure(go.Scatter(x=drawdown.index, y=drawdown * 100, fill='tozeroy', name='낙폭'))
         chart.add_hline(y=-warning_limit, line_dash='dash', line_color='red')
-        chart.update_layout(title='포트폴리오 낙폭 (%)', height=350)
+        chart.update_layout(title='포트폴리오 낙폭 (%)',height=340,margin=dict(t=55,l=12,b=40,r=12))
         st.plotly_chart(chart, use_container_width=True)
 
     st.subheader('③ 종목별 성과 및 동반 하락')

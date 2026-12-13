@@ -1,0 +1,102 @@
+/* Shared Streamlit surfaces. Leave widget semantics and data-grid interaction intact. */
+:root {
+  --ink:#eff4fb; --sub:#acbed2; --edge:#29394c; --panel:#111e2d;
+  --mint:#66e0ca; --night:#09111d; --focus:#84e6d6;
+}
+.stApp {background:var(--night);color:var(--ink);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+.stApp [data-testid="stHeader"] {background:rgba(9,17,29,.95)}
+.stApp [data-testid="stMainBlockContainer"] {max-width:1400px;padding:4.5rem clamp(1rem,3.4vw,3.75rem) 5rem}
+.stApp [data-testid="stSidebar"] {background:#0d1826;border-right:1px solid var(--edge)}
+[data-testid="stSidebarNav"]::before {display:block;content:"광부 투자터미널";font-size:1.22rem;font-weight:800;letter-spacing:-.055em;margin:0 1.5rem 1.25rem;padding-left:13px;border-left:5px solid var(--mint);color:var(--ink)}
+.stApp [data-testid="stSidebarNavLink"] {border-radius:9px;padding:.6rem .75rem;min-height:44px}
+.stApp [data-testid="stSidebarNavLink"] p {font-weight:550;font-size:.96rem;color:#c2d1e3}
+.stApp [data-testid="stSidebarNavLink"][aria-current="page"] {background:#123638;box-shadow:inset 3px 0 var(--mint)}
+.stApp [data-testid="stSidebarNavLink"][aria-current="page"] :is(p,span) {color:var(--mint);font-weight:700}
+.stApp [data-testid="stSidebarNavLink"]:hover {background:#1d3043}
+.stApp [data-testid="stSidebarNavSectionHeader"] {color:#92abc4;letter-spacing:.04em}
+.stApp h1.desk-title {font-size:clamp(1.35rem,2.2vw,1.88rem);font-weight:800;line-height:1.25;padding:0;margin:0;letter-spacing:-.055em}
+.st-key-desk_head {padding-bottom:1rem;border-bottom:1px solid var(--edge)}
+.st-key-desk_title {flex:1 1 auto!important;min-width:6rem!important}
+.st-key-desk_menu {display:none!important}
+.stApp [data-testid="stMain"] :is(h2,h3,h4) {font-weight:720;letter-spacing:-.035em;padding:.5rem 0 .1rem;line-height:1.4}
+.stApp [data-testid="stMain"] h2 {font-size:1.35rem}
+.stApp [data-testid="stMain"] h3 {font-size:1.15rem}
+.stApp [data-testid="stMain"] h4 {font-size:1.04rem}
+.stApp [data-testid="stCaptionContainer"] p {font-size:.865rem;line-height:1.65;color:var(--sub)}
+.stApp [data-testid="stWidgetLabel"] p {color:#d8e5f4;font-weight:550}
+.stApp :is([data-testid="stButton"],[data-testid="stDownloadButton"],[data-testid="stPopover"]) > button {
+  border-radius:9px;min-height:42px;background:#152538;border:1px solid #344b62;color:var(--ink);
+  transition:background .14s,border-color .14s;
+}
+.stApp [data-testid="stDownloadButton"] > button {background:#123333;border-color:#255450;color:#86edd6}
+.stApp :is([data-testid="stButton"],[data-testid="stDownloadButton"],[data-testid="stPopover"]) > button:hover:not(:disabled) {background:#1d3847;color:white;border-color:#5dd4c1}
+.stApp button:disabled {opacity:.65}
+.stApp :is(button,summary,a):focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+.stApp [data-testid="stExpander"] details {border:1px solid var(--edge);background:#0e1a29;border-radius:11px}
+.stApp [data-testid="stExpander"] summary {min-height:44px;color:#deebfa}
+.stApp [data-testid="stMetric"] {padding:14px 16px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;height:100%}
+.stApp [data-testid="stMetricLabel"] p {font-size:.87rem;color:var(--sub);white-space:normal}
+.stApp [data-testid="stMetricValue"] {font-size:clamp(1.22rem,1.94vw,1.75rem);font-weight:720;letter-spacing:-.035em}
+.stApp [data-testid="stMetricValue"]>div {white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.stApp [data-testid="stPlotlyChart"] {background:#0e1927;border:1px solid var(--edge);border-radius:12px;padding:4px}
+.stApp [data-testid="stDataFrame"] {border-radius:10px}
+.stApp [data-testid="stAlertContainer"] {border-radius:10px}
+.stApp [data-baseweb="select"]>div,.stApp [data-baseweb="input"] {border-radius:9px;min-height:42px}
+.stApp [data-baseweb="radio"] {min-height:36px}
+.desk-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.desk-index,.desk-gauge {background:linear-gradient(120deg,#142539,#101c2b);border:1px solid #2a4057;border-radius:15px;padding:18px 21px;color:var(--ink)}
+.desk-line {display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.desk-line strong {font-size:1.06rem}
+.desk-line time,.desk-line small,.desk-foot span,.desk-trend {color:var(--sub);font-size:.84rem}
+.desk-line strong small {font-size:.73rem;margin-left:5px;letter-spacing:.08em}
+.desk-number {font-size:clamp(1.8rem,2.65vw,2.45rem);letter-spacing:-.04em;font-weight:760;color:#f4f9ff;line-height:1.25}
+.desk-delta {font-size:1.04rem}
+.gain,.loss,.flat {margin:12px 0;flex-wrap:nowrap}
+.gain {color:#53dfb3}.loss {color:#ff8996}.flat {color:#cdd9ea}
+.desk-spark {width:38%;max-width:175px;text-align:right}
+.desk-spark svg {width:100%;display:block}
+.desk-spark small {font-size:.75rem}
+.desk-foot {border-top:1px solid #2b4157;margin-top:14px;padding-top:11px;font-size:.88rem}
+.desk-foot b {color:#95cfe9}
+.desk-gauge {display:flex;align-items:center;gap:24px;font-size:.835rem;color:var(--sub);background:#101d2c}
+.desk-gauge b {color:var(--ink);font-size:1rem}
+.desk-score b {font-size:1.65rem}
+.desk-track {flex:1;display:flex;gap:4px;position:relative;margin-top:9px}
+.desk-track span {flex:1;text-align:center;font-size:.75rem}
+.desk-track span:before {content:"";display:block;height:7px;background:var(--tone);border-radius:3px;margin:4px 0 6px}
+.desk-track i {position:absolute;top:-1px;transform:translateX(-50%);width:5px;height:17px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #101d2c}
+.stApp [class*="st-key-miner_card_"] button,.stApp [class*="st-key-overview_"] button:not([aria-label]) {text-align:left}
+.stApp :is([class*="st-key-miner_card_"],[class*="st-key-overview_tile_"],[class*="st-key-overview_feature_"]) button {
+  min-height:96px;justify-content:flex-start;text-align:left;padding:14px 17px;background:var(--panel);border:1px solid var(--edge);border-radius:12px
+}
+.stApp :is([class*="st-key-miner_card_"],[class*="st-key-overview_tile_"],[class*="st-key-overview_feature_"]) button p {white-space:pre-line;text-align:left;line-height:1.65;color:var(--sub);font-size:.87rem}
+.stApp :is([class*="st-key-miner_card_"],[class*="st-key-overview_tile_"],[class*="st-key-overview_feature_"]) button strong {color:var(--ink);font-size:1.05rem}
+.stApp [class*="st-key-overview_tile_"] button {min-height:122px}
+.stApp [class*="st-key-overview_tile_"] button strong {font-size:1.23rem}
+@media(max-width:1000px) {
+  .desk-pair {grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr))}
+  .desk-gauge {flex-wrap:wrap;gap:8px;justify-content:space-between}
+  .desk-track {order:3;flex:1 0 100%}
+}
+@media(max-width:768px) {
+  .stApp [data-testid="stMainBlockContainer"] {padding:4rem .95rem 4rem}
+  .st-key-desk_menu {display:flex!important}
+  .st-key-desk_head {gap:.45rem!important;padding-bottom:.7rem}
+  .stApp .st-key-desk_head button {padding:.3rem .55rem;min-height:42px}
+  .stApp .st-key-desk_head button p {font-size:.82rem}
+  .stApp h1.desk-title {font-size:1.25rem}
+  .desk-index,.desk-gauge {padding:14px 15px}
+  .desk-pair {gap:10px}
+  .desk-number {font-size:1.9rem}
+  .desk-line {gap:6px 9px}
+  .stApp [data-testid="stMetric"] {padding:11px 12px}
+  .stApp [data-testid="stMetricLabel"] p {font-size:.8rem}
+  .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [data-testid="stMetric"]):not(:has([data-testid="stSelectbox"],[data-testid="stExpander"],[data-testid="stPlotlyChart"],[data-testid="stDataFrame"])),
+  .stApp [data-testid="stHorizontalBlock"]:has([class*="st-key-overview_tile_"]) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem
+  }
+  .stApp [data-testid="stHorizontalBlock"]:is(:has([data-testid="stMetric"]),:has([class*="st-key-overview_tile_"])) > [data-testid="stColumn"] {min-width:0!important;width:100%!important}
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"]:last-child:nth-child(odd) {grid-column:1/-1}
+  .stApp [class*="st-key-overview_tile_"] button {padding:9px 10px;min-height:128px}
+  .stApp [class*="st-key-overview_tile_"] button strong {font-size:1.06rem}
+}

@@ -61,13 +61,8 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
     result = classify_environment(
         states, quality_reports, read_adr()[0],
         today=datetime.now(KST).date())
-    icon = {
-        'defensive':'🛡️', 'watch':'👀', 'conditional':'🧪',
-        'expansion':'📈', 'withheld':'⏸️'
-    }.get(result['code'], '⏸️')
-    label = result['status']
-    st.markdown('### 🧭 현재 시장 관찰 환경')
-    with st.expander(f'{icon} **{label}**  ·  눌러서 판정 근거 보기', expanded=False):
+    label=result['status']
+    with st.expander(f"시장 환경　**{label}**　·　판정 근거 보기",expanded=False):
         if result['code'] == 'withheld':
             st.warning('독립 검증이 통과되지 않아 시장 환경 판정을 보류합니다.')
             for why in result.get('reasons', []):
@@ -96,8 +91,8 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
 기준값은 백테스트로 입증된 것이 아닌 **초기 가설**이며, 이 분류는 개별 종목 매수·매도 신호가 아닙니다.""")
             _sources_info()
             st.caption(f'판정 버전: {RULE_VERSION} · DD·FTD는 독립검증을 통과한 경우만 사용')
-    stamp = result.get('date') or '확인 대기'
-    st.caption(f'가격 기준일 {stamp} · 검증된 원자료만 사용 · 연구용 시장 환경 관찰, 매매 지시 아님')
+        stamp = result.get('date') or '확인 대기'
+        st.caption(f'가격 기준일 {stamp} · 검증된 원자료만 사용 · 연구용 시장 환경 관찰, 매매 지시 아님')
 
 
 def render_market_environment(states, datasets, oneil_market_state):

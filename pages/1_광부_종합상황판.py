@@ -29,96 +29,6 @@ ETFS = {
     'KODEX 은행': '091170.KS',
 }
 
-st.markdown('''<style>
-.stApp{
-    background:#080e16!important;
-    color:#eaf3ff!important
-}
-.stApp [data-testid="stSidebar"]{
-    background:#0c1521!important;
-    border-right:1px solid #283d51
-}
-.stApp [data-testid="stSidebar"] *{
-    color:#e9f2fc!important
-}
-.stApp [data-testid="stHeader"]{
-    background:#080e16!important
-}
-.stApp [data-testid="stMarkdownContainer"] h1,
-.stApp [data-testid="stMarkdownContainer"] h2,
-.stApp [data-testid="stMarkdownContainer"] h3{
-    color:#edf5ff!important
-}
-.stApp [data-testid="stMetric"]{
-    background:#122335;
-    border:1px solid #314b62;
-    border-radius:12px;
-    padding:12px
-}
-.stApp [data-testid="stMetric"] *{
-    color:#f0f7ff!important
-}
-.miner-hero{
-    background:linear-gradient(115deg,#102b40,#0b1827);
-    border:1px solid #31546b;
-    border-radius:17px;
-    padding:23px 26px;
-    margin-bottom:15px;
-    color:#f1f7fc
-}
-.miner-tag{
-    color:#86d4e6;
-    letter-spacing:2px;
-    font-size:11px;
-    font-weight:800
-}
-.miner-title{
-    font-size:30px;
-    font-weight:900;
-    margin:7px 0
-}
-.miner-sub{
-    color:#b0c5d7;
-    font-size:13px
-}
-.stApp [class*="st-key-overview_tile_"] button{
-    background:linear-gradient(145deg,#152a3c,#101c2b)!important;
-    border:1px solid #35536a!important;
-    border-radius:14px!important;
-    color:#f0f7ff!important;
-    width:100%;
-    min-height:127px;
-    padding:13px!important;
-    white-space:pre-line!important;
-    text-align:left!important;
-    justify-content:flex-start!important;
-    line-height:1.65!important
-}
-.stApp [class*="st-key-overview_feature_"] button{
-    background:#132538!important;
-    border:1px solid #355269!important;
-    border-radius:13px!important;
-    color:#f0f7ff!important;
-    width:100%;
-    min-height:90px;
-    padding:14px!important;
-    white-space:pre-line!important;
-    justify-content:flex-start!important;
-    text-align:left!important
-}
-.stApp [class*="st-key-overview_tile_"] button p,
-.stApp [class*="st-key-overview_feature_"] button p{
-    color:#f0f7ff!important;
-    white-space:pre-line!important
-}
-.stApp [class*="st-key-overview_tile_"] button:hover,
-.stApp [class*="st-key-overview_feature_"] button:hover{
-    background:#223e51!important;
-    border-color:#7bd3eb!important
-}
-</style>''', unsafe_allow_html=True)
-
-
 @st.cache_data(ttl=900, show_spinner=False)
 def load(ticker, period='10d'):
     df = yf.download(
@@ -371,29 +281,10 @@ page = st.session_state[
     'miner_overview_page'
 ]
 
-st.markdown('''
-<div class="miner-hero">
-  <div class="miner-tag">
-    ⛏ MINER'S TERMINAL · GLOBAL OVERVIEW V2
-  </div>
-  <div class="miner-title">
-    글로벌 시장을 한눈에
-  </div>
-  <div class="miner-sub">
-    12개 시장 카드 · 클릭형 상세 분석 · 다크 투자 터미널
-  </div>
-</div>
-''', unsafe_allow_html=True)
-
-
-# =====================================
-# 메인 화면
-# =====================================
-
 if page == 'home':
 
     if st.button(
-        '🔄 Yahoo 데이터 새로 조회',
+        '시세 새로 조회',icon=':material/refresh:',
         key='overview_reload'
     ):
         load.clear()
@@ -406,7 +297,7 @@ if page == 'home':
     )
 
     st.subheader(
-        '🌐 글로벌 주요 시장 12'
+        '글로벌 주요 시장'
     )
 
     # 4열 × 3행
@@ -432,19 +323,11 @@ if page == 'home':
                         - 1
                     )
 
-                    marker = (
-                        '🟢'
-                        if change >= 0
-                        else '🔴'
-                    )
-
                     label = (
-                        f'{name}\n'
-                        f'{p.iloc[-1]:,.2f}  '
-                        f'{marker} {change:+.2f}%\n'
-                        f'{p.index[-1]:%Y-%m-%d} · 상세 ↗'
+                        f'{name}  {chr(10)}'
+                        f'**{p.iloc[-1]:,.2f}**  {chr(10)}'
+                        f'{change:+.2f}% · {p.index[-1]:%m.%d} ↗'
                     )
-
                     ok = True
 
                 except Exception:
@@ -468,14 +351,14 @@ if page == 'home':
     # TradingView explicitly forbids external embedding of KRX:K2I1!;
     # never show a fake quote, an unrelated daytime quote, or a fabricated close.
     st.markdown('#### 🌙 코스피200 야간선물')
-    night_cols = st.columns(4, gap='small')
+    night_cols = st.columns([1,1], gap='small')
     with night_cols[0]:
         st.markdown("""
         <style>
         a.miner-night-card {
             display:flex; flex-direction:column; align-items:center;
             justify-content:center; gap:7px;
-            height:127px; width:100%; padding:12px;
+            min-height:106px; width:100%; padding:12px;
             background:linear-gradient(145deg,#152a3c,#101c2b);
             border:1px solid #35536a; border-radius:14px;
             color:#eff6ff !important; text-decoration:none !important;
@@ -484,7 +367,7 @@ if page == 'home':
         a.miner-night-card:hover {background:#223e51;border-color:#7bd3eb}
         .miner-night-card .name {font-size:13px;font-weight:800;color:#eff6ff}
         .miner-night-card .quote {font-size:19px;font-weight:800;color:#eef5ff}
-        .miner-night-card .status {font-size:11px;color:#9cb7cf}
+        .miner-night-card .status {font-size:13px;color:#b4c8dc}
         </style>
         <a class="miner-night-card" href="https://kr.tradingview.com/symbols/KRX-K2I1%21/"
            target="_blank" rel="noopener noreferrer" title="TradingView의 원본 종목 화면에서 확인">
@@ -505,7 +388,7 @@ if page == 'home':
     )
 
     st.subheader(
-        '🧭 빠른 상세 분석'
+        '빠른 상세 분석'
     )
 
     features = [
@@ -544,9 +427,8 @@ if page == 'home':
 
             with col:
                 if st.button(
-                    f'{title}\n'
-                    f'{subtitle}\n'
-                    '↗ 상세 보기',
+                    f'**{title}　↗**  \n'
+                    f'{subtitle}',
                     key=f'overview_feature_{target}',
                     use_container_width=True
                 ):
@@ -554,7 +436,7 @@ if page == 'home':
 
     st.caption(
         '시장 신호·자금 흐름·TOP200은 '
-        '왼쪽의 독립 메뉴에서 확인합니다.'
+        '전체 메뉴에서 확인합니다.'
     )
 
 
@@ -955,21 +837,6 @@ else:
 
 
 st.caption(
-    '⛏️ 광부 종합상황판 V2 · '
+    'Yahoo Finance · '
     '지연 시세 및 자료 오류 가능 · 투자 참고용'
 )
-
-# 새로 조회 / 돌아가기 버튼 글씨 가독성 수정
-st.markdown("""
-<style>
-.stApp [class*="st-key-overview_reload"] button,
-.stApp [class*="st-key-overview_reload"] button *,
-.stApp [class*="st-key-overview_back"] button,
-.stApp [class*="st-key-overview_back"] button * {
-    color: #111827 !important;
-    -webkit-text-fill-color: #111827 !important;
-    opacity: 1 !important;
-    font-weight: 700 !important;
-}
-</style>
-""", unsafe_allow_html=True)

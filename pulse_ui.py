@@ -70,15 +70,20 @@ def show_risk(datasets):
         with col:
             row=df.iloc[-1]
             result=None if delayed else alert(df,datasets.get(market))
-            st.markdown('**'+market+'**')
-            if result:
-                label,ret,delta,share=result
-                (st.warning if label=='쏠림 경고' else st.info)(label)
-                st.write(f'지수 {ret:+.2f}% · ADR20 {delta:+.1f}p · 상위 10종목 {share:+.1f}%p')
-            else:
-                st.caption('판정 보류 · 자료 지연 또는 지수와 일치하는 25거래일 부족')
-            adr = '산출 대기' if pd.isna(row.ADR20) else f'{row.ADR20:.1f}'
-            st.caption(f'ADR20 {adr} · 상위 10종목 거래대금 비중 {row["상위10 비중(%)"]:.1f}%')
+            adr='산출 대기' if pd.isna(row.ADR20) else f'{row.ADR20:.1f}'
+            with st.container(border=True):
+                if result:
+                    label,ret,delta,share=result
+                    if label=='쏠림 경고':
+                        st.warning(f'{market} · {label}')
+                    else:
+                        st.markdown(f'**{market}**　{label}')
+                    st.write(f'ADR20 **{adr}**　상위 10종목 비중 **{row["상위10 비중(%)"]:.1f}%**')
+                    st.caption(f'5일 변화　지수 {ret:+.2f}% · ADR20 {delta:+.1f}p · 비중 {share:+.1f}%p')
+                else:
+                    st.markdown(f'**{market}**　판정 보류')
+                    st.caption(f'ADR20 {adr} · 상위 10종목 비중 {row["상위10 비중(%)"]:.1f}%')
+                    st.caption('자료 지연 또는 지수와 일치하는 25거래일 부족')
             with st.expander(market+' 추이와 근거'):
                 st.line_chart(df[['ADR20']].dropna())
                 st.line_chart(df[['상위10 비중(%)','상승 비중(%)']])
@@ -100,7 +105,7 @@ def daily(h):
 
 
 def show_etf():
-    st.title('ETF 자금 흐름')
+    st.caption('상장좌수로 추정한 순설정과 장내 거래대금을 비교합니다.')
     h=read('etf')
     if len(h)<2:
         st.info('KRX ETF 자료가 2거래일 이상 필요합니다.')
@@ -116,7 +121,7 @@ def show_etf():
     all_rows=daily(h)
     f,t='순설정 추정(억)','거래대금(억)'
     q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500').strip()
-    exclude=st.checkbox('이름에 레버리지 또는 인버스가 들어간 ETF 제외')
+    exclude=st.checkbox('레버리지·인버스 제외',help='이름에 레버리지 또는 인버스가 들어간 ETF를 제외합니다.')
     latest=all_rows[all_rows['기준일']==day].copy()
     if exclude:
         latest=latest[~latest['ETF'].str.contains('레버리지|인버스|leverage|inverse',case=False)]
@@ -140,8 +145,8 @@ def show_etf():
     g=sub.groupby('기준일')[[f,t]].sum(min_count=1)
     fig=go.Figure()
     fig.add_bar(x=g.index,y=g[f],name=f,marker_color=['#d97706' if v>=0 else '#3288cc' for v in g[f]])
-    fig.add_scatter(x=g.index,y=g[t],name=t,yaxis='y2',line_color='#159c88',mode='lines+markers')
-    fig.update_layout(yaxis_title='순설정 추정(억)',yaxis2=dict(overlaying='y',side='right',title='거래대금(억)',rangemode='tozero'),legend=dict(orientation='h',y=1.16),height=335,margin=dict(t=55,b=25),xaxis_type='category')
+    fig.add_scatter(x=g.index,y=g[t],name=t,yaxis='y2',line_color='#63e0ca',mode='lines+markers')
+    fig.update_layout(yaxis_title='순설정 추정(억)',yaxis2=dict(overlaying='y',side='right',title='거래대금(억)',rangemode='tozero'),legend=dict(orientation='h',y=1.19),height=355,margin=dict(t=72,b=40,l=20,r=20),hovermode='x unified',xaxis_type='category')
     st.plotly_chart(fig,use_container_width=True)
     dates=sorted(h)[1:]
     g=g.reindex(dates)
