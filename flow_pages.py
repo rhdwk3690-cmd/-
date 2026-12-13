@@ -16,11 +16,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from flow_signals import merge_history, rolling_strength, summarize_snapshot, valid_history
-from market_total_ui import render_market_totals
 
 ROOT = Path(__file__).resolve().parent
 RANK_FILE = ROOT / 'data' / 'kr_flow.json'
-FLOW_FILE = ROOT / 'data' / 'kr_investor_flow.json'
 MONEY_FIELDS = ('외국인 순매수(억)', '기관 순매수(억)', '개인 순매수(억)')
 MARKET_NAMES = {'ALL': 'TOP 200 전체', 'KOSPI': '코스피 표본', 'KOSDAQ': '코스닥 표본'}
 
@@ -58,7 +56,7 @@ def csv_panel():
     if active and active['date'] != day:
         st.session_state.pop(key, None)
         active = None
-    with st.expander('KRX 종목별 순매수 CSV 불러오기 · ' + day, expanded=False):
+    with st.expander('종목별 순매수 CSV 개별 연결 · ' + day, expanded=False):
         st.markdown('[KRX 투자자별 순매수상위종목 열기](https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT024)')
         st.caption(f'{day} 하루 · 전체시장 · KRX 거래만 · 금액 단위 원. 외국인과 기관합계를 각각 CSV로 저장하세요. 개인은 선택입니다.')
         st.caption('파일은 현재 세션에서만 사용합니다. 기준일 열이 없으면 직접 확인한 날짜를 사용합니다. 누락된 종목은 미확인으로 남깁니다.')
@@ -84,12 +82,7 @@ def load_flow():
     active=st.session_state.get('krx_import')
     if active and active.get('date')==json.loads(RANK_FILE.read_text(encoding='utf-8'))['date']:
         return active
-    if not FLOW_FILE.exists():
-        return None
-    data = json.loads(FLOW_FILE.read_text(encoding='utf-8'))
-    if 'maedong' in str(data.get('source', '')).lower():
-        raise ValueError(f"종목별 수급은 KRX 종목별 순매수 CSV를 불러오면 표시됩니다.")
-    return data
+    return None
 
 
 def get_snapshot(df, meta):
@@ -98,7 +91,7 @@ def get_snapshot(df, meta):
     except (ValueError, OSError) as exc:
         return {}, str(exc), None
     if not flow:
-        return {}, '수급 파일이 없습니다. GitHub Actions의 수급 수집 작업을 확인해 주세요.', None
+        return {}, 'KRX 종목별 순매수 CSV에서 외국인과 기관합계를 불러오세요.', None
     codes = df['ticker'].tolist()
     expected = hashlib.sha256((meta['date'] + '|' + ','.join(codes)).encode('utf-8')).hexdigest()
     if flow.get('date') != meta['date'] or flow.get('fingerprint') != expected:
@@ -180,7 +173,7 @@ def _summary_data():
         meta = json.loads(RANK_FILE.read_text(encoding='utf-8'))
         flow = load_flow()
         if flow is None:
-            return None, None, '아직 수급 수집 파일이 없습니다.'
+            return None, None, 'KRX 종목별 순매수 CSV 연결 대기 중입니다.'
         summary = summarize_snapshot(meta, flow)
         return summary, flow, None
     except (ValueError, KeyError, OSError, TypeError, json.JSONDecodeError) as exc:
@@ -274,20 +267,19 @@ def cashflow():
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
-    if day: show_market_import(day)
-    shown=show_market_values(day)
-    if not shown and str(saved('kr_market_total_flow').get('source','')).startswith('KRX ') and str(saved('kr_futures_flow').get('source','')).startswith('KRX '):
-        render_market_totals()
-    else:
-        if not shown:
-            st.info('시장 수급은 위에서 KRX 거래실적을 불러오면 표시됩니다. 종목별 순매수는 아래 TOP200 표본에서 별도로 확인하세요.')
-        history=saved('pulse_breadth')
-        if history:
-            values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
-            st.subheader('KRX 주식 거래대금 추이 · 억원')
-            st.caption('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.')
-            st.line_chart(values.set_index('기준일'))
-            st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
+    if day:
+        from krx_connect_ui import connections
+        connections(saved('kr_flow'))
+        show_market_import(day)
+    if not show_market_values(day):
+        st.caption('시장 수급은 KRX 현물·선물 거래실적을 불러오면 표시됩니다.')
+    history=saved('pulse_breadth')
+    if history:
+        values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
+        st.subheader('KRX 주식 거래대금 추이 · 억원')
+        st.caption('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.')
+        st.line_chart(values.set_index('기준일'))
+        st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
     csv_panel()
     with st.expander('TOP200 표본 수급 비교'):
         st.caption('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')

@@ -8,6 +8,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
+    # Archived third-party investor feed. Only KRX files are accepted.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

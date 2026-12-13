@@ -15,7 +15,10 @@ def amount(raw):
     raw = raw.strip()
     if not re.fullmatch(r'[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)', raw):
         raise ValueError('원 단위 정수와 천 단위 쉼표만 허용합니다.')
-    return int(raw.replace(',', ''))
+    value = raw.replace(',', '')
+    if len(value.lstrip('+-')) > 18:
+        raise ValueError('거래 금액 또는 수량이 허용 범위를 초과했습니다.')
+    return int(value)
 
 
 def read_csv(raw, day):
@@ -24,7 +27,10 @@ def read_csv(raw, day):
     try:
         text = raw.decode('utf-8-sig')
     except UnicodeDecodeError:
-        text = raw.decode('cp949')
+        try:
+            text = raw.decode('cp949')
+        except UnicodeDecodeError as exc:
+            raise ValueError('UTF-8 또는 CP949 형식의 KRX CSV를 선택하세요.') from exc
     lines = csv.reader(io.StringIO(text, newline=''), strict=True)
     header = [re.sub(r'[\s_()·-]', '', s) for s in next(lines, [])]
     def index(*keys):

@@ -86,32 +86,8 @@ def show_flows():
     from krx_market_ui import show_market_values
     if show_market_values(saved('kr_flow').get('date')):return
     st.markdown('**🏦 전체 현물·선물 외국인 수급**')
-    spot=read_dated('data/kr_market_total_flow.json','verified')
-    if not spot or not str(spot.get('source','')).startswith('KRX '):
-        st.info('자금 흐름에서 KRX 현물·선물 거래실적을 불러오면 이곳에도 표시됩니다.');return
-    s=spot['history'][-1]
-    try:
-        f=sum(s[m]['foreign_net_krw'] for m in ('KOSPI','KOSDAQ'))
-        if type(f) is not int:raise ValueError('invalid')
-    except (KeyError,TypeError,ValueError):
-        st.warning('현물 외국인 금액 형식 오류');return
-    st.metric('전체 현물 외국인 순매수',f'{f/1e8:+,.0f}억원')
-    st.caption(f'코스피+코스닥 {s["date"]} 기준 · 현물 거래대금')
-    fut=read_dated('data/kr_futures_flow.json','verified')
-    if fut is None or not str(fut.get('source','')).startswith('KRX ') or fut.get('unit')!='contracts':
-        st.caption('선물 원자료 미확보');return
-    v=fut['history'][-1]
-    if v['date']!=s['date']:
-        st.info(f'선물 {v["date"]} / 현물 {s["date"]}: 날짜가 달라 방향 비교 보류');return
-    qty=v.get('foreign_net_contracts');notional=v.get('foreign_net_notional_krw')
-    if type(qty) is not int or type(notional) is not int:
-        st.warning('선물 계약·명목금액 형식 오류');return
-    st.metric('선물 외국인 · 추정 명목금액',
-              f'{notional/1e8:+,.0f}억 원',
-              delta=f'{qty:+,}계약', delta_color='off')
-    st.caption('선물 명목금액은 매수·매도 계약의 추정 거래 규모 차이입니다. 현금 순유입액·증거금·보유 잔고가 아닙니다.')
-    side=lambda x:'매수' if x>0 else '매도' if x<0 else '중립'
-    st.info(f'외국인 방향: 현물 {side(f)} / 선물 {side(qty)} · 선물 명목금액은 현물 금액에 합산 금지')
+    st.info('자금 흐름에서 KRX 현물·선물 거래실적을 불러오면 이곳에도 표시됩니다.')
+
 
 def render_market_signal_integrity(states,datasets,oneil_market_state):
     st.divider()

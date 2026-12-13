@@ -375,6 +375,8 @@ def market_signal():
         from flow_pages import csv_panel,show_flow_signals
         day=saved('kr_flow').get('date')
         if day:
+            from krx_connect_ui import connections
+            connections(saved('kr_flow'))
             show_market_import(day)
             show_market_values(day)
         csv_panel()
@@ -757,5 +759,8 @@ pages=[
 
 groups={'시장':pages[:4],'종목':pages[4:7],'계좌와 전략':pages[7:]}
 nav=st.navigation(groups,position='sidebar',expanded=True)
+from dashboard_quality import saved as _saved
+from krx_connect_ui import sync as _sync
+_sync(_saved('kr_flow'))
 desk.header(nav,groups)
 nav.run()

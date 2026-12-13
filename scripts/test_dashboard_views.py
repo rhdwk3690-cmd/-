@@ -92,7 +92,7 @@ if __name__=='__main__':
     from dashboard_quality import saved
     day=saved('kr_flow')['date']
     imported=AppTest.from_string('from flow_pages import cashflow\ncashflow()',default_timeout=45)
-    imported.session_state['krx_markets']=bundle(day,{m:sample(i+1) for i,m in enumerate(MARKETS)},'백만원')
+    imported.session_state['krx_markets']=bundle(day,{m:sample(i+1).replace(b'2026-12-11',day.encode()) for i,m in enumerate(MARKETS)},'백만원')
     test('KRX cash and futures import',imported)
     assert len(imported.metric)==3
     assert imported.metric[0].value=='+0.03억'

@@ -50,6 +50,23 @@ try:
                     page.locator('.desk-title').filter(has_text='종목분석').wait_for()
                     page.locator('.st-key-miner_study_stock').wait_for()
             page.close()
+        # Real upload and navigation in a fresh local browser session.
+        import json
+        from pathlib import Path
+        from test_krx_inbox import stock
+        rank=json.loads(Path('data/kr_flow.json').read_text())
+        page=browser.new_page(viewport={'width':1440,'height':900})
+        page.goto(url+'/cashflow')
+        page.get_by_text('KRX 원본 한 번에 연결',exact=False).first.click()
+        page.locator('input[type="file"][multiple]').first.set_input_files([
+            {'name':name+'.csv','mimeType':'text/csv','buffer':stock(rank,value)}
+            for name,value in [('foreign',12),('institution',-7)]])
+        page.get_by_text('KRX 원본이며 시장',exact=False).first.click()
+        page.get_by_role('button',name='검증 후 모든 화면에 적용').click()
+        page.get_by_text('연결됨 · 종목 200/200',exact=False).first.wait_for()
+        assert not page.locator('[data-testid="stException"]').count()
+        print('PASS KRX batch upload from browser',flush=True)
+        page.close()
         browser.close()
 finally:
     server.terminate()

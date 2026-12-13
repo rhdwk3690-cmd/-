@@ -14,12 +14,15 @@ def clean(s):
 
 
 def parse(raw, day, market, unit):
-    if market not in MARKETS or unit not in UNITS or not 0<len(raw)<=2_000_000:
+    if market not in MARKETS or unit not in UNITS or not 0<len(raw)<=5_000_000:
         raise ValueError('시장, 단위 또는 파일 크기를 확인하세요.')
     try:
         body=raw.decode('utf-8-sig')
     except UnicodeDecodeError:
-        body=raw.decode('cp949')
+        try:
+            body = raw.decode('cp949')
+        except UnicodeDecodeError as exc:
+            raise ValueError('UTF-8 또는 CP949 형식의 KRX CSV를 선택하세요.') from exc
     lines=csv.reader(io.StringIO(body,newline=''),strict=True)
     header=list(map(clean,next(lines,[])))
     def col(labels,required=True):
@@ -61,6 +64,8 @@ def parse(raw, day, market, unit):
                 raise ValueError(f'{label} 매도·매수와 순매수 불일치')
             item[key]=net*factor
         result[label]=item
+    if '외국인' not in result:
+        raise ValueError('외국인 단독 행이 필요합니다. 외국인합계 대신 기타외국인이 분리된 상세 표를 선택하세요.')
     if set(result)!=set(ACTORS):
         raise ValueError('외국인·기관합계·개인 행이 모두 필요합니다. 세부 기관이나 기타외국인은 합산하지 않습니다.')
     return result

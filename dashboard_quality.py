@@ -101,14 +101,11 @@ def quality_rows():
     from krx_market_ui import current
     from krx_market_csv import MARKETS
     markets=current(anchor)
-    for name,title,needed in [('kr_market_total_flow','시장 현물',MARKETS[:2]),('kr_futures_flow','선물',MARKETS[2:])]:
-        obj=saved(name)
+    for title,needed in [('시장 현물',MARKETS[:2]),('선물',MARKETS[2:])]:
         count=sum(m in markets for m in needed)
         if count:
-            add(title,anchor,'사용자 제공 KRX CSV · '+', '.join(m for m in needed if m in markets))
+            add(title,anchor,'KRX CSV · '+', '.join(m for m in needed if m in markets))
             if count<len(needed):rows[-1]['상태']='일부 시장만 확인'
-        elif str(obj.get('source','')).startswith('KRX ') and obj.get('status')=='verified':
-            add(title,obj.get('latest_date'),obj['source'])
         else:
             add(title,None,'자금 흐름에서 KRX 거래실적 불러오기')
             rows[-1]['상태']='CSV 대기'

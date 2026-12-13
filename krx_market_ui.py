@@ -11,7 +11,7 @@ def current(day):
 
 
 def show_market_import(day):
-    with st.expander(f'KRX 현물·선물 거래실적 불러오기 · {day}'):
+    with st.expander(f'현물·선물 거래실적 개별 연결 · {day}'):
         st.markdown('[KRX 정보데이터시스템](https://data.krx.co.kr/)에서 **기본 통계 → 주식 또는 파생상품 → 거래실적 → 투자자별 거래실적**을 선택하세요.')
         st.caption('하루의 기간 합계 CSV를 시장별로 선택하세요. 거래대금 매도·매수·순매수 열과 외국인·기관합계·개인 행이 필요합니다. 선물은 거래량 3개 열도 필요합니다.')
         st.caption('원본에 날짜·시장·단위가 없을 수 있어 직접 확인이 필요합니다. 적용하면 이전 묶음을 교체하며 이 세션에서만 사용합니다.')
@@ -46,7 +46,7 @@ def show_market_values(day):
             item=rec[actor]
             rows.append({'시장':market,'투자자':actor,'순매수(억원)':item['net']/1e8,'선물 순매수(계약)':item.get('contracts')})
     st.markdown('**투자자별 순매수**')
-    st.caption(f'{day} · 사용자 제공 KRX CSV · 기타외국인 제외 · 선물 거래대금은 현물에 합산하지 않습니다.')
+    st.caption(f'{day} · KRX CSV · 기타외국인 제외 · 선물 거래대금은 현물에 합산하지 않습니다.')
     if all(m in markets for m in MARKETS[:2]):
         for c,a in zip(st.columns(3),ACTORS):
             value=sum(markets[m][a]['net'] for m in MARKETS[:2])

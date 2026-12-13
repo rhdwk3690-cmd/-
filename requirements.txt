@@ -8,4 +8,4 @@ openpyxl>=3.1
 matplotlib>=3.7
 pyarrow>=16
 # FreeSIS verification shares the Streamlit resource cache across dashboard views.
-# Earnings and session-only KRX screens use shared Streamlit data and session APIs.
+# KRX file connections share private session state across screens.

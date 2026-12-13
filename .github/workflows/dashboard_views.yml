@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, review/dashboard-dec12, review/scan-dec12, review/ui-dec13]
-    paths: ['scripts/krx_technicals.py','scripts/test_technicals.py','scripts/test_responsive.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','terminal.css','*_ui.py','flow_pages.py','miner_volume.py']
+    paths: ['krx_inbox.py','scripts/test_krx_inbox.py','krx_market_csv.py','krx_csv_flow.py','scripts/krx_technicals.py','scripts/test_technicals.py','scripts/test_responsive.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','terminal.css','*_ui.py','flow_pages.py','miner_volume.py']
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - run: python scripts/test_report_period.py
       - run: python scripts/test_krx_market.py
+      - run: python scripts/test_krx_inbox.py
       - run: python scripts/test_technicals.py
       - run: python scripts/test_dashboard_views.py
       - name: Check phone and desktop layouts

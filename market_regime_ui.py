@@ -32,17 +32,15 @@ def _sources_info():
             age=(datetime.now(KST).date()-datetime.fromisoformat(x['date']).date()).days
             if age<0 or age>5:
                 st.warning(f'금투협 공식 자료 기준일 {x["date"]} · 지연으로 비교 보류')
-                return
-            st.caption(f'금투협 공식 증시 자금 **{x["date"]}** · 예탁금 {dep:.2f}조 · 신용 {cred:.2f}조 · 신용/예탁 {cred/dep*100:.1f}%')
-    spot=_json('data/kr_market_total_flow.json')
-    if spot and str(spot.get('source','')).startswith('KRX ') and spot.get('status')=='verified' and spot.get('history'):
-        x=spot['history'][-1]
-        try:
-            f=x['KOSPI']['foreign_net_krw']+x['KOSDAQ']['foreign_net_krw']
-            if type(f) is int:
-                st.caption(f'현물 외국인 순매수 **{x["date"]}** · 코스피+코스닥 {f/1e8:+,.0f}억원 (별도 보조 근거)')
-        except (KeyError,TypeError,ValueError):
-            pass
+            else:
+                st.caption(f'금투협 공식 증시 자금 **{x["date"]}** · 예탁금 {dep:.2f}조 · 신용 {cred:.2f}조 · 신용/예탁 {cred/dep*100:.1f}%')
+    from krx_market_ui import current
+    from dashboard_quality import saved
+    day=saved('kr_flow').get('date')
+    m=current(day)
+    if '코스피' in m and '코스닥' in m:
+        net=sum(m[key]['외국인']['net'] for key in ('코스피','코스닥'))
+        st.caption(f'KRX 현물 외국인 순매수 **{day}** · 코스피+코스닥 {net/1e8:+,.2f}억원 · 기타외국인 제외')
 
 
 def render_market_environment_compact(states, datasets, oneil_market_state, quality_reports=None):
