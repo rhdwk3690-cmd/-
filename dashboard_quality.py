@@ -79,7 +79,12 @@ def quality_rows():
     tech=saved('kr_top_technicals')
     count=sum(1 for r in tech.get('rows',{}).values() if 'issue' not in r)
     add('종목 발굴',tech.get('date'),f'KRX · 90거래일 추세 산출 {count}개')
-    k=saved('kr_kofia_liquidity')
+    try:
+        import kofia_runtime
+        kofia_runtime.check_if_needed(saved('krx_indices'))
+        k=kofia_runtime.current()
+    except (OSError, ValueError, KeyError, TypeError):
+        k={}
     add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)
     dart=saved('kr_dart_quarters')
     codes={r.get('ticker') for r in rank.get('top200',[])}

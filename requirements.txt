@@ -7,4 +7,4 @@ yfinance>=0.2.50
 openpyxl>=3.1
 matplotlib>=3.7
 pyarrow>=16
-
+# FreeSIS verification shares the Streamlit resource cache across dashboard views.

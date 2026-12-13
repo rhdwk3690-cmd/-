@@ -14,6 +14,9 @@ KST=ZoneInfo('Asia/Seoul')
 
 def _json(path):
     try:
+        if path=='data/kr_kofia_liquidity.json':
+            from kofia_runtime import current
+            return current()
         return json.loads((ROOT/path).read_text(encoding='utf-8'))
     except (OSError,ValueError,TypeError):
         return None

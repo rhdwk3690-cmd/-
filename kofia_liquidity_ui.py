@@ -22,7 +22,8 @@ def read_official(path=KOFIA):
     if not path.is_file():
         return None,'금융투자협회 공식 통계 수집 파일이 아직 없습니다. GitHub Actions 수집을 확인하세요.'
     try:
-        obj=json.loads(path.read_text(encoding='utf-8'))
+        from kofia_runtime import current
+        obj=current() if path==KOFIA else json.loads(path.read_text(encoding='utf-8'))
         if (obj.get('status')!='official_source_validated' or obj.get('source')!=SOURCE or
             obj.get('unit')!='KRW_million'):
             raise ValueError('공식 통계 출처 또는 단위 검증 실패')
@@ -68,6 +69,13 @@ def relative_position(series):
 
 def render_kofia_liquidity():
     st.subheader('💰 증시 자금 | 금융투자협회 공식 예탁금·신용융자')
+    import kofia_runtime
+    if st.button('금투협 원본 대조',key='kofia_verify',help='서버 전체에서 한 시간에 한 번까지 원본을 다시 확인합니다.'):
+        with st.spinner('금투협 예탁금과 신용융자를 확인하고 있습니다.'):
+            kofia_runtime.check_if_needed([],manual=True)
+        st.rerun()
+    if kofia_runtime.status():
+        st.caption(kofia_runtime.status())
     val,issue=read_official()
     if issue:
         st.warning(issue)
@@ -78,7 +86,8 @@ def render_kofia_liquidity():
     day=obj['latest_date']
     latest=df.iloc[-1]
     lag=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days
-    st.caption(f'자료일 **{day}** · {len(df)}개 날짜 · 금투협 FreeSIS 통계화면(백만원 단위) · 수집 {obj.get("collected_at_kst", "-")}')
+    checked=str(obj.get('collected_at_kst','-'))[:16].replace('T',' ')
+    st.caption(f'자료일 **{day}** · {len(df)}거래일 · 금투협 FreeSIS · 수집 {checked} KST')
     st.caption('투자자예탁금은 장내파생상품 거래예수금을 제외합니다. 신용융자는 유가증권시장과 코스닥시장의 합계입니다.')
     if lag>5:
         st.warning(f'공식 증시 자금 자료가 {lag}일 전 기준입니다. 당일 코스피·코스닥 지수와 기준일이 다릅니다.')
@@ -119,4 +128,5 @@ def render_kofia_liquidity():
         st.dataframe(data.round(4),use_container_width=True)
         st.download_button('📥 금융투자협회 증시자금 CSV',df.to_csv().encode('utf-8-sig'),
                            file_name='miner_kofia_liquidity.csv',mime='text/csv',key='miner_kofia_liquidity_csv')
-    st.caption('출처: 금융투자협회 FreeSIS > 증시자금추이(060), 신용공여 잔고 추이(070). 공식 통계지만 투자 지표로서의 예측력은 별도 검증이 필요합니다.')
+    url='https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU01000000'
+    st.caption(f'금융투자협회 FreeSIS · [증시자금추이]({url}60) · [신용공여 잔고 추이]({url}70) · 원자료 단위 백만원')
