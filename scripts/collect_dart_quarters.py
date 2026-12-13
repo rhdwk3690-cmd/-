@@ -19,6 +19,10 @@ from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
 import requests
+if __package__:
+    from .report_period import target_period
+else:
+    from report_period import target_period
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_FILE = ROOT / "data" / "kr_flow.json"
@@ -219,7 +223,11 @@ def single_company(dart,corp,code,name,today):
             if val is None:return None
             py=derive_q4(read(latest_year-1,4), read(latest_year-1,3))
         else:
-            data=pick_financials(read(latest_year,latest_q),latest_q)
+            current_rows=read(latest_year,latest_q)
+            data=pick_financials(current_rows,latest_q)
+            if data is None and os.getenv('ONLY_MISSING')=='1' and fs=='CFS':
+                names=[str(r.get('account_nm',''))[:40] for r in (current_rows or []) if r.get('sj_div') in ('IS','CIS')]
+                print('DART accounts',code,names[:14],flush=True)
             if data is None:return None
             val=data['current'];py=data['prior_year']
         if prev_q==4: pre=derive_q4(read(prev_year,4),read(prev_year,3))
@@ -259,9 +267,22 @@ def main():
             old=src.get('rows') or {}
     manu=[x.strip() for x in os.environ.get('STOCK_CODES','').split(',') if x.strip()]
     if os.environ.get('ONLY_MISSING')=='1':
-        manu=[k for k in top if k not in old][:40]
+        day=json.loads(TOP_FILE.read_text(encoding='utf-8'))['date']
+        target=target_period(old,top,day)
+        candidates=[]
+        for code in top:
+            record=old.get(code,{})
+            checked=record.get('checked_at','')[:10]
+            if checked==today.isoformat():continue
+            if not record:priority=0
+            elif record.get('period') and record['period']<target:priority=1
+            elif record.get('status')!='ok' and (not checked or (today-date.fromisoformat(checked)).days>=5):priority=2
+            else:continue
+            candidates.append((priority,checked,code))
+        manu=[x[2] for x in sorted(candidates)[:40]]
+        print('DART period',target,'refresh count',len(manu),flush=True)
         if not manu:
-            print('No new TOP200 companies')
+            print('No quarterly refresh needed')
             return
     if manu:
         if len(manu)>40 or any(not re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]',x) for x in manu):raise ValueError('STOCK_CODES에는 6자리 종목코드 최대 40개 입력')
@@ -282,7 +303,13 @@ def main():
             rows[code]={'status':'no_corp_code','name':name,'code':code,'checked_at':datetime.now(KST).isoformat()}
             continue
         try:
-            rows[code]=single_company(dart,corp,code,name,today)
+            record=single_company(dart,corp,code,name,today)
+            prev=rows.get(code,{})
+            if prev.get('status') in ('ok','partial') and (record.get('period','')<prev['period']
+                    or (record.get('period')==prev['period'] and record.get('status') not in ('ok','partial'))):
+                raise ValueError('refresh would lose a checked report')
+            rows[code]=record
+            print('DART result',code,record.get('period','-'),record['status'],flush=True)
             done+=1
         except Exception as exc:
             # Retain prior validated data instead of pretending missing/failed is a zero.
@@ -316,6 +343,8 @@ def selftest():
     assert v['op_yoy_pct'] is None and v['op_yoy_status']=='흑자전환'
     assert report_key({'report_nm':'정정분기보고서 (2026.09)','rcept_dt':'20261103','rcept_no':'20261103000001'}) is None
     assert prev_key(2026,1)==(2025,4)
+    assert target_period({},[],'2026-12-11')=='2026Q3'
+    assert target_period({},[],'2027-01-10')=='2026Q3'
     print('SELFTEST PASS: YoY and QoQ, Q4 derive, negative base, original filing dates')
 
 

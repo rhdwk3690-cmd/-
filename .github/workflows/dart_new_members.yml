@@ -1,6 +1,8 @@
 name: Refresh missing DART quarters
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '25 12 * * 1-5'
   push:
     branches: [main]
     paths: ['.github/workflows/dart_new_members.yml']
@@ -29,7 +31,7 @@ jobs:
             if test -f "$f"; then git add "$f"; fi
           done
           if ! git diff --cached --quiet; then
-            git commit -m "data: OpenDART quarterly statements for new TOP200 members"
+            git commit -m "data: OpenDART refresh missing and outdated TOP200 quarters"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
