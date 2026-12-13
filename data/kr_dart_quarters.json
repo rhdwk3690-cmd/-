@@ -1,16 +1,16 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-12T21:40:42.063583+09:00",
+  "collected_at_kst": "2026-12-13T17:50:55.202402+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
   "universe_asof": "2026-12-11",
   "coverage": {
     "in_top200": 200,
     "universe": 200,
-    "latest_batch_count": 19,
-    "last_successes": 19,
+    "latest_batch_count": 26,
+    "last_successes": 25,
     "last_failures": 0,
-    "api_calls": 56
+    "api_calls": 66
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -132,13 +132,13 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-11-17T19:48:11.596727+09:00"
+      "checked_at": "2026-12-13T17:47:57.755781+09:00"
     },
     "005935": {
       "status": "no_corp_code",
       "name": "삼성전자우",
       "code": "005935",
-      "checked_at": "2026-12-02T16:20:36.779866+09:00"
+      "checked_at": "2026-12-13T17:49:43.122775+09:00"
     },
     "402340": {
       "status": "ok",
@@ -343,7 +343,7 @@
       "code": "105560",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-03T21:06:08.832609+09:00"
+      "checked_at": "2026-12-13T17:50:17.353510+09:00"
     },
     "036930": {
       "status": "ok",
@@ -543,7 +543,7 @@
       "code": "032830",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-05T03:36:23.131469+09:00"
+      "checked_at": "2026-12-13T17:50:37.766790+09:00"
     },
     "055550": {
       "status": "missing_financials",
@@ -551,7 +551,7 @@
       "code": "055550",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-05T03:36:42.463143+09:00"
+      "checked_at": "2026-12-13T17:50:55.202343+09:00"
     },
     "009830": {
       "status": "ok",
@@ -1228,7 +1228,7 @@
       "margin_qoq_pp": 0.81,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-12-10T09:24:11.769862+09:00"
+      "checked_at": "2026-12-13T17:47:44.146824+09:00"
     },
     "010950": {
       "status": "ok",
@@ -2783,25 +2783,25 @@
       "status": "ok",
       "code": "389260",
       "name": "대명에너지",
-      "period": "2026Q2",
-      "filing_date": "2026-08-14",
-      "receipt": "20260814000931",
-      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814000931",
+      "period": "2026Q3",
+      "filing_date": "2026-11-13",
+      "receipt": "20261113000833",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000833",
       "fs_div": "CFS",
-      "sales_krw": 25345510562,
-      "operating_income_krw": 3397394785,
-      "margin_pct": 13.4,
-      "revenue_yoy_pct": 14.88,
-      "revenue_qoq_pct": -17.74,
-      "op_yoy_pct": 13.65,
+      "sales_krw": 53982778443,
+      "operating_income_krw": 5117566692,
+      "margin_pct": 9.48,
+      "revenue_yoy_pct": 46.08,
+      "revenue_qoq_pct": 112.99,
+      "op_yoy_pct": 2036.25,
       "op_yoy_status": "증가",
-      "op_qoq_pct": -81.05,
-      "op_qoq_status": "감소",
-      "margin_yoy_pp": -0.15,
-      "margin_qoq_pp": -44.78,
+      "op_qoq_pct": 50.63,
+      "op_qoq_status": "증가",
+      "margin_yoy_pp": 8.83,
+      "margin_qoq_pp": -3.92,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-05T19:51:48.025360+09:00"
+      "checked_at": "2026-12-13T17:47:16.931985+09:00"
     },
     "388050": {
       "status": "partial",
@@ -3217,7 +3217,7 @@
       "code": "138040",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-27T19:49:16.856954+09:00"
+      "checked_at": "2026-12-13T17:48:49.483296+09:00"
     },
     "126340": {
       "status": "ok",
@@ -3273,7 +3273,7 @@
       "code": "138930",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-23T19:54:08.731353+09:00"
+      "checked_at": "2026-12-13T17:48:25.603290+09:00"
     },
     "121600": {
       "status": "ok",
@@ -3921,7 +3921,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-01T08:05:32.781239+09:00"
+      "checked_at": "2026-12-13T17:49:43.122717+09:00"
     },
     "489790": {
       "status": "ok",
@@ -4143,7 +4143,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-01T08:05:53.845684+09:00"
+      "checked_at": "2026-12-13T17:49:05.613049+09:00"
     },
     "365330": {
       "status": "ok",
@@ -4367,7 +4367,7 @@
       "code": "071050",
       "period": "2026Q3",
       "filing_date": "2026-11-13",
-      "checked_at": "2026-12-01T08:07:14.867102+09:00"
+      "checked_at": "2026-12-13T17:49:35.661923+09:00"
     },
     "119850": {
       "status": "ok",
@@ -4567,7 +4567,7 @@
       "code": "016360",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-01T08:08:03.691040+09:00"
+      "checked_at": "2026-12-13T17:49:26.325311+09:00"
     },
     "028670": {
       "status": "ok",
@@ -5245,7 +5245,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-02T16:20:18.742069+09:00"
+      "checked_at": "2026-12-13T17:50:03.082698+09:00"
     },
     "218410": {
       "status": "ok",
@@ -5909,25 +5909,25 @@
       "status": "ok",
       "code": "011790",
       "name": "SKC",
-      "period": "2026Q2",
-      "filing_date": "2026-08-14",
-      "receipt": "20260814003336",
-      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814003336",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116001826",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001826",
       "fs_div": "CFS",
-      "sales_krw": 645384981103,
-      "operating_income_krw": -14424072141,
-      "margin_pct": -2.23,
-      "revenue_yoy_pct": 38.24,
-      "revenue_qoq_pct": 29.95,
+      "sales_krw": 638859476384,
+      "operating_income_krw": -49629414987,
+      "margin_pct": -7.77,
+      "revenue_yoy_pct": 26.0,
+      "revenue_qoq_pct": -1.01,
       "op_yoy_pct": null,
       "op_yoy_status": "적자지속",
       "op_qoq_pct": null,
       "op_qoq_status": "적자지속",
-      "margin_yoy_pp": 12.45,
-      "margin_qoq_pp": 3.56,
+      "margin_yoy_pp": 3.06,
+      "margin_qoq_pp": -5.54,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-11T19:45:42.436314+09:00"
+      "checked_at": "2026-12-13T17:47:32.913275+09:00"
     },
     "001450": {
       "status": "missing_financials",
@@ -6981,7 +6981,7 @@
       "code": "005940",
       "period": "2026Q3",
       "filing_date": "2026-11-13",
-      "checked_at": "2026-12-01T08:03:27.966091+09:00"
+      "checked_at": "2026-12-13T17:49:16.364514+09:00"
     },
     "263750": {
       "status": "ok",
@@ -7144,12 +7144,28 @@
       "checked_at": "2026-11-16T20:11:18.245729+09:00"
     },
     "030000": {
-      "status": "missing_financials",
-      "name": "제일기획",
+      "status": "ok",
       "code": "030000",
+      "name": "제일기획",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-16T20:11:19.492812+09:00"
+      "receipt": "20261116001563",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001563",
+      "fs_div": "CFS",
+      "sales_krw": 1039040939893,
+      "operating_income_krw": 76992133838,
+      "margin_pct": 7.41,
+      "revenue_yoy_pct": -12.61,
+      "revenue_qoq_pct": -3.3,
+      "op_yoy_pct": -19.71,
+      "op_yoy_status": "감소",
+      "op_qoq_pct": -16.94,
+      "op_qoq_status": "감소",
+      "margin_yoy_pp": -0.66,
+      "margin_qoq_pp": -1.22,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-13T17:47:54.609298+09:00"
     },
     "345290": {
       "status": "partial",
@@ -7277,7 +7293,7 @@
       "code": "027360",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-27T19:46:58.925854+09:00"
+      "checked_at": "2026-12-13T17:48:32.544953+09:00"
     },
     "209640": {
       "status": "ok",
@@ -7333,7 +7349,7 @@
       "code": "024110",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-02T16:20:07.379115+09:00"
+      "checked_at": "2026-12-13T17:49:58.643256+09:00"
     },
     "140860": {
       "status": "ok",
@@ -7909,7 +7925,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-03T21:06:15.028140+09:00"
+      "checked_at": "2026-12-13T17:50:27.461460+09:00"
     },
     "175330": {
       "status": "missing_financials",
@@ -7917,7 +7933,7 @@
       "code": "175330",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-19T19:47:40.591648+09:00"
+      "checked_at": "2026-12-13T17:48:09.461166+09:00"
     },
     "041510": {
       "status": "ok",
@@ -8037,7 +8053,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-11-19T19:48:27.514967+09:00"
+      "checked_at": "2026-12-13T17:48:13.249979+09:00"
     },
     "950260": {
       "status": "partial",
@@ -9135,7 +9151,7 @@
       "code": "310210",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-11-27T19:44:16.835183+09:00"
+      "checked_at": "2026-12-13T17:48:58.812422+09:00"
     },
     "048770": {
       "status": "ok",
@@ -10127,7 +10143,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-03T21:05:50.023564+09:00"
+      "checked_at": "2026-12-13T17:50:23.209910+09:00"
     },
     "002240": {
       "status": "partial",
