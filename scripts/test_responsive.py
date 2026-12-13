@@ -42,7 +42,8 @@ try:
                 assert a['y']<350
             if width==390 and page.locator('.desk-index').count()==2 and page.locator('.desk-spark').count()==2:
                 page.locator('.st-key-desk_menu button').click()
-                page.get_by_role('link',name='종목 발굴',exact=True).filter(visible=True).last.click()
+                # The collapsed sidebar stays in the DOM outside the phone viewport.
+                page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='종목 발굴').first.click()
                 page.locator('.desk-title').filter(has_text='종목 발굴').wait_for()
                 page.locator('.st-key-scan_reset, [data-testid="stAlert"]').first.wait_for()
                 if page.locator('.st-key-scan_jump').count():
@@ -56,7 +57,9 @@ try:
         from test_krx_inbox import stock
         rank=json.loads(Path('data/kr_flow.json').read_text())
         page=browser.new_page(viewport={'width':1440,'height':900})
-        page.goto(url+'/cashflow')
+        page.goto(url)
+        page.get_by_text('신호별 상세 분석',exact=True).first.wait_for()
+        page.get_by_role('link',name='자금 흐름',exact=True).click()
         page.get_by_text('KRX 원본 한 번에 연결',exact=False).first.click()
         page.locator('input[type="file"][multiple]').first.set_input_files([
             {'name':name+'.csv','mimeType':'text/csv','buffer':stock(rank,value)}
@@ -64,6 +67,8 @@ try:
         page.get_by_text('KRX 원본이며 시장',exact=False).first.click()
         page.get_by_role('button',name='검증 후 모든 화면에 적용').click()
         page.get_by_text('연결됨 · 종목 200/200',exact=False).first.wait_for()
+        page.get_by_role('link',name='TOP 200',exact=True).click()
+        page.get_by_text('수급 확인 200/200',exact=False).first.wait_for()
         assert not page.locator('[data-testid="stException"]').count()
         print('PASS KRX batch upload from browser',flush=True)
         page.close()
