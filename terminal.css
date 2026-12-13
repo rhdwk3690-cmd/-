@@ -117,3 +117,10 @@
   .stApp .st-key-desk_head .st-key-desk_menu button {gap:3px}
   .stApp .st-key-desk_head button p {white-space:nowrap}
 }
+.stApp [data-testid="stMain"] [data-testid="stCaptionContainer"],
+.stApp [data-testid="stMain"] [data-testid="stCaptionContainer"] p,
+.stApp [data-testid="stMain"] .stCaption p,
+.stApp [data-testid="stMain"] [data-testid="stMarkdownContainer"] [data-testid="stCaption"] {
+  color:#b9c9da!important;opacity:1!important
+}
+.stApp [data-testid="stHeader"] {border-bottom:1px solid #162536}

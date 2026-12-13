@@ -1,18 +1,18 @@
 # Emergency recovery: Streamlit importlib module KeyError while hot-reloading.
-# Keep the existing visual theme unchanged.
+# Keep native charts, menus and text inputs aligned with terminal.css.
 [server]
 fileWatcherType = "none"
 runOnSave = false
 
 [theme]
 base = "dark"
-primaryColor = "#70cbe0"
-backgroundColor = "#080e16"
-secondaryBackgroundColor = "#122131"
-textColor = "#eaf3ff"
+primaryColor = "#66e0ca"
+backgroundColor = "#09111d"
+secondaryBackgroundColor = "#142335"
+textColor = "#eff4fb"
 font = "sans serif"
 
 [theme.sidebar]
-backgroundColor = "#0d1521"
+backgroundColor = "#0d1826"
 secondaryBackgroundColor = "#15293a"
-textColor = "#eaf3ff"
+textColor = "#eff4fb"
