@@ -13,13 +13,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Replay validated data and test failure handling
+        run: python scripts/test_kofia_liquidity.py
       - name: Read official FreeSIS daily deposits and credit balances; validate dates and homepage anchor
         run: python scripts/collect_kofia_liquidity.py
       - name: Commit validated FreeSIS data only

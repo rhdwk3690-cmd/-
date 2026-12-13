@@ -1,0 +1,68 @@
+"""Replay the latest published rows without any network or API key."""
+import json
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest.mock import Mock
+from urllib.error import HTTPError, URLError
+
+import collect_kofia_liquidity as k
+
+
+class TestCollector(unittest.TestCase):
+    def setUp(self):
+        self.snapshot = json.loads(k.DEST.read_text(encoding='utf-8'))
+        self.history = self.snapshot['history']
+        self.today = date.fromisoformat(self.history[-1]['date'])
+        self.prior = dict(self.snapshot, history=self.history[:-11],
+                          observations=len(self.history)-11, latest_date=self.history[-12]['date'])
+
+    def replay(self, service, start, end):
+        self.assertEqual(start.isoformat(), self.history[-16]['date'])
+        self.assertEqual(end, self.today)
+        return [dict(TMPV1=r['date'].replace('-', ''), TMPV2=r[service+'_million_krw'],
+                     TMPV3=r.get('credit_kospi_million_krw'), TMPV4=r.get('credit_kosdaq_million_krw'))
+                for r in reversed(self.history[-16:])]
+
+    def test_recover_gap(self):
+        report = k.update(self.prior, self.today, self.replay)
+        self.assertEqual(report['history'], self.history)
+
+    def test_reject_missing_and_mismatched_history(self):
+        for change in ['duplicate', 'gap', 'unpaired', 'shift', 'missing_overlap']:
+            def request(service, start, end):
+                rows = self.replay(service, start, end)
+                if change == 'duplicate':
+                    rows.append(rows[-1])
+                if change == 'gap' or (change == 'unpaired' and service == 'deposit'):
+                    rows.pop(2)
+                if change == 'shift' and service == 'deposit':
+                    for row in rows[-3:]:
+                        row['TMPV2'] += 100
+                if change == 'missing_overlap':
+                    rows.pop()
+                return rows
+            with self.subTest(change=change), self.assertRaises(k.ValidationError):
+                k.update(self.prior, self.today, request)
+
+    def test_timeout_keeps_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            saved = Path(d)/'saved.json'
+            saved.write_text(json.dumps(self.prior), encoding='utf-8')
+            original = saved.read_bytes()
+            with self.assertRaises(URLError):
+                k.run(saved, self.today, Mock(side_effect=URLError(TimeoutError())))
+            self.assertEqual(original, saved.read_bytes())
+
+    def test_do_not_retry_http_denial(self):
+        for code in (403, 429):
+            opener = Mock()
+            opener.open.side_effect = HTTPError(k.URL, code, '', {}, None)
+            with self.assertRaises(k.ValidationError):
+                k.request_chunk('deposit', self.today, self.today, opener, lambda _:None)
+            opener.open.assert_called_once()
+
+
+if __name__ == '__main__':
+    unittest.main()

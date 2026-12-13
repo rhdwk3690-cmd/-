@@ -68,7 +68,7 @@ def parse_service(rows,service,today):
         else:raise ValidationError('unknown service')
     return result
 
-def request_chunk(service,start,end,opener=None,sleeper=time.sleep,*,timeouts=(20,95)):
+def request_chunk(service,start,end,opener=None,sleeper=time.sleep,*,timeouts=(15,35)):
     """Single limited data window; bounded retries on timeouts and incomplete JSON."""
     if service not in SERVICES: raise ValidationError('unsupported service')
     payload={'dmSearch':{'tmpV40':'1000000','tmpV41':'1','tmpV1':'D',
@@ -169,7 +169,7 @@ def assemble(deposits,credits,previous,today):
         'data_access_method':'Public website JSON, not the separate approved-key KOFIA OpenAPI',
         'unit':'KRW_million','unit_confirmed_from':'FreeSIS official public homepage: 백만원',
         'credit_definition':'신용거래융자 전체 (KOSPI/KOSDAQ market total from FreeSIS credit balance screen)',
-        'deposit_definition':'투자자예탁금 (장내파생상품 거래예수금 포함)',
+        'deposit_definition':'투자자예탁금 (장내파생상품 거래예수금 제외)',
         'latest_date':ordered[-1]['date'],'observations':len(ordered),
         'collected_at_kst':datetime.now(KST).isoformat(),
         'history':ordered,
@@ -194,6 +194,12 @@ def update(previous,today,request=request_chunk):
     end=min(max(dep),max(cred))
     if any(k<=end for k in dep.keys()^cred.keys()):
         raise ValidationError('unpaired deposit or credit dates within common interval')
+    # Market dates are only a completeness check. Never insert a missing balance.
+    calendar=ROOT/'data'/'krx_indices.json'
+    if calendar.is_file():
+        sessions=json.loads(calendar.read_text(encoding='utf-8'))
+        missing=[d for d in sessions if start.isoformat()<=d<=end and d not in dep]
+        if missing:raise ValidationError(f'missing trading dates in FreeSIS: {sorted(missing)[:5]}')
     if recent:
         if end<dates[-1] or not set(dates[-5:]).issubset(dep.keys()&cred.keys()):
             raise ValidationError('recent overlap missing or stale')
