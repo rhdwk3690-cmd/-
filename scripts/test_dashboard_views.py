@@ -29,6 +29,22 @@ if __name__=='__main__':
     assert any('급락 위험 점검' in s.value for s in app.subheader)
     assert any('위험 조건 CSV' in s.proto.label for s in app.get('download_button'))
     print('HOME', [w.value for w in app.warning],flush=True)
+    app.button(key='miner_card_sector_BASKET').click()
+    test('sector baskets',app)
+    assert not app.warning,[w.value for w in app.warning]
+    assert len(app.dataframe[0].value)>0 and len(app.dataframe[1].value)>0
+    assert any(x.proto.label=='구성 종목 거래대금 CSV' for x in app.get('download_button'))
+    app.radio(key='sector_days').set_value(10)
+    app.radio(key='sector_axis').set_value('일평균 증감(억원)')
+    app.radio(key='sector_trend').set_value('일별 거래대금(억원)')
+    test('sector turnover',app)
+    assert app.radio(key='sector_days').value==10
+    for mode in ['KRX','KOSPI','KOSDAQ']:
+        app.radio(key='sector_mode').set_value(mode)
+        test('sector '+mode,app)
+        assert not app.warning and len(app.dataframe[0].value)==(17 if mode=='KRX' else 21)
+    app.button(key='miner_signal_back').click()
+    test('sector return',app)
     app.button(key='miner_card_rotation_KOSPI').click()
     test('KOSPI rotation',app)
     if any(x.key=='rotation_market' for x in app.radio):

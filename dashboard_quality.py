@@ -79,6 +79,8 @@ def quality_rows():
     for key,label in [('pulse_breadth','시장 폭'),('pulse_etf','ETF'),('krx_indices','지수 거래량')]:
         hist=saved(key)
         add(label,max(hist,default=None),f'{feed} · {len(hist)}일')
+    add('관심 업종',saved('kr_themes').get('date'),'KRX · 자체 표본 15개 업종, 90종목')
+    add('공식 업종지수',saved('kr_sectors').get('date'),'KRX · KRX 시리즈와 코스피·코스닥 업종지수')
     from rotation_ui import snapshot as rotation_snapshot
     rotation,reason=rotation_snapshot()
     add('주도주 교체',saved('kr_rotation').get('date'),reason or 'KRX · 시장별 주도주 20개 · 5거래일 비교')

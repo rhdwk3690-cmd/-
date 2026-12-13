@@ -276,6 +276,8 @@ def market_signal():
                         st.rerun()
         from rotation_ui import buttons as rotation_buttons
         rotation_buttons()
+        from sector_ui import buttons as sector_buttons
+        sector_buttons()
         st.caption('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
         try:
             from market_signal_summary import render_market_signal_integrity
@@ -287,6 +289,10 @@ def market_signal():
 
     # 2) 위의 카드에서 진입하는 상세 화면: 기본 페이지에는 펼치지 않음
     st.markdown(f'### {view} · 상세 분석')
+    if view == '업종별 순환매':
+        from sector_ui import render as show_sectors
+        show_sectors()
+        return
     if view == '주도주 교체':
         from rotation_ui import render as show_rotation
         show_rotation()
