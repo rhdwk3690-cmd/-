@@ -42,6 +42,11 @@ if __name__=='__main__':
         app.text_input(key='rotation_query').set_value(code)
         test('rotation search',app)
         assert len(app.dataframe[0].value)==1
+        app.radio(key='rotation_mode').set_value('거래대금 비중 변화')
+        test('rotation turnover',app)
+        app.radio(key='rotation_mode').set_value('날짜별 표')
+        test('rotation dated history',app)
+        assert len(app.dataframe[-1].value)==20
         print('PASS rotation market, drill-down, search and exports')
     app.button(key='miner_signal_back').click()
     test('rotation return',app)

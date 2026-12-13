@@ -114,8 +114,13 @@ def render():
                          '신규 진입':v['entered'],'기존 비중 변화(%p)':v['old_pp'],'후보 비중 변화(%p)':v['new_pp'],
                          '지수 5일(%)':v['index5']} for d,v in sorted(history.items())]).set_index('기준일')
     st.subheader('최근 20거래일')
-    st.caption('날짜마다 5거래일 전의 주도주를 새로 선정해 비교합니다. 단위는 종목 수입니다.')
-    st.line_chart(trend[['지수 상회','교체 후보']],color=['#66e0ca','#e5a75d'],height=235)
+    mode=st.radio('추이 보기',['종목 수','거래대금 비중 변화','날짜별 표'],horizontal=True,key='rotation_mode')
+    st.caption('날짜마다 5거래일 전의 주도주를 새로 선정해 비교합니다.')
+    if mode=='날짜별 표':
+        st.dataframe(trend.iloc[::-1].round(2),width='stretch')
+    else:
+        cols=['지수 상회','교체 후보'] if mode=='종목 수' else ['기존 비중 변화(%p)','후보 비중 변화(%p)']
+        st.line_chart(trend[cols],color=['#66e0ca','#e5a75d'],height=235)
     download(trend.reset_index(),'20거래일 추이 CSV',f'rotation_{m}_{day}.csv')
     with st.expander('주도주 선정 기준과 연구 결과'):
         st.write('시장별 당일 거래대금 100위 안에서 20거래일 수익률이 높은 20개를 선정합니다. 5거래일 전 명단과 오늘 명단을 비교해 잔류·이탈·신규 진입을 나눕니다.')
