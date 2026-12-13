@@ -85,7 +85,7 @@ def quality_rows():
     try:
         import kofia_runtime
         kofia_runtime.check_if_needed(saved('krx_indices'))
-        k=kofia_runtime.current()
+        k=kofia_runtime.for_view()
     except (OSError, ValueError, KeyError, TypeError):
         k={}
     add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)

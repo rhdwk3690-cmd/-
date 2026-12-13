@@ -60,6 +60,27 @@ class TestCollector(unittest.TestCase):
         with self.assertRaises(k.ValidationError):
             from_tables(self.prior,self.today,rows)
 
+    def test_network_retry(self):
+        from http.client import IncompleteRead
+        opener=Mock()
+        from unittest.mock import MagicMock
+        good=MagicMock()
+        good.__enter__.return_value=good
+        good.status=200
+        good.headers={'Content-Type':'application/json'}
+        good.read.return_value=b'{"ds1":[]}'
+        opener.open.side_effect=[IncompleteRead(b'{'),good]
+        self.assertEqual(k.request_chunk('deposit',self.today,self.today,opener,lambda _:None),[])
+        self.assertEqual(opener.open.call_count,2)
+        good.read.return_value=b'{"no":'
+        opener.open.side_effect=[good]
+        with self.assertRaises(k.ValidationError):
+            k.request_chunk('deposit',self.today,self.today,opener,lambda _:None,timeouts=(1,))
+
+    def test_invalid_credit_split(self):
+        with self.assertRaises(k.ValidationError):
+            k.parse_service([dict(TMPV1=self.today.strftime('%Y%m%d'),TMPV2=30000000,TMPV3=1,TMPV4=1)],'credit',self.today)
+
     def test_timeout_keeps_file(self):
         with tempfile.TemporaryDirectory() as d:
             saved = Path(d)/'saved.json'

@@ -17,7 +17,7 @@ KST=ZoneInfo('Asia/Seoul')
 def read_dated(path,status,minimum=1):
     try:
         if path=='data/kr_kofia_liquidity.json':
-            from kofia_runtime import current
+            from kofia_runtime import for_view as current
             j=current()
         else:
             j=json.loads((ROOT/path).read_text(encoding='utf-8'))

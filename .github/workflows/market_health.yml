@@ -36,21 +36,12 @@ jobs:
               with u.build_opener(Stop()).open(req,timeout=25) as r:
                   obj=json.load(r)
               rows=obj.get('OutBlock_1') or []
+              if not rows:
+                  status=[str(obj.get(k,'')) for k in ('respCode','resultCode','code','status','errorCode')]
+                  print('::warning::No futures quotes. Response keys', [k for k in obj if re.fullmatch('[a-zA-Z_0-9]{1,30}',k)], 'codes',[x for x in status if re.fullmatch('[0-9]{1,5}',x)])
+                  if re.search('unauthori|not authorized|승인|권한|인증',str(obj),re.I): print('::warning::Authorization required')
               fields=sorted(set(k for x in rows for k in x if re.fullmatch('[A-Z_0-9]{1,50}',k)))
               print('Futures',day,len(rows),fields,'night labels',sum('야간' in str(x) for x in rows))
           except HTTPError as exc:print('::warning::Futures HTTP',exc.code)
           except Exception as exc:print('::warning::Futures API unavailable',type(exc).__name__)
-          PY
-      - name: Check official FreeSIS without writing to disk
-        if: always() && github.event_name != 'schedule'
-        run: |
-          python - <<'PY'
-          from scripts.collect_kofia_liquidity import *
-          from functools import partial
-          try:
-              old=json.loads(DEST.read_text())
-              obj=update(old,datetime.now(KST).date(),partial(request_chunk,timeouts=(12,)))
-              print('FreeSIS checked',obj['latest_date'])
-          except Exception as exc:
-              print('::warning::FreeSIS check deferred',type(exc).__name__)
           PY

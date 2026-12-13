@@ -9,7 +9,10 @@ import json
 from datetime import datetime
 import sys
 
-import collect_kofia_liquidity as k
+if __package__:
+    from . import collect_kofia_liquidity as k
+else:
+    import collect_kofia_liquidity as k
 
 
 def load_rows(lines, today):

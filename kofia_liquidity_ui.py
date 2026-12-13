@@ -22,7 +22,7 @@ def read_official(path=KOFIA):
     if not path.is_file():
         return None,'금융투자협회 공식 통계 수집 파일이 아직 없습니다. GitHub Actions 수집을 확인하세요.'
     try:
-        from kofia_runtime import current
+        from kofia_runtime import for_view as current
         obj=current() if path==KOFIA else json.loads(path.read_text(encoding='utf-8'))
         if (obj.get('status')!='official_source_validated' or obj.get('source')!=SOURCE or
             obj.get('unit')!='KRW_million'):
@@ -70,12 +70,14 @@ def relative_position(series):
 def render_kofia_liquidity():
     st.subheader('💰 증시 자금 | 금융투자협회 공식 예탁금·신용융자')
     import kofia_runtime
-    if st.button('금투협 원본 대조',key='kofia_verify',help='서버 전체에서 한 시간에 한 번까지 원본을 다시 확인합니다.'):
-        with st.spinner('금투협 예탁금과 신용융자를 확인하고 있습니다.'):
-            kofia_runtime.check_if_needed([],manual=True)
-        st.rerun()
-    if kofia_runtime.status():
-        st.caption(kofia_runtime.status())
+    if st.button('금투협 원본 대조',key='kofia_verify',help='백그라운드에서 확인합니다. 중복 요청은 제한됩니다.'):
+        kofia_runtime.check_if_needed([],manual=True)
+    @st.fragment(run_every=4 if kofia_runtime._state()['busy'] else None)
+    def progress(started):
+        if started and not kofia_runtime._state()['busy']:st.rerun()
+        if kofia_runtime.status():st.caption(kofia_runtime.status())
+    progress(kofia_runtime._state()['busy'])
+    recovery_panel()
     val,issue=read_official()
     if issue:
         st.warning(issue)
@@ -88,7 +90,12 @@ def render_kofia_liquidity():
     lag=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days
     checked=str(obj.get('collected_at_kst','-'))[:16].replace('T',' ')
     st.caption(f'자료일 **{day}** · {len(df)}거래일 · 금투협 FreeSIS · 수집 {checked} KST')
+    if obj is st.session_state.get('freesis_local'):
+        st.caption('현재 세션에 직접 불러온 금투협 표 · 자동 수신 자료와 별도 보관')
     st.caption('투자자예탁금은 장내파생상품 거래예수금을 제외합니다. 신용융자는 유가증권시장과 코스닥시장의 합계입니다.')
+    if lag<0:
+        st.warning('잔고 기준일이 미래여서 표시를 보류합니다.')
+        return
     if lag>5:
         st.warning(f'공식 증시 자금 자료가 {lag}일 전 기준입니다. 당일 코스피·코스닥 지수와 기준일이 다릅니다.')
     if len(df)>=2:
@@ -130,3 +137,34 @@ def render_kofia_liquidity():
                            file_name='miner_kofia_liquidity.csv',mime='text/csv',key='miner_kofia_liquidity_csv')
     url='https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU01000000'
     st.caption(f'금융투자협회 FreeSIS · [증시자금추이]({url}60) · [신용공여 잔고 추이]({url}70) · 원자료 단위 백만원')
+
+
+def recovery_panel():
+    from scripts.import_kofia_tables import load_rows,from_tables
+    from kofia_runtime import current
+    with st.expander('금투협 응답 지연 시 공식 표로 보완'):
+        url='https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU01000000'
+        a,b=st.columns(2)
+        a.link_button('예탁금 원본 ↗',url+'60')
+        b.link_button('신용융자 원본 ↗',url+'70')
+        if 'freesis_local' in st.session_state and st.button('직접 불러온 표 해제'):
+            st.session_state.pop('freesis_local')
+            st.rerun()
+        try:old=current()
+        except (OSError,ValueError):return
+        if len(old.get('history',[]))<5:return
+        start=old['history'][-5]['date']
+        st.caption(f'{start}부터 최근까지 5개 열을 백만원 단위로 붙여넣으세요. 저장된 5일과 일치할 때만 이 세션에 적용합니다.')
+        with st.form('free_table'):
+            text=st.text_area('일자(YYYYMMDD)　예탁금　신용융자 전체　코스피 신용　코스닥 신용',height=120)
+            if st.form_submit_button('공식 표 대조 후 적용'):
+                try:
+                    today=datetime.now(ZoneInfo('Asia/Seoul')).date()
+                    if len(text)>50000:raise ValueError()
+                    report=from_tables(old,today,load_rows(text.splitlines(),today))
+                    if report['latest_date']<=old['latest_date']:raise ValueError()
+                except (KeyError,TypeError,ValueError,ArithmeticError):
+                    st.warning('적용 보류 · 날짜 누락, 단위, 기존 5일 일치 여부와 새 자료 포함 여부를 확인하세요.')
+                else:
+                    st.session_state['freesis_local']=report
+                    st.rerun()

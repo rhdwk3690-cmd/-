@@ -8,6 +8,7 @@ The endpoint is a public *website* JSON call, not the separately keyed official 
 from __future__ import annotations
 import json,os,re,sys,time,urllib.request,urllib.error
 from datetime import date,datetime,timedelta
+from http.client import IncompleteRead,RemoteDisconnected
 from decimal import Decimal,InvalidOperation
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -61,7 +62,7 @@ def parse_service(rows,service,today):
             if row.get('TMPV3') is not None and row.get('TMPV4') is not None:
                 a=amount(row['TMPV3'],f'{key}: credit KOSPI')
                 b=amount(row['TMPV4'],f'{key}: credit KOSDAQ')
-                if min(a,b)<0 or a+b>main+3:raise ValidationError(f'{key}: invalid credit split')
+                if min(a,b)<0 or abs(a+b-main)>3:raise ValidationError(f'{key}: invalid credit split')
                 out['credit_kospi_million_krw']=a
                 out['credit_kosdaq_million_krw']=b
             result[key]=out
@@ -80,7 +81,8 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep,*,timeouts=(1
          'Referer':'https://freesis.kofia.or.kr/',
          'User-Agent':'Mozilla/5.0 (compatible; MinerPersonalResearch/1.0)'})
     opener=opener or urllib.request.build_opener(NoRedirect())
-    for trial in range(1,4):
+    if not timeouts or len(timeouts)>3:raise ValidationError('invalid retry budget')
+    for trial in range(1,len(timeouts)+1):
         started=time.monotonic()
         phase='connect/headers'
         print(f'FreeSIS {service} {start}..{end} attempt={trial}',flush=True)
@@ -104,17 +106,17 @@ def request_chunk(service,start,end,opener=None,sleeper=time.sleep,*,timeouts=(1
         except urllib.error.HTTPError as e:
             # Access controls (especially 403 and 429) are never retried or bypassed.
             raise ValidationError(f'{service}/{start}:{end}: HTTP {e.code}, stop; no bypass') from e
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (urllib.error.URLError,TimeoutError,ConnectionResetError,IncompleteRead,RemoteDisconnected) as exc:
             reason=type(getattr(exc,'reason',exc)).__name__
             print(f'FreeSIS {service} {phase} {reason} after {time.monotonic()-started:.1f}s',flush=True)
-            if not isinstance(getattr(exc,'reason',exc), TimeoutError) or trial>=len(timeouts):
+            if not isinstance(getattr(exc,'reason',exc), (TimeoutError,ConnectionResetError,IncompleteRead,RemoteDisconnected)) or trial>=len(timeouts):
                 raise
             sleeper(3)
         except ValidationError:
             raise
         except (UnicodeError,json.JSONDecodeError,ValueError) as e:
-            if trial>=3: raise ValidationError(f'{service}/{start}:{end}: malformed/truncated JSON after {trial} bounded attempts: {str(e)[:160]}') from e
-            print(f'KOFIA {service} {start}..{end} partial response; bounded retry {trial}/2: {str(e)[:90]}',flush=True)
+            if trial>=len(timeouts): raise ValidationError(f'{service}/{start}:{end}: malformed/truncated JSON after {trial} bounded attempts: {str(e)[:160]}') from e
+            print(f'KOFIA {service} {start}..{end} partial response; bounded retry {trial}/{len(timeouts)-1}: {str(e)[:90]}',flush=True)
             sleeper(1.5*trial)
     raise AssertionError('unreachable')
 
