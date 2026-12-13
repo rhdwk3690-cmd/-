@@ -1,0 +1,24 @@
+name: Data portal compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/data_portal.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Locate market API clients and configuration references
+        run: |
+          git grep -lE 'data-dbg.krx|KRX_API_KEY|apis.data.go.kr|data.go.kr|from pulse import|from scripts.pulse import' -- '*.py' '.github/workflows/*.yml'
+          git grep -hoE 'secrets\.[A-Za-z_0-9]+' -- '.github/workflows/*.yml' | grep -Ei 'PORTAL|DATA|SERVICE_KEY|GOKR|FSC' | sort -u || true
+      - name: Check whether a portal credential is configured
+        env:
+          CONFIGURED: ${{ secrets.DATA_GO_KR_SERVICE_KEY != '' || secrets.DATA_GO_KR_KEY != '' || secrets.DATA_GO_KR_API_KEY != '' || secrets.PUBLIC_DATA_API_KEY != '' || secrets.PUBLIC_DATA_SERVICE_KEY != '' || secrets.FSC_API_KEY != '' }}
+        run: echo "Portal key configured = $CONFIGURED"
