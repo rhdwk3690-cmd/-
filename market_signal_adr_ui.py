@@ -17,7 +17,7 @@ def read_adr(path=None):
         calendar=saved('krx_indices')
         if sorted(calendar)[-20:]!=sorted(h)[-20:]:
             raise ValueError('KRX 지수와 시장 폭의 최근 20거래일 불일치')
-        if d.get('status')!='verified' or d.get('source')!=SOURCE or d.get('unit')!='stocks':
+        if d.get('status')!='verified' or d.get('source') not in (SOURCE,'공공데이터포털 · KRX 시장 폭') or d.get('unit')!='stocks':
             raise ValueError('출처/단위/검증 상태 불일치')
         h=d.get('history')
         if not isinstance(h,list) or len(h)<20:

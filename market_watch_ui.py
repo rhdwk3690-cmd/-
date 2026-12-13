@@ -20,9 +20,13 @@ def render(audits):
                 st.caption(str(e) if isinstance(e,ValueError) else '원자료 확인 필요')
                 continue
             level=r['level']
-            fn=st.error if level in ('경계','급락 발생') else st.warning if level=='주의' else st.info
-            fn(f"{market} · {level}　{len(r['hits'])}/4")
-            st.write(' · '.join(r['hits']) or '해당 조건 없음')
+            if level=='급락 발생':
+                st.warning(f"{market} · 하루 {r['move']:+.2f}% 급락")
+            elif level in ('경계','주의'):
+                st.warning(f"{market} · {level}")
+            else:
+                st.info(f"{market} · {level}")
+            st.write(f"위험 조건 {len(r['hits'])}/4 · "+(' · '.join(r['hits']) or '충족 항목 없음'))
             st.caption(f"하루 {r['move']:+.2f}% · 20일 최고 종가 대비 {r['draw']:+.2f}%")
             for label,flag,value,rule in r['evidence']:
                 items.append({'기준일':day,'시장':market,'구분':level,'조건':label,'해당':'예' if flag else '아니오','관측값':value,'기준':rule})
