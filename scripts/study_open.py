@@ -11,11 +11,16 @@ def main(market):
     days = sorted(idx)[-220:]
     for i in range(26,len(days)):
         day = days[i]
+        if '--latest' in sys.argv and i < len(days)-1:
+            continue
         prev = idx[days[i-1]][market][0]
         close, low, volume = idx[day][market]
         if close > .97*prev:
             continue
         rows = get('idx/'+market.lower()+'_dd_trd',day)
+        if not rows:
+            print("::warning::Opening data unavailable", market, day)
+            continue
         hits = [r for r in rows if r['IDX_NM'].strip() in names[market]]
         if len(hits)!=1:
             raise ValueError(f'Index mismatch {market} {day}')
