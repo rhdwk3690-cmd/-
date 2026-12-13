@@ -1,0 +1,36 @@
+name: Check approved KRX daily stock fields
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check_krx_schema.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python - <<'PY'
+          import os,json,re,urllib.request as u
+          from urllib.error import HTTPError
+          day=json.load(open('data/kr_flow.json'))['date'].replace('-','')
+          assert re.fullmatch(r'[0-9]{8}',day)
+          class Stop(u.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          client=u.build_opener(Stop())
+          for market in ('stk_bydd_trd','ksq_bydd_trd'):
+              url='https://data-dbg.krx.co.kr/svc/apis/sto/'+market+'?basDd='+day
+              req=u.Request(url,headers={'AUTH_KEY':os.environ['KRX_API_KEY'],'Accept':'application/json'})
+              with client.open(req,timeout=35) as res:
+                  rows=json.load(res)['OutBlock_1']
+              assert rows and all(r['BAS_DD']==day for r in rows)
+              fields=sorted({k for row in rows for k in row if re.fullmatch('[A-Z_0-9]{1,55}',k)})
+              print('KRX fields',market,day,len(rows),','.join(fields))
+          PY
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
