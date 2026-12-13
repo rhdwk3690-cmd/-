@@ -178,13 +178,20 @@ class Dart:
 
     def reports(self,corp,today):
         result=[]
+        self.recent_titles=[]
         begin=f'{today.year-2}0101'
         for page in range(1,7):
             j=self.get('list.json',corp_code=corp,bgn_de=begin,end_de=today.strftime('%Y%m%d'),
                        pblntf_ty='A',page_no=str(page),page_count='100',last_reprt_at='N')
             if j['status'] in ('013','014'):break
             for row in j.get('list',[]):
+                self.recent_titles.append(str(row.get('report_nm',''))[:50])
                 info=report_key(row)
+                if not info:
+                    # If only an amended filing is visible, date it conservatively
+                    # at the actual amendment receipt, never at an inferred date.
+                    name=re.sub(r'^\[(?:기재정정|첨부정정|첨부추가)\]\s*','',str(row.get('report_nm','')))
+                    info=report_key(dict(row,report_nm=name))
                 if info and info['filed']<=today.isoformat():result.append(info)
             if page*100>=int(j.get('total_count') or len(j.get('list',[]))):break
         first={}
@@ -207,9 +214,41 @@ def prev_key(year,quarter):
     return (year,quarter-1) if quarter>1 else (year-1,4)
 
 
+def account_receipt(accounts,corp,period,today):
+    from datetime import timedelta
+    y,q=period
+    if not accounts or q not in (1,2,3):return None
+    if not all(str(x.get('corp_code'))==corp and str(x.get('bsns_year'))==str(y)
+               and str(x.get('reprt_code'))==REPORT_CODES[q] for x in accounts):return None
+    numbers={str(x.get('rcept_no','')) for x in accounts}
+    if len(numbers)!=1:return None
+    no=numbers.pop()
+    if not re.fullmatch(r'20\d{12}',no):return None
+    try: filed=datetime.strptime(no[:8],'%Y%m%d').date()
+    except ValueError:return None
+    end=date(y,3*q,(31,30,30)[q-1])
+    if not end<filed<=min(today,end+timedelta(days=100)):return None
+    return dict(filed=filed.isoformat(),receipt=no,via='accounts')
+
+
 def single_company(dart,corp,code,name,today):
     reports=dart.reports(corp,today)
     if not reports:return {'status':'no_original_filing','name':name,'code':code}
+    target=target_period({},[],today.isoformat())
+    required=(int(target[:4]),int(target[-1]))
+    if max(reports)<required:
+        # Only for an established December year-end series one quarter behind.
+        # DART's accounts supply both the period identifiers and receipt number.
+        print('DART lag',code,sorted(reports)[-3:],getattr(dart,'recent_titles',[])[:5],flush=True)
+        if max(reports)==prev_key(*required) and required[1] in (1,2,3):
+            for scope in ('CFS','OFS'):
+                accounts=dart.fs(corp,*required,scope)
+                if not accounts:continue
+                receipt=account_receipt(accounts,corp,required,today)
+                if receipt and pick_financials(accounts,required[1]):
+                    reports[required]=receipt
+                    print('DART statement receipt',code,receipt['receipt'],flush=True)
+                    break
     latest_year,latest_q=max(reports)
     report=reports[(latest_year,latest_q)]
     prev_year,prev_q=prev_key(latest_year,latest_q)
@@ -225,9 +264,9 @@ def single_company(dart,corp,code,name,today):
         else:
             current_rows=read(latest_year,latest_q)
             data=pick_financials(current_rows,latest_q)
-            if data is None and os.getenv('ONLY_MISSING')=='1' and fs=='CFS':
-                names=[str(r.get('account_nm',''))[:40] for r in (current_rows or []) if r.get('sj_div') in ('IS','CIS')]
-                print('DART accounts',code,names[:14],flush=True)
+            if report.get('via')=='accounts' and (not current_rows or
+                any(x.get('rcept_no')!=report['receipt'] for x in current_rows)):
+                return None
             if data is None:return None
             val=data['current'];py=data['prior_year']
         if prev_q==4: pre=derive_q4(read(prev_year,4),read(prev_year,3))
@@ -243,7 +282,7 @@ def single_company(dart,corp,code,name,today):
             metrics=build_metrics(current,yoy,qoq)
             return {'status':'ok' if metrics['yoy_base_available'] and metrics['qoq_base_available'] else 'partial',
                     'code':code,'name':name,'period':f'{latest_year}Q{latest_q}',
-                    'filing_date':report['filed'],'receipt':report['receipt'],
+                    'filing_date':report['filed'],'receipt':report['receipt'],'receipt_source':report.get('via','list'),
                     'dart_link':f'https://dart.fss.or.kr/dsaf001/main.do?rcpNo={report["receipt"]}',
                     'fs_div':fs,**metrics,'checked_at':datetime.now(KST).isoformat()}
     return {'status':'missing_financials','name':name,'code':code,'period':f'{latest_year}Q{latest_q}',
@@ -273,13 +312,14 @@ def main():
         for code in top:
             record=old.get(code,{})
             checked=record.get('checked_at','')[:10]
-            if checked==today.isoformat():continue
+            overdue=record.get('period') and record['period']<target
+            if checked==today.isoformat() and not overdue:continue
             if not record:priority=0
             elif record.get('period') and record['period']<target:priority=1
             elif record.get('status')!='ok' and (not checked or (today-date.fromisoformat(checked)).days>=5):priority=2
             else:continue
             candidates.append((priority,checked,code))
-        manu=[x[2] for x in sorted(candidates)[:40]]
+        manu=[x[2] for x in sorted(candidates)[:12]]
         print('DART period',target,'refresh count',len(manu),flush=True)
         if not manu:
             print('No quarterly refresh needed')
@@ -296,14 +336,22 @@ def main():
     dart=Dart(os.environ.get('DART_API_KEY',''))
     corp_map, names = dart.get_corp_map()
     rows=old.copy();errors={};done=0
+    started=time.monotonic()
     for code in selection:
+        if time.monotonic()-started>510 and done:
+            print('Saving completed DART reads before the runner deadline',flush=True)
+            break
         name=top.get(code) or names.get(code) or code
         corp=corp_map.get(code)
         if not corp:
+            if rows.get(code,{}).get('status') in ('ok','partial'):
+                errors[code]='No current corporate match'
+                continue
             rows[code]={'status':'no_corp_code','name':name,'code':code,'checked_at':datetime.now(KST).isoformat()}
             continue
         try:
             record=single_company(dart,corp,code,name,today)
+            record.setdefault('checked_at',datetime.now(KST).isoformat())
             prev=rows.get(code,{})
             if prev.get('status') in ('ok','partial') and (record.get('period','')<prev['period']
                     or (record.get('period')==prev['period'] and record.get('status') not in ('ok','partial'))):
@@ -345,6 +393,13 @@ def selftest():
     assert prev_key(2026,1)==(2025,4)
     assert target_period({},[],'2026-12-11')=='2026Q3'
     assert target_period({},[],'2027-01-10')=='2026Q3'
+    example=dict(corp_code='12345678',bsns_year='2026',reprt_code='11014',rcept_no='20261116000001')
+    def check(rows):return account_receipt(rows,'12345678',(2026,3),date(2026,12,11))
+    assert check([example])['filed']=='2026-11-16'
+    assert not check([dict(example,corp_code='22222222')])
+    assert not check([example,dict(example,rcept_no='20261117000001')])
+    assert not check([dict(example,reprt_code='11012')])
+    assert not check([dict(example,rcept_no='20261212000001')])
     print('SELFTEST PASS: YoY and QoQ, Q4 derive, negative base, original filing dates')
 
 
