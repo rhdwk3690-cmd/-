@@ -1,16 +1,16 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-13T17:50:55.202402+09:00",
+  "collected_at_kst": "2026-12-13T17:52:21.875004+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
   "universe_asof": "2026-12-11",
   "coverage": {
     "in_top200": 200,
     "universe": 200,
-    "latest_batch_count": 26,
-    "last_successes": 25,
+    "latest_batch_count": 3,
+    "last_successes": 3,
     "last_failures": 0,
-    "api_calls": 66
+    "api_calls": 5
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -1210,25 +1210,26 @@
       "status": "ok",
       "code": "012330",
       "name": "현대모비스",
-      "period": "2026Q2",
-      "filing_date": "2026-08-14",
-      "receipt": "20260814004065",
-      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814004065",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116002191",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116002191",
       "fs_div": "CFS",
-      "sales_krw": 16324696000000,
-      "operating_income_krw": 975158000000,
-      "margin_pct": 5.97,
-      "revenue_yoy_pct": 2.44,
-      "revenue_qoq_pct": 4.91,
-      "op_yoy_pct": 12.09,
+      "sales_krw": 15723316000000,
+      "operating_income_krw": 914127000000,
+      "margin_pct": 5.81,
+      "revenue_yoy_pct": 4.6,
+      "revenue_qoq_pct": -3.68,
+      "op_yoy_pct": 17.15,
       "op_yoy_status": "증가",
-      "op_qoq_pct": 21.49,
-      "op_qoq_status": "증가",
-      "margin_yoy_pp": 0.51,
-      "margin_qoq_pp": 0.81,
+      "op_qoq_pct": -6.26,
+      "op_qoq_status": "감소",
+      "margin_yoy_pp": 0.62,
+      "margin_qoq_pp": -0.16,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-12-13T17:47:44.146824+09:00"
+      "checked_at": "2026-12-13T17:52:21.287314+09:00"
     },
     "010950": {
       "status": "ok",
@@ -5783,7 +5784,8 @@
     "004310": {
       "status": "no_original_filing",
       "name": "현대약품",
-      "code": "004310"
+      "code": "004310",
+      "checked_at": "2026-12-13T17:52:21.578347+09:00"
     },
     "079650": {
       "status": "ok",
@@ -11026,7 +11028,8 @@
     "0091L0": {
       "status": "no_original_filing",
       "name": "엔키화이트햇",
-      "code": "0091L0"
+      "code": "0091L0",
+      "checked_at": "2026-12-13T17:52:21.874949+09:00"
     },
     "0035S0": {
       "status": "partial",
