@@ -1,0 +1,36 @@
+name: KRX leadership rotation study
+on:
+  workflow_dispatch:
+  push:
+    branches: ['research/market-internals-202612']
+    paths: ['.github/workflows/rotation_study.yml','scripts/leader_rotation.py']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSPI
+          key: walk-v1-KOSPI-${{ github.run_id }}
+          restore-keys: walk-v1-KOSPI-
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSDAQ
+          key: walk-v1-KOSDAQ-${{ github.run_id }}
+          restore-keys: walk-v1-KOSDAQ-
+      - run: python -m pip install -q requests
+      - run: |
+          python scripts/bt_quotes.py KOSPI
+          python scripts/bt_quotes.py KOSDAQ
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+      - run: python scripts/leader_rotation.py --study
