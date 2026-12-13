@@ -12,7 +12,7 @@ def theme():
 @st.dialog('자료 기준일과 출처', width='large')
 def sources(table):
     problems=table[table['상태']!='확인']
-    st.caption('거래대금 기준일과 다른 자료, 4일 초과 자료(금투협 5일), 수집 대기 및 비공식 자료를 표시합니다. 휴장일을 포함합니다.')
+    st.caption('거래대금 기준일과 다른 자료, 4일 초과 자료(금투협 5일), 수집 대기, 분기 비교 누락 및 비공식 자료를 표시합니다. 휴장일을 포함합니다.')
     if len(problems):
         for _,r in problems.iterrows():
             st.write(f"**{r['자료']}**　{r['상태']} · {r['기준일']}")

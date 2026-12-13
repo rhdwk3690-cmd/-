@@ -10,16 +10,17 @@ import streamlit as st
 DATA = Path(__file__).resolve().parent / 'data' / 'kr_dart_quarters.json'
 
 
-@st.cache_data(ttl=300, show_spinner=False)
 def get_financials():
-    try:
-        payload=json.loads(DATA.read_text(encoding='utf-8'))
-        if payload.get('source')!='OpenDART official periodic financial statements':
-            return None
-        if not isinstance(payload.get('rows'),dict):return None
-        return payload
-    except (OSError,ValueError,TypeError,json.JSONDecodeError):
+    from dashboard_quality import saved
+    from scripts.report_period import eligible
+    payload=saved('kr_dart_quarters')
+    rank=saved('kr_flow')
+    if (payload.get('source')!='OpenDART official periodic financial statements'
+        or not isinstance(payload.get('rows'),dict) or not rank.get('date')):
         return None
+    codes=[s['ticker'] for s in rank['top200']]
+    target, rows=eligible(payload['rows'],codes,rank['date'])
+    return dict(payload, rows=rows, target_period=target, asof=rank['date'])
 
 
 def money(v):
@@ -71,14 +72,14 @@ def enrich_comparison(frame):
 
 
 def render_stock_quarter(code):
-    st.markdown('#### 📑 최신 공시 분기 실적 | YoY · QoQ')
+    st.markdown('#### 📑 동일 분기 실적 | YoY · QoQ')
     data=get_financials()
     if data is None:
         st.info('OpenDART 실적 자료를 아직 수집하지 않았습니다. GitHub Actions에서 Collect quarterly OpenDART YoY QoQ를 먼저 실행하세요.')
         return
     row=data['rows'].get(str(code),{})
     if row.get('status') not in ('ok','partial'):
-        st.info('이 종목의 공시 실적은 아직 수집·검증되지 않았습니다. 다른 종목을 먼저 분석할 수 있습니다.')
+        st.info(f"{data['asof']} 기준 · {data['target_period']} 실적 확인 대기 중입니다. 이전 분기 수치는 제외했습니다.")
         return
     st.caption(f"{row['period']} · 공시일 {row['filing_date']} · {'연결' if row['fs_div']=='CFS' else '별도'} 재무제표 · 출처 OpenDART")
     a,b,c=st.columns(3)

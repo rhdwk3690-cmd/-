@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import hashlib
+from scripts.freshness import recent_weekend
 import json
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -119,7 +120,7 @@ def prepare():
     # A successful pipeline is not proof of same-day data freshness.
     try:
         days_behind=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(meta['date'])).days
-        if days_behind>0:
+        if days_behind>0 and not recent_weekend(datetime.now(ZoneInfo('Asia/Seoul')).date(),date.fromisoformat(meta['date'])):
             st.warning(f'TOP200 거래대금은 {meta["date"]} 원자료 기준 ({days_behind}일 전). 당일 수급으로 오인하지 마세요. KRX 최신 공시 데이터와 혼합하지 않습니다.')
     except (KeyError,TypeError,ValueError):
         st.warning('TOP200 자료 기준일 확인 실패')
@@ -394,7 +395,10 @@ def top200():
                       frame['ticker'].str.contains(term, regex=False, na=False)]
 
     from quarter_fundamentals_ui import get_financials, op_value
-    statements=(get_financials() or {}).get('rows',{})
+    financials=get_financials() or {}
+    statements=financials.get('rows',{})
+    if financials:
+        st.caption(f"실적 비교 분기 {financials['target_period']} · 기준일까지 공시된 동일 분기만 적용")
     def report(row):
         rec=statements.get(row['ticker'],{})
         day=rec.get('filing_date')

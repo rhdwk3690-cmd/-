@@ -30,6 +30,8 @@ def assemble(rank,idx,signals,dart):
     if len(stocks)!=200 or len(rows)!=200 or {r['ticker'] for r in stocks}!=set(rows):
         raise ValueError('순위와 추세의 종목 구성이 다릅니다.')
     facts=dart.get('rows',{}) if dart.get('source')=='OpenDART official periodic financial statements' else {}
+    from scripts.report_period import eligible
+    target, facts=eligible(facts, [s['ticker'] for s in stocks],day)
     result=[]
     for pos,stock in enumerate(stocks,1):
         code=stock['ticker']
@@ -59,6 +61,7 @@ def assemble(rank,idx,signals,dart):
     frame=pd.DataFrame(result)
     for key in FIN+list(TECH):
         frame[key]=pd.to_numeric(frame[key],errors='coerce')
+    frame.attrs["target_period"]=target
     return frame
 
 
@@ -108,9 +111,9 @@ def render():
     except (ValueError,TypeError,AttributeError,KeyError) as exc:
         st.warning('자료 확인이 필요합니다. '+str(exc)[:160])
         return
-    periods=sorted(data['공시분기'].dropna().unique())
-    if len(periods)>1:
-        st.caption('공시분기가 서로 다릅니다. '+ ' · '.join(f'{k} {int(data["공시분기"].eq(k).sum())}개' for k in periods))
+    status=data['실적 자료']
+    st.caption(f"비교 분기 {data.attrs['target_period']} · 확인 {status.eq('확인').sum()}개 · 일부 {status.eq('일부').sum()}개 · 미확인 {status.eq('미확인').sum()}개")
+    st.caption('실적 조건은 기준일까지 공시된 같은 분기의 수치만 사용합니다. 비교에 필요한 값이 없으면 제외합니다.')
     st.caption(f'{day} 종가 · 추세 계산 가능 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
     filters=st.container(border=True)
     a,b=filters.columns([2,1])

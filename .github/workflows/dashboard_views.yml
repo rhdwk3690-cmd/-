@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q -r requirements.txt
+      - run: python scripts/test_report_period.py
       - run: python scripts/test_technicals.py
       - run: python scripts/test_dashboard_views.py
       - name: Check phone and desktop layouts

@@ -88,9 +88,16 @@ def quality_rows():
     add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)
     dart=saved('kr_dart_quarters')
     codes={r.get('ticker') for r in rank.get('top200',[])}
-    results=[v.get('status') for k,v in (dart.get('rows') or {}).items() if k in codes and isinstance(v,dict)]
-    good,part=results.count('ok'),results.count('partial')
-    add('분기실적 대상 선정',dart.get('universe_asof'),f'OpenDART · 확인 {good} · 일부 {part} · 미확인 {len(codes)-good-part} · 공시일은 종목별 확인')
+    from scripts.report_period import eligible
+    raw=dart.get('rows') or {}
+    if dart.get('source')!='OpenDART official periodic financial statements':
+        raw={}
+    period, valid=eligible(raw,codes,anchor) if anchor else ('—',{})
+    good=sum(v['status']=='ok' for v in valid.values())
+    part=len(valid)-good
+    add('분기실적 비교',dart.get('universe_asof'),f'OpenDART {period} · 확인 {good} · 일부 {part} · 미확인 {len(codes)-len(valid)}')
+    if rows[-1]['상태']=='확인' and good<len(codes):
+        rows[-1]['상태']=f'전체 비교 가능 {good}/{len(codes)}'
     for name,title in [('kr_market_total_flow','시장 현물'),('kr_futures_flow','선물')]:
         obj=saved(name)
         add(title,obj.get('latest_date'),obj.get('source','출처 미확인')+' · 비공식 자료')
