@@ -43,7 +43,7 @@ class Reports(unittest.TestCase):
         from bt_run import statements,available
         def rows(date,revenue,op):
             return [dict(rcept_no=date+'000001',sj_div='IS',fs_div='CFS',account_nm=k,thstrm_amount=v,
-                         thstrm_add_amount=v) for k,v in [('매출액',revenue),('영업이익',op)]]
+                         thstrm_add_amount=v,frmtrm_amount=int(v*.8)) for k,v in [('매출액',revenue),('영업이익',op)]]
         src={'2026Q1':rows('20260515',100,15),'2025Q4':rows('20260331',400,40),
              '2025Q3':rows('20251114',310,30),'2025Q1':rows('20250515',80,10)}
         self.assertTrue(available(statements(src),'2026-06-04')['pass'])

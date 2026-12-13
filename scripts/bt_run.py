@@ -43,21 +43,19 @@ def main():
     audit=[]
     union=set()
     for i,day in enumerate(days):
-        ready=passed=technical=0
+        ready=technical=0
         picks=[]
         for c in top(bars[i]):
             union.add(c)
             f=available(facts.get(c,{}),day)
-            ready+=int(bool(f))
-            ok=bool(f and f['pass'])
-            passed+=int(ok)
             t=indicators(i,c)
             if 'issue' in t: continue
             technical+=1
             if t['rs60']>0 and t['plus']>t['minus'] and t['adx']>=20:
+                ready+=int(bool(f))
                 picks.append(dict(code=c,close=bars[i][c][2],**t,**(f or {'pass':False,'period':'','filing':''})))
         signals.append(sorted(picks,key=lambda t:(-t['rs60'],t['code'])))
-        audit.append([day,ready,passed,technical,len(picks),sum(x['pass'] for x in picks)])
+        audit.append([day,technical,len(picks),ready,sum(x['pass'] for x in picks)])
     # Cross-check independently saved daily indicators and full-statement screen.
     live=json.loads((DATA/'kr_top_technicals.json').read_text())
     if live['date']==dates[-1]:
@@ -86,7 +84,11 @@ def main():
     print('Full statement growth gate match',equal,'of',usable)
     assert usable>=80 and equal/usable>=.95
     print('Coverage',len(union),audit[0],audit[-1],flush=True)
-    assert min(r[1] for r in audit)>60 and min(r[3] for r in audit)>90
+    assert min(r[1] for r in audit)>90
+    assert sum(r[3] for r in audit)>0.65*sum(r[2] for r in audit)
+    for month in sorted({a[0][:7] for a in audit}):
+        part=[a for a in audit if a[0].startswith(month)]
+        print('Coverage',month,sum(a[3] for a in part),sum(a[2] for a in part),sum(a[4] for a in part))
     portfolios={}
     for title,params in CASES.items():
         r=simulate(days,bars,signals,indicators,history['names'],**params)
@@ -113,13 +115,13 @@ def statements(reports):
                        for x in reports[k])
         record={'filed':filing(period)}
         result[q]=record
-        keys=[period,f'2025Q{q}']+([f'2026Q{q-1}'] if q>1 else ['2025Q4','2025Q3'])
+        keys=[period]+([f'2026Q{q-1}'] if q>1 else ['2025Q4','2025Q3'])
         if not all(reports.get(k) for k in keys): continue
         fs='CFS' if any(x['fs_div']=='CFS' for x in reports[period]) else 'OFS'
         def pair(k,field='thstrm_amount'):
             rows=[r for r in reports[k] if r['fs_div']==fs]
             return tuple(choose_account(rows,set(),names,field) for names in (SALES_NAMES,OP_NAMES))
-        current,prior,prev=map(pair,keys[:3])
+        current,prior,prev=pair(period),pair(period,'frmtrm_amount'),pair(keys[1])
         if None in current+prior+prev: continue
         if q==1:
             nine=pair('2025Q3','thstrm_add_amount')
