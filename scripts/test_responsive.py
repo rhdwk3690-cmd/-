@@ -17,7 +17,7 @@ try:
         except OSError:time.sleep(.3)
     with sync_playwright() as driver:
         browser=driver.chromium.launch(executable_path=which('google-chrome'))
-        for width in (390,360,1440):
+        for width in (390,360,320,1440):
             page=browser.new_page(viewport={'width':width,'height':850})
             page.goto(url)
             page.locator('.desk-title').wait_for()
@@ -27,6 +27,8 @@ try:
             menu=page.locator('.st-key-desk_menu').is_visible()
             status=page.locator('.st-key-desk_health').bounding_box()
             print('header',width,title,status,menu,flush=True)
+            assert status['x']+status['width']<=width
+            assert title['height']<44
             assert menu==(width<769)
             assert abs(status['y']-title['y'])<30
             cards=page.locator('.desk-index')

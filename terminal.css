@@ -109,3 +109,11 @@
   .st-key-desk_title {min-width:5rem!important}
   .stApp h1.desk-title {font-size:1.13rem}
 }
+/* Header controls share one row down to a 320px phone. */
+@media(max-width:520px) {
+  .stApp .st-key-desk_head {flex-wrap:nowrap!important;gap:5px!important}
+  .stApp .st-key-desk_head .st-key-desk_title {flex:1 1 0!important;min-width:0!important;width:auto!important}
+  .stApp .st-key-desk_head .st-key-desk_menu {flex:0 0 auto!important}
+  .stApp .st-key-desk_head .st-key-desk_menu button {gap:3px}
+  .stApp .st-key-desk_head button p {white-space:nowrap}
+}
