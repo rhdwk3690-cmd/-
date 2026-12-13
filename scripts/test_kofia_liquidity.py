@@ -46,6 +46,20 @@ class TestCollector(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(k.ValidationError):
                 k.update(self.prior, self.today, request)
 
+    def test_official_table_import(self):
+        from import_kofia_tables import from_tables, load_rows
+        lines = [' '.join([r['date'].replace('-', '')]+[str(r[k]) for k in
+                 ('deposit_million_krw','credit_million_krw','credit_kospi_million_krw','credit_kosdaq_million_krw')])
+                 for r in self.history[-16:]]
+        rows = load_rows(lines, self.today)
+        report = from_tables(self.prior,self.today,rows)
+        self.assertEqual(report['history'], self.history)
+        with self.assertRaises(k.ValidationError):
+            load_rows(lines+lines[:1], self.today)
+        rows[self.prior['latest_date']][0] += 100
+        with self.assertRaises(k.ValidationError):
+            from_tables(self.prior,self.today,rows)
+
     def test_timeout_keeps_file(self):
         with tempfile.TemporaryDirectory() as d:
             saved = Path(d)/'saved.json'
