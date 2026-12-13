@@ -87,3 +87,19 @@ if __name__=='__main__':
     bt.text_input(key='bt_search').set_value('no match')
     test('empty filtered trades',bt)
     assert bt.info
+    from test_krx_market import sample
+    from krx_market_csv import bundle, MARKETS
+    from dashboard_quality import saved
+    day=saved('kr_flow')['date']
+    imported=AppTest.from_string('from flow_pages import cashflow\ncashflow()',default_timeout=45)
+    imported.session_state['krx_markets']=bundle(day,{m:sample(i+1) for i,m in enumerate(MARKETS)},'백만원')
+    test('KRX cash and futures import',imported)
+    assert len(imported.metric)==3
+    assert imported.metric[0].value=='+0.03억'
+    assert len(imported.dataframe[0].value)==9
+    from scripts.report_period import eligible
+    r=saved('kr_flow')
+    d=saved('kr_dart_quarters')['rows']
+    period, pairs=eligible(d,[x['ticker'] for x in r['top200']],day)
+    assert all(v['period']==period and v['filing_date']<=day for v in pairs.values())
+    print('PASS same-period filings',period,len(pairs))

@@ -262,7 +262,7 @@ def market_signal():
             ('증시 자금','증시 자금',
              '예탁금 · 신용잔고 · 5/20일 오실레이터  |  일별 게시 자료'),
             ('외국인·기관 수급','외국인·기관 수급',
-             'TOP200 표본 · KRX CSV를 불러오면 조회 가능'),
+             '현물 · 코스피200 선물 · TOP200 표본  |  KRX CSV'),
             ('추세 차트','시장 추세 변화',
              '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
         ]
@@ -370,7 +370,18 @@ def market_signal():
         render_kofia_liquidity()
 
     elif view == '외국인·기관 수급':
-        st.info('종목별 수급은 TOP 200 또는 자금 흐름에서 KRX CSV를 불러온 뒤 확인하세요.')
+        from dashboard_quality import saved
+        from krx_market_ui import show_market_import,show_market_values
+        from flow_pages import csv_panel,show_flow_signals
+        day=saved('kr_flow').get('date')
+        if day:
+            show_market_import(day)
+            show_market_values(day)
+        csv_panel()
+        if st.session_state.get('krx_import'):
+            show_flow_signals()
+        else:
+            st.caption('시장 전체 거래실적과 TOP200 종목별 순매수는 별도로 불러올 수 있습니다.')
         st.info('장중 잠정 수급은 보류 중입니다. 일별 확정/게시 데이터와 장중 추정치를 섞지 않습니다.')
 
     with st.expander('🔎 신호 계산 근거 · 한계'):

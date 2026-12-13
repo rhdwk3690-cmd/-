@@ -82,10 +82,13 @@ def show_official_liquidity():
     if ao is not None and co is not None:
         st.caption(f'5/20일 평균 괴리: 예탁금 {ao:+.2f}% · 신용융자 {co:+.2f}%')
 def show_flows():
+    from dashboard_quality import saved
+    from krx_market_ui import show_market_values
+    if show_market_values(saved('kr_flow').get('date')):return
     st.markdown('**🏦 전체 현물·선물 외국인 수급**')
     spot=read_dated('data/kr_market_total_flow.json','verified')
     if not spot or not str(spot.get('source','')).startswith('KRX '):
-        st.info('공식 현물·선물 자료 연결 대기 중입니다. 비공식 수치는 이 요약에서 제외했습니다.');return
+        st.info('자금 흐름에서 KRX 현물·선물 거래실적을 불러오면 이곳에도 표시됩니다.');return
     s=spot['history'][-1]
     try:
         f=sum(s[m]['foreign_net_krw'] for m in ('KOSPI','KOSDAQ'))

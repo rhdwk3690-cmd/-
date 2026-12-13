@@ -98,12 +98,25 @@ def quality_rows():
     add('분기실적 비교',dart.get('universe_asof'),f'OpenDART {period} · 확인 {good} · 일부 {part} · 미확인 {len(codes)-len(valid)}')
     if rows[-1]['상태']=='확인' and good<len(codes):
         rows[-1]['상태']=f'전체 비교 가능 {good}/{len(codes)}'
-    for name,title in [('kr_market_total_flow','시장 현물'),('kr_futures_flow','선물')]:
+    from krx_market_ui import current
+    from krx_market_csv import MARKETS
+    markets=current(anchor)
+    for name,title,needed in [('kr_market_total_flow','시장 현물',MARKETS[:2]),('kr_futures_flow','선물',MARKETS[2:])]:
         obj=saved(name)
-        add(title,obj.get('latest_date'),obj.get('source','출처 미확인')+' · 비공식 자료')
-        if not str(obj.get('source','')).startswith('KRX '): rows[-1]['상태']='비공식 제외'
+        count=sum(m in markets for m in needed)
+        if count:
+            add(title,anchor,'사용자 제공 KRX CSV · '+', '.join(m for m in needed if m in markets))
+            if count<len(needed):rows[-1]['상태']='일부 시장만 확인'
+        elif str(obj.get('source','')).startswith('KRX ') and obj.get('status')=='verified':
+            add(title,obj.get('latest_date'),obj['source'])
+        else:
+            add(title,None,'자금 흐름에서 KRX 거래실적 불러오기')
+            rows[-1]['상태']='CSV 대기'
     obj=st.session_state.get('krx_import') or {}
-    add('종목별 수급',obj.get('date'),f'KRX CSV · 세션 내 {obj.get("complete_codes",0)}개 확인' if obj else '자동 연동 대기 · TOP 200에서 CSV 불러오기')
+    count=obj.get('complete_codes',0)
+    add('종목별 수급',obj.get('date'),f'KRX CSV · 세션 내 {count}개 확인' if obj else 'TOP 200에서 KRX 종목별 순매수 불러오기')
+    if not obj:rows[-1]['상태']='CSV 대기'
+    elif count<200 and rows[-1]['상태']=='확인':rows[-1]['상태']=f'확인 {count}/200'
     return pd.DataFrame(rows)
 
 def panel():

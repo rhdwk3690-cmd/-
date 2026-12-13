@@ -69,7 +69,6 @@ def csv_panel():
             files = [st.file_uploader(label, type=['csv']) for label in ('외국인', '기관합계', '개인 (선택)')]
             ok = st.checkbox(f'{day} 하루의 KRX 자료이며 주체와 원 단위를 확인했습니다.')
             if st.form_submit_button('수급 적용'):
-                st.session_state.pop(key, None)
                 if not ok or not all(files[:2]):
                     st.warning('필수 CSV 2개와 확인란을 체크해 주세요.')
                 else:
@@ -82,13 +81,14 @@ def csv_panel():
 
 
 def load_flow():
-    if st.session_state.get('krx_import'):
-        return st.session_state['krx_import']
+    active=st.session_state.get('krx_import')
+    if active and active.get('date')==json.loads(RANK_FILE.read_text(encoding='utf-8'))['date']:
+        return active
     if not FLOW_FILE.exists():
         return None
     data = json.loads(FLOW_FILE.read_text(encoding='utf-8'))
     if 'maedong' in str(data.get('source', '')).lower():
-        raise ValueError(f"종목별 수급은 공식 자료 연결 대기 중입니다. 기존 매동 자료({data.get('date', '-')})는 제외했습니다.")
+        raise ValueError(f"종목별 수급은 KRX 종목별 순매수 CSV를 불러오면 표시됩니다.")
     return data
 
 
@@ -265,17 +265,22 @@ def show_flow_signals(meta=None, market='ALL'):
         chart.update_layout(height=270, margin=dict(l=10, r=10, t=12, b=10), yaxis_title='합산 수급강도 (%)',
                             paper_bgcolor='#101a28', plot_bgcolor='#101a28', font=dict(color='#e5edf6'))
         st.plotly_chart(chart, use_container_width=True)
-    st.caption('시장 전체 KRX 수급이 아닌 매일 바뀌는 TOP200 종목 표본. 선물 수급은 아직 미연결입니다.')
+    st.caption('시장 전체 KRX 수급이 아닌 매일 바뀌는 TOP200 종목 표본. 선물 계약과 거래대금은 표본 집계에서 제외합니다.')
 
 
 def cashflow():
     """시장 전체 자금 흐름을 우선 표시하고 TOP200은 표본 비교로만 제공."""
     st.caption('시장 전체 집계와 TOP200 표본은 범위가 다릅니다. 종목별 수급은 별도로 불러온 KRX CSV 기준입니다.')
     from dashboard_quality import saved
-    if str(saved('kr_market_total_flow').get('source','')).startswith('KRX ') and str(saved('kr_futures_flow').get('source','')).startswith('KRX '):
+    from krx_market_ui import show_market_import,show_market_values
+    day=saved('kr_flow').get('date')
+    if day: show_market_import(day)
+    shown=show_market_values(day)
+    if not shown and str(saved('kr_market_total_flow').get('source','')).startswith('KRX ') and str(saved('kr_futures_flow').get('source','')).startswith('KRX '):
         render_market_totals()
     else:
-        st.info('현재 저장된 시장 현물·선물은 비공식 출처여서 표시를 보류합니다. 아래 종목별 수급은 TOP200 표본입니다.')
+        if not shown:
+            st.info('시장 수급은 위에서 KRX 거래실적을 불러오면 표시됩니다. 종목별 순매수는 아래 TOP200 표본에서 별도로 확인하세요.')
         history=saved('pulse_breadth')
         if history:
             values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
