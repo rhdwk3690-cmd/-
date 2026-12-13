@@ -79,6 +79,11 @@ def quality_rows():
     for key,label in [('pulse_breadth','시장 폭'),('pulse_etf','ETF'),('krx_indices','지수 거래량')]:
         hist=saved(key)
         add(label,max(hist,default=None),f'{feed} · {len(hist)}일')
+    from rotation_ui import snapshot as rotation_snapshot
+    rotation,reason=rotation_snapshot()
+    add('주도주 교체',saved('kr_rotation').get('date'),reason or 'KRX · 시장별 주도주 20개 · 5거래일 비교')
+    if not rotation and rows[-1]['상태']=='확인':
+        rows[-1]['상태']='비교 대기'
     tech=saved('kr_top_technicals')
     count=sum(1 for r in tech.get('rows',{}).values() if 'issue' not in r)
     add('종목 발굴',tech.get('date'),f'90거래일 추세 산출 {count}개 · {tech.get("source","확인 대기")}')
