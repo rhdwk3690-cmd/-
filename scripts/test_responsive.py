@@ -51,13 +51,12 @@ try:
                     page.locator('.desk-title').filter(has_text='종목분석').wait_for()
                     page.locator('.st-key-miner_study_stock').wait_for()
             if width in (360,1440):
-                page.locator('.st-key-miner_card_rotation_KOSDAQ button').click()
+                page.get_by_role('button',name='코스닥 주도주 교체',exact=False).last.click()
                 page.get_by_text('주도주 교체 · 상세 분석',exact=True).first.wait_for()
                 page.locator('.st-key-rotation_market, [data-testid="stAlert"]').first.wait_for()
                 if page.locator('.st-key-rotation_market').count():
                     page.get_by_text('최근 20거래일',exact=True).first.wait_for()
-                    assert page.locator('.st-key-rotation_market input:checked').count()==1
-                    assert page.locator('.st-key-rotation_market input').nth(1).is_checked()
+                    assert page.get_by_role('radio',name='코스닥',exact=True).last.is_checked()
                     assert page.locator('.st-key-rotation_filter').bounding_box()['width']<=width
                     print('PASS rotation layout',width,flush=True)
                 assert not page.locator('[data-testid="stException"]').count()
