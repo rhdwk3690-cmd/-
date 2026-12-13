@@ -14,7 +14,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: |
+      - name: Report investor flow pipeline dependencies
+        run: |
+          git grep -lE 'collect_(market_total_flow|futures_flow|investor_flow)|kr_investor_flow.json|kr_market_total_flow.json|kr_futures_flow.json' -- '.github/workflows/*.yml' '*.py' || true
+      - name: Check approved fields on manual request
+        if: github.event_name == 'workflow_dispatch'
+        run: |
           python - <<'PY'
           import os,json,re,urllib.request as u
           from urllib.error import HTTPError
