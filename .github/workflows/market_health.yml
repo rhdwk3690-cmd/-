@@ -1,0 +1,56 @@
+name: Market source health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/market_health.yml', 'scripts/market_health.py']
+  schedule:
+    - cron: '55 14 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check stored dates and coverage
+        run: python scripts/market_health.py
+      - name: Check KRX futures service coverage without publishing prices
+        if: always() && github.event_name != 'schedule' && github.ref == 'refs/heads/main'
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, re, urllib.request as u
+          from urllib.error import HTTPError
+          day=json.load(open('data/kr_flow.json'))['date'].replace('-','')
+          assert re.fullmatch('[0-9]{8}',day)
+          class Stop(u.HTTPRedirectHandler):
+              def redirect_request(self,*args):return None
+          req=u.Request('https://data-dbg.krx.co.kr/svc/apis/drv/fut_bydd_trd?basDd='+day,
+                        headers={'AUTH_KEY':os.environ['KRX_API_KEY'],'Accept':'application/json'})
+          try:
+              with u.build_opener(Stop()).open(req,timeout=25) as r:
+                  obj=json.load(r)
+              rows=obj.get('OutBlock_1') or []
+              fields=sorted(set(k for x in rows for k in x if re.fullmatch('[A-Z_0-9]{1,50}',k)))
+              print('Futures',day,len(rows),fields,'night labels',sum('야간' in str(x) for x in rows))
+          except HTTPError as exc:print('::warning::Futures HTTP',exc.code)
+          except Exception as exc:print('::warning::Futures API unavailable',type(exc).__name__)
+          PY
+      - name: Check official FreeSIS without writing to disk
+        if: always() && github.event_name != 'schedule'
+        run: |
+          python - <<'PY'
+          from scripts.collect_kofia_liquidity import *
+          from functools import partial
+          try:
+              old=json.loads(DEST.read_text())
+              obj=update(old,datetime.now(KST).date(),partial(request_chunk,timeouts=(12,)))
+              print('FreeSIS checked',obj['latest_date'])
+          except Exception as exc:
+              print('::warning::FreeSIS check deferred',type(exc).__name__)
+          PY
