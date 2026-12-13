@@ -1,0 +1,52 @@
+name: Evaluate TOP200 portfolios
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Prepare OpenDART report history']
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['scripts/bt_engine.py', 'scripts/bt_run.py', 'scripts/test_bt.py', '.github/workflows/bt_run.yml']
+permissions:
+  contents: write
+jobs:
+  simulate:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSPI
+          key: walk-v1-KOSPI-${{ github.run_id }}
+          restore-keys: walk-v1-KOSPI-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSDAQ
+          key: walk-v1-KOSDAQ-${{ github.run_id }}
+          restore-keys: walk-v1-KOSDAQ-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-facts
+          key: reports-v1-${{ github.run_id }}
+          restore-keys: reports-v1-
+      - run: pip install -q requests
+      - run: python scripts/test_bt.py
+      - run: python scripts/bt_run.py
+      - name: Save verified simulations
+        if: hashFiles('bt-facts/reports.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/strategy_bt.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh TOP200 pilot returns, drawdowns and trade log"
+          git pull --rebase origin main
+          git push origin HEAD:main
