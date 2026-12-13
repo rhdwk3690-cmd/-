@@ -44,7 +44,11 @@ def individual():
 def research():
     """Read-only value x trend experimental results; legacy Fear & Greed disabled."""
     try:
-        from strategy_research_ui import render
+        tab=st.radio('연구 선택',['TOP200 모의투자','기존 H1·H2 실험'],horizontal=True,key='research_tab')
+        if tab=='TOP200 모의투자':
+            from backtest_ui import render
+        else:
+            from strategy_research_ui import render
         render()
     except Exception as exc:
         st.error(f'전략 연구실 결과 화면 표시 오류: {type(exc).__name__}')

@@ -65,3 +65,12 @@ if __name__=='__main__':
     assert verified_adr20(adr,as_of=day)[0]
     assert not verified_adr20(adr,as_of=day+timedelta(days=1))[0]
     print('PASS aligned ADR',day,adr['adr20']['value_pct'])
+    bt=test('TOP200 portfolio',AppTest.from_string('from backtest_ui import render\nrender()',default_timeout=45))
+    assert len(bt.metric)==4
+    bt.selectbox(key='bt_case').select('손절 후 5일 대기')
+    bt.radio(key='bt_view').set_value('고점 대비 낙폭')
+    bt.radio(key='bt_subset').set_value('반복 손절')
+    test('stopout comparison',bt)
+    bt.text_input(key='bt_search').set_value('no match')
+    test('empty filtered trades',bt)
+    assert bt.info
