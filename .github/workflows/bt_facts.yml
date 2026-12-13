@@ -1,0 +1,39 @@
+name: Prepare OpenDART report history
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/bt_facts.py', '.github/workflows/bt_facts.yml']
+permissions:
+  contents: read
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSPI
+          key: walk-v1-KOSPI-${{ github.run_id }}
+          restore-keys: walk-v1-KOSPI-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSDAQ
+          key: walk-v1-KOSDAQ-${{ github.run_id }}
+          restore-keys: walk-v1-KOSDAQ-
+          fail-on-cache-miss: true
+      - run: pip install -q requests
+      - run: python scripts/bt_facts.py
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - uses: actions/cache/save@v4
+        with:
+          path: bt-facts
+          key: reports-v1-${{ github.run_id }}-${{ github.run_attempt }}
