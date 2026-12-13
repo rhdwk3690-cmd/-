@@ -71,7 +71,7 @@ def render_kofia_liquidity():
     val,issue=read_official()
     if issue:
         st.warning(issue)
-        st.info('공식 신용융자잔고가 확보되지 않으면 네이버 수치로 대체하지 않습니다. 기존 네이버 수집 파일은 비교용으로 유지합니다.')
+        st.info('공식 신용융자잔고가 확보되지 않으면 네이버 수치로 대체하지 않습니다. 금투협 원자료 확인 후 다시 시도해 주세요.')
         return
     obj,h=val
     df=make_frame(h)
@@ -79,7 +79,7 @@ def render_kofia_liquidity():
     latest=df.iloc[-1]
     lag=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days
     st.caption(f'자료일 **{day}** · {len(df)}개 날짜 · 금투협 FreeSIS 통계화면(백만원 단위) · 수집 {obj.get("collected_at_kst", "-")}')
-    st.caption('공식 통계사이트의 공개 읽기 전용 JSON을 수집했습니다. 인증키를 발급받는 별도 금투협 OpenAPI와 다릅니다. 투자자예탁금은 장내파생상품 거래예수금을 포함합니다.')
+    st.caption('투자자예탁금은 장내파생상품 거래예수금을 제외합니다. 신용융자는 유가증권시장과 코스닥시장의 합계입니다.')
     if lag>5:
         st.warning(f'공식 증시 자금 자료가 {lag}일 전 기준입니다. 당일 코스피·코스닥 지수와 기준일이 다릅니다.')
     if len(df)>=2:

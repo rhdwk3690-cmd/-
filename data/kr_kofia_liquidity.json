@@ -2,93 +2,16 @@
   "status": "official_source_validated",
   "source": "KOFIA FreeSIS official statistics website (public read-only JSON)",
   "source_url": "https://freesis.kofia.or.kr/stat/main.do",
-  "data_access_url": "https://freesis.kofia.or.kr/meta/getMetaDataList.do",
-  "data_access_method": "Public website JSON, not the separate approved-key KOFIA OpenAPI",
+  "data_access_url": "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000060",
+  "data_access_method": "Official FreeSIS daily tables 060/070, including verified website table recovery for 2026-11-26 through 2026-12-10",
   "unit": "KRW_million",
   "unit_confirmed_from": "FreeSIS official public homepage: 백만원",
   "credit_definition": "신용거래융자 전체 (KOSPI/KOSDAQ market total from FreeSIS credit balance screen)",
-  "deposit_definition": "투자자예탁금 (장내파생상품 거래예수금 포함)",
-  "latest_date": "2026-11-25",
+  "deposit_definition": "투자자예탁금 (장내파생상품 거래예수금 제외)",
+  "latest_date": "2026-12-10",
   "observations": 280,
-  "collected_at_kst": "2026-11-26T17:40:59.677720+09:00",
+  "collected_at_kst": "2026-12-13T13:20:43.273786+09:00",
   "history": [
-    {
-      "date": "2025-10-01",
-      "deposit_million_krw": 76530136,
-      "credit_million_krw": 23345839,
-      "credit_kospi_million_krw": 14121818,
-      "credit_kosdaq_million_krw": 9224021
-    },
-    {
-      "date": "2025-10-02",
-      "deposit_million_krw": 73135876,
-      "credit_million_krw": 23341255,
-      "credit_kospi_million_krw": 14078990,
-      "credit_kosdaq_million_krw": 9262265
-    },
-    {
-      "date": "2025-10-10",
-      "deposit_million_krw": 76322460,
-      "credit_million_krw": 23243706,
-      "credit_kospi_million_krw": 13985986,
-      "credit_kosdaq_million_krw": 9257721
-    },
-    {
-      "date": "2025-10-13",
-      "deposit_million_krw": 80190101,
-      "credit_million_krw": 23267748,
-      "credit_kospi_million_krw": 14003454,
-      "credit_kosdaq_million_krw": 9264294
-    },
-    {
-      "date": "2025-10-14",
-      "deposit_million_krw": 79974887,
-      "credit_million_krw": 23558561,
-      "credit_kospi_million_krw": 14243392,
-      "credit_kosdaq_million_krw": 9315170
-    },
-    {
-      "date": "2025-10-15",
-      "deposit_million_krw": 78651417,
-      "credit_million_krw": 23828839,
-      "credit_kospi_million_krw": 14483809,
-      "credit_kosdaq_million_krw": 9345029
-    },
-    {
-      "date": "2025-10-16",
-      "deposit_million_krw": 76537436,
-      "credit_million_krw": 23775822,
-      "credit_kospi_million_krw": 14415042,
-      "credit_kosdaq_million_krw": 9360779
-    },
-    {
-      "date": "2025-10-17",
-      "deposit_million_krw": 78314510,
-      "credit_million_krw": 23879969,
-      "credit_kospi_million_krw": 14479035,
-      "credit_kosdaq_million_krw": 9400933
-    },
-    {
-      "date": "2025-10-20",
-      "deposit_million_krw": 80625741,
-      "credit_million_krw": 24055155,
-      "credit_kospi_million_krw": 14604406,
-      "credit_kosdaq_million_krw": 9450749
-    },
-    {
-      "date": "2025-10-21",
-      "deposit_million_krw": 80329780,
-      "credit_million_krw": 23926313,
-      "credit_kospi_million_krw": 14491256,
-      "credit_kosdaq_million_krw": 9435056
-    },
-    {
-      "date": "2025-10-22",
-      "deposit_million_krw": 80480303,
-      "credit_million_krw": 24241954,
-      "credit_kospi_million_krw": 14766954,
-      "credit_kosdaq_million_krw": 9475000
-    },
     {
       "date": "2025-10-23",
       "deposit_million_krw": 80168381,
@@ -1971,7 +1894,85 @@
       "credit_million_krw": 25412277,
       "credit_kospi_million_krw": 19682178,
       "credit_kosdaq_million_krw": 5730099
+    },
+    {
+      "date": "2026-11-26",
+      "deposit_million_krw": 85102050,
+      "credit_million_krw": 25043494,
+      "credit_kospi_million_krw": 19321664,
+      "credit_kosdaq_million_krw": 5721830
+    },
+    {
+      "date": "2026-11-27",
+      "deposit_million_krw": 86153842,
+      "credit_million_krw": 24989131,
+      "credit_kospi_million_krw": 19321535,
+      "credit_kosdaq_million_krw": 5667596
+    },
+    {
+      "date": "2026-11-30",
+      "deposit_million_krw": 87679428,
+      "credit_million_krw": 24762375,
+      "credit_kospi_million_krw": 19104061,
+      "credit_kosdaq_million_krw": 5658314
+    },
+    {
+      "date": "2026-12-01",
+      "deposit_million_krw": 89395651,
+      "credit_million_krw": 24537574,
+      "credit_kospi_million_krw": 18919178,
+      "credit_kosdaq_million_krw": 5618397
+    },
+    {
+      "date": "2026-12-02",
+      "deposit_million_krw": 91715280,
+      "credit_million_krw": 24510705,
+      "credit_kospi_million_krw": 18783032,
+      "credit_kosdaq_million_krw": 5727673
+    },
+    {
+      "date": "2026-12-03",
+      "deposit_million_krw": 90469544,
+      "credit_million_krw": 24567568,
+      "credit_kospi_million_krw": 18735354,
+      "credit_kosdaq_million_krw": 5832214
+    },
+    {
+      "date": "2026-12-04",
+      "deposit_million_krw": 91577728,
+      "credit_million_krw": 24607820,
+      "credit_kospi_million_krw": 18717338,
+      "credit_kosdaq_million_krw": 5890483
+    },
+    {
+      "date": "2026-12-07",
+      "deposit_million_krw": 92424029,
+      "credit_million_krw": 24611509,
+      "credit_kospi_million_krw": 18715673,
+      "credit_kosdaq_million_krw": 5895836
+    },
+    {
+      "date": "2026-12-08",
+      "deposit_million_krw": 91325878,
+      "credit_million_krw": 24846105,
+      "credit_kospi_million_krw": 18860839,
+      "credit_kosdaq_million_krw": 5985266
+    },
+    {
+      "date": "2026-12-09",
+      "deposit_million_krw": 90307982,
+      "credit_million_krw": 24907200,
+      "credit_kospi_million_krw": 18910645,
+      "credit_kosdaq_million_krw": 5996555
+    },
+    {
+      "date": "2026-12-10",
+      "deposit_million_krw": 92315702,
+      "credit_million_krw": 24982051,
+      "credit_kospi_million_krw": 18968629,
+      "credit_kosdaq_million_krw": 6013422
     }
   ],
-  "note": "Official published balances, not real-time flows. Compare Npay on matching dates only; no synthetic data."
+  "note": "FreeSIS published balances only. Joint dates, no estimates.",
+  "credit_source_url": "https://freesis.kofia.or.kr/stat/FreeSIS.do?parentDivId=MSIS10000000000000&serviceId=STATSCU0100000070"
 }
