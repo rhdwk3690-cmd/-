@@ -20,7 +20,10 @@ def validate(row,now):
         raise ValueError('체결 날짜를 확인하세요.')
     if time(6)<stamp.time()<time(18):raise ValueError('정규장 시세는 적용할 수 없습니다.')
     start=stamp.date() if stamp.hour>=18 else stamp.date()-timedelta(days=1)
-    if start.weekday()>4 or expiry<start.strftime('%Y%m'):raise ValueError('야간 개장일 또는 만기월을 확인하세요.')
+    # Second Thursday is an upper bound. Holiday adjustments may move expiry earlier.
+    first=datetime.strptime(expiry+'01','%Y%m%d').date()
+    last=first+timedelta(days=7+(3-first.weekday())%7)
+    if start.weekday()>4 or start>=last:raise ValueError('야간 개장일 또는 만기월을 확인하세요.')
     def value(key):
         try:
             raw=row[key].strip()

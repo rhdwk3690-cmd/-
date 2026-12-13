@@ -18,9 +18,11 @@ def current():
 
 def render():
     st.subheader('코스피200 야간선물')
-    if not configured():st.session_state.pop('night_private',None)
+    if not configured():
+        st.session_state.pop('night_private',None)
+        st.caption('KRX 실시간 자동 수신 미연결 · 야간 체결 CSV로 확인할 수 있습니다.')
 
-    @st.fragment(run_every=60 if configured() else None)
+    @st.fragment(run_every=60 if configured() or st.session_state.get("night_manual") else None)
     def quote():
         now=datetime.now(KST)
         if configured() and not st.session_state.get('night_manual'):
@@ -48,7 +50,7 @@ def render():
     a.link_button('KRX 파생상품 통계 ↗','https://data.krx.co.kr/contents/MDC/EASY/main/MDCEASY011.jsp',width='stretch')
     b.link_button('KRX 상품 명세 ↗','https://www.krx.co.kr/contents/OPN/01/01040201/OPN01040201.jsp',width='stretch')
     with st.expander('야간 체결 파일 연결'):
-        st.caption('KRX 실시간 자동 수신은 연결되지 않았습니다. 이용 권한이 있는 자료를 아래 서식으로 정리해 현재 세션에서만 확인하세요. 파일 출처는 직접 확인해야 합니다.')
+        st.caption('이용 권한이 있는 자료를 아래 서식으로 정리해 현재 세션에서만 확인하세요. 파일 출처와 휴장일, 만기 변경 일정은 직접 확인해야 합니다.')
         st.caption('한 결제월(YYYYMM), 한 야간 회차만 사용합니다. 체결시각은 실제 달력 날짜와 한국 시각(YYYY-MM-DD HH:MM:SS), 기준가격은 같은 월물의 직전 정산가입니다. 기준가격이 없으면 비워 두세요.')
         st.download_button('빈 CSV 양식','출처,시장구분,상품명,결제월,체결시각,체결가,기준가격\n'.encode('utf-8-sig'),'krx_night.csv','text/csv')
         st.caption('앞 세 열은 KRX, 야간, 코스피200선물 순으로 입력하세요. 정규장 가격과 스프레드는 제외합니다.')

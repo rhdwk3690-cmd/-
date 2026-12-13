@@ -50,6 +50,14 @@ class Night(TestCase):
         self.assertEqual(status(rows[0],self.now),'10분 초과 지연')
         self.assertEqual(status(rows[1],self.now),'최근 파일 체결')
         self.assertIn('종료',status(rows[-1],self.now+timedelta(hours=6)))
+    def test_expiration(self):
+        dec=self.line.replace('202703','202612')
+        prior=dec.replace('11 22','10 01')
+        self.assertEqual(parse((self.header+prior).encode(),self.now)[0]['month'],'202612')
+        for expired in (dec.replace('11 22','10 18'),dec):
+            with self.assertRaises(ValueError):
+                parse((self.header+expired).encode(),self.now)
+
     def test_reject(self):
         for a,b in [('야간','정규'),('22:10','15:10'),('500.25','500.21'),('500.25','nan'),('11 22','12 05'),('11 22','06 22'),('KRX','X'),('202703','202603')]:
             with self.assertRaises(ValueError):parse((self.header+self.line.replace(a,b)).encode(),self.now)
