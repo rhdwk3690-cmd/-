@@ -1,0 +1,39 @@
+name: Check sector coverage
+on:
+  push:
+    branches: [research/sector-flow-202612]
+    paths: ['.github/workflows/sector_coverage.yml']
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests
+      - run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from pulse import get, ROOT
+          import json
+          dates=sorted(json.loads((ROOT/'krx_indices.json').read_text()))
+          for market in ('kospi','kosdaq','krx'):
+              for d in dates[-2:][::-1]:
+                  try:
+                      rows=get(f'idx/{market}_dd_trd',d)
+                  except Exception as e:
+                      print(market,d,type(e).__name__)
+                      break
+                  print(market,d,len(rows))
+                  if rows:
+                      print('Fields',list(rows[0]))
+                      print('Names',[(x.get('IDX_CLSS'),x['IDX_NM']) for x in rows if x.get('ACC_TRDVAL') not in ('-',None,'')][:120])
+                      break
+          PY
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
