@@ -26,6 +26,8 @@ def test(name,app):
 if __name__=='__main__':
     yf.download=prices
     app=test('home',AppTest.from_file(str(Path.cwd()/'app.py'),default_timeout=60))
+    assert any('급락 위험 점검' in s.value for s in app.subheader)
+    assert any('위험 조건 CSV' in s.proto.label for s in app.get('download_button'))
     print('HOME', [w.value for w in app.warning],flush=True)
     app.button(key='miner_signal_refresh').click()
     test('refresh indices',app)
@@ -37,6 +39,14 @@ if __name__=='__main__':
         test(detail,app)
     for page in sorted(Path('pages').glob('[12]_*.py')):
         a=test(page.name,AppTest.from_file(str(page.resolve()),default_timeout=40))
+        if page.name.startswith('1_'):
+            assert any('야간 체결 CSV' in x.proto.label for x in a.get('file_uploader'))
+            from scripts.night_quote import parse,KST
+            from datetime import datetime
+            raw='출처,시장구분,상품명,결제월,체결시각,체결가,기준가격\nKRX,야간,코스피200선물,202703,2026-12-11 22:10:00,500.25,500.00'
+            a.session_state['night_manual']=parse(raw.encode(),datetime.now(KST))
+            test('night quote',a)
+            assert any(x.value=='500.25p' for x in a.metric)
         if page.name.startswith('2_계좌'):
             mdd=next(m.value for m in a.metric if 'MDD' in m.label)
             assert mdd=='-20.0%',mdd
@@ -66,9 +76,12 @@ if __name__=='__main__':
         screen.text_input(key='scan_query').set_value(screen.dataframe[-1].value['종목코드'].iloc[0])
         test('find ticker',screen)
         assert len(screen.dataframe[-1].value)==1
+        for k in ('scan_dual','scan_positive','scan_margin'):screen.checkbox(key=k).check()
+        test('combined filters',screen)
         screen.button(key='scan_reset').click()
         test('reset filters',screen)
         assert screen.text_input(key='scan_query').value==''
+        assert all(not screen.checkbox(key=k).value for k in ('scan_dual','scan_positive','scan_margin'))
         assert screen.selectbox(key='scan_view').value=='조건 충족'
     from dashboard_quality import combined,saved
     from market_regime import verified_adr20

@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path.cwd()))
 from krx_technicals import metrics
 import pandas as pd
 from stock_analysis_ui import dmi_snapshot
-from opportunity_ui import assemble,evaluate,BOTH,R60,GROWTH,VOL
+from opportunity_ui import assemble,evaluate,BOTH,R60,R20,GROWTH,VOL
 from dashboard_quality import saved
 
 def validate():
@@ -35,6 +35,14 @@ def validate():
     ok=view[view['판정']=='충족']
     assert (ok['ADX']>=20).all() and (ok[R60]>0).all() and (ok['+DI']>ok['-DI']).all()
     assert (ok['추세 자료']=='확인').all()
+    enhanced,checks=evaluate(frame,BOTH,R60,20,0,dual=True,absolute=True,margin=True)
+    selected=enhanced[enhanced['판정']=='충족']
+    assert checks[-1]==len(selected)<=len(ok)
+    assert (selected[[R20,R60,'20일 수익률(%)','이익률 QoQ(%p)','이익률 YoY(%p)']]>0).all().all()
+    missing_margin=frame.copy()
+    missing_margin['이익률 YoY(%p)']=float('nan')
+    assert not evaluate(missing_margin,GROWTH[-1],R20,0,0,margin=True)[1][-1]
+    print('PASS dual RS, earnings margins, positive price trend',len(selected))
     vol,c=evaluate(frame,GROWTH[-1],R60,0,3)
     assert (vol.loc[vol['판정']=='충족',VOL]<=3).all()
     equality=frame.copy()

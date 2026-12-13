@@ -220,17 +220,17 @@ def market_signal():
         tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
-        if len(states) == 2:
+        from market_watch_ui import render as render_watch
+        render_watch(quality_reports)
+        if len(states) == 2 and len({s['date'] for s in states.values()})==1:
             fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
             score = round(100 * fulfilled / 8)
             zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
                     '중립' if score <= 60 else '양호' if score <= 80 else '강세')
             desk.price_gauge(score,zone,fulfilled)
             st.caption('가격 추세는 두 지수의 이동평균 조건만 반영합니다. 시장 환경 판정에는 DD·FTD와 ADR20도 사용합니다.')
-            if len({s['date'] for s in states.values()}) != 1:
-                st.warning('두 지수의 데이터 기준일이 서로 달라 종합 점수 해석에 주의가 필요합니다.')
         else:
-            st.info('두 지수의 가격 자료가 모두 확보될 때만 시장 점수를 표시합니다.')
+            st.info('두 시장에 같은 기준일의 지수 종가가 있어야 가격 추세를 표시합니다.')
 
         try:
             from pulse_ui import show_risk

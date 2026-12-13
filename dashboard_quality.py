@@ -81,7 +81,11 @@ def quality_rows():
         add(label,max(hist,default=None),f'{feed} · {len(hist)}일')
     tech=saved('kr_top_technicals')
     count=sum(1 for r in tech.get('rows',{}).values() if 'issue' not in r)
-    add('종목 발굴',tech.get('date'),f'KRX · 90거래일 추세 산출 {count}개')
+    add('종목 발굴',tech.get('date'),f'90거래일 추세 산출 {count}개 · {tech.get("source","확인 대기")}')
+    if rows[-1]['상태']=='확인':
+        if set(tech.get('rows',{}))!={x.get('ticker') for x in rank.get('top200',[])} or tech.get('days')!=sorted(saved('krx_indices'))[-90:]:
+            rows[-1]['상태']='종목·거래일 불일치'
+        elif count<200:rows[-1]['상태']=f'추세 확인 {count}/200'
     try:
         import kofia_runtime
         kofia_runtime.check_if_needed(saved('krx_indices'))
@@ -89,6 +93,20 @@ def quality_rows():
     except (OSError, ValueError, KeyError, TypeError):
         k={}
     add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)
+    if rows[-1]['상태']=='확인' and k.get('latest_date')!=anchor:
+        rows[-1]['상태']='공표일 차이' if anchor and k['latest_date']<anchor else '기준일 다름'
+    if k is st.session_state.get('freesis_local'):rows[-1]['범위와 출처']+=' · 직접 입력'
+    from night_ui import current as night
+    from scripts.night_quote import status as quote_status, KST
+    quotes=night()
+    if quotes:
+        quote=quotes[-1]
+        mode='사용자 CSV' if st.session_state.get('night_manual') else '비공개 수신 파일'
+        add('코스피200 야간선물',quote['stamp'].date().isoformat(),mode+' · '+quote['stamp'].strftime('%H:%M:%S KST'),False)
+        rows[-1]['상태']=quote_status(quote,datetime.now(KST))
+    else:
+        add('코스피200 야간선물',None,'종합 상황판 · 실시간 자동 수신 미연결')
+        rows[-1]['상태']='파일 대기'
     dart=saved('kr_dart_quarters')
     codes={r.get('ticker') for r in rank.get('top200',[])}
     from scripts.report_period import eligible

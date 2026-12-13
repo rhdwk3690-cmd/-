@@ -8,4 +8,4 @@ openpyxl>=3.1
 matplotlib>=3.7
 pyarrow>=16
 # FreeSIS verification shares the Streamlit resource cache across dashboard views.
-# Daily snapshots can use the FSC Data Portal on an owner-only deployment.
+# Session-scoped night quotes and daily market diagnostics use native Streamlit fragments.

@@ -1,0 +1,58 @@
+from datetime import date,datetime,timedelta
+from unittest import TestCase,main
+from market_watch import evaluate
+from night_quote import KST,parse,status
+
+class Watch(TestCase):
+    def setUp(self):
+        self.today=date(2026,12,11)
+        days=[self.today-timedelta(days=n) for n in range(45)]
+        self.days=[d.isoformat() for d in days if d.weekday()<5][:25][::-1]
+        self.prices={d:{'KOSPI':[200-i,120,1000]} for i,d in enumerate(self.days)}
+        self.breadth={d:{'KOSPI':[210-i*4,190+i*4,5,20,100]} for i,d in enumerate(self.days)}
+        self.qa=dict(date=self.days[-1],status='verified',dd_count=4)
+
+    def run_watch(self):
+        return evaluate('KOSPI',self.prices,self.breadth,self.qa,self.days[-1],self.today)
+
+    def test_alerts(self):
+        self.assertEqual(self.run_watch()['level'],'경계')
+        self.prices[self.days[-1]]['KOSPI'][0]=160
+        self.assertEqual(self.run_watch()['level'],'급락 발생')
+        self.prices[self.days[-1]]['KOSPI'][0]=195
+        self.breadth[self.days[-1]]['KOSPI'][3]=23
+        self.assertIn('상승 쏠림',self.run_watch()['hits'])
+
+    def test_missing(self):
+        self.qa['status']='withheld'
+        with self.assertRaises(ValueError):self.run_watch()
+        self.qa['status']='verified'
+        self.breadth.pop(self.days[3])
+        with self.assertRaises(ValueError):self.run_watch()
+
+    def test_quiet(self):
+        for d in self.days:
+            self.prices[d]['KOSPI'][0]=200
+            self.breadth[d]['KOSPI']=[200,180,5,20,100]
+        self.qa['dd_count']=0
+        self.assertEqual(self.run_watch()['level'],'관찰')
+        self.today+=timedelta(days=5)
+        with self.assertRaises(ValueError):self.run_watch()
+
+class Night(TestCase):
+    header='출처,시장구분,상품명,결제월,체결시각,체결가,기준가격\n'
+    line='KRX,야간,코스피200선물,202703,2026-12-11 22:10:00,500.25,500.00\n'
+    now=datetime(2026,12,12,1,0,tzinfo=KST)
+    def test_session(self):
+        s=self.header+self.line+self.line.replace('11 22:10','12 00:59')
+        rows=parse(s.encode('cp949'),self.now)
+        self.assertEqual(len(rows),2)
+        self.assertEqual(status(rows[0],self.now),'10분 초과 지연')
+        self.assertEqual(status(rows[1],self.now),'최근 파일 체결')
+        self.assertIn('종료',status(rows[-1],self.now+timedelta(hours=6)))
+    def test_reject(self):
+        for a,b in [('야간','정규'),('22:10','15:10'),('500.25','500.21'),('500.25','nan'),('11 22','12 05'),('11 22','06 22'),('KRX','X'),('202703','202603')]:
+            with self.assertRaises(ValueError):parse((self.header+self.line.replace(a,b)).encode(),self.now)
+        for extra in [self.line,self.line.replace('22:10','22:12').replace('202703','202706')]:
+            with self.assertRaises(ValueError):parse((self.header+self.line+extra).encode(),self.now)
+if __name__=='__main__':main()

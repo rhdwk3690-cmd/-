@@ -52,6 +52,10 @@ def assemble(rank,idx,signals,dart):
               '실적 자료':{'ok':'확인','partial':'일부'}.get(report.get('status'),'미확인')}
         for k,f in zip(FIN,['revenue_yoy_pct','revenue_qoq_pct','op_yoy_pct','op_qoq_pct']):
             item[k]=report.get(f) if number(report.get(f)) else None
+        for label,field in [('영업이익률(%)','margin_pct'),('이익률 QoQ(%p)','margin_qoq_pp'),('이익률 YoY(%p)','margin_yoy_pp')]:
+            item[label]=report.get(field) if number(report.get(field)) else None
+        receipt=str(report.get('receipt') or '')
+        item['공시 원문']='https://dart.fss.or.kr/dsaf001/main.do?rcpNo='+receipt if receipt.isascii() and receipt.isdigit() and len(receipt)==14 else ''
         issue=t.get('issue')
         if not issue and (not all(number(t.get(k)) for k in TECH.values()) or t['atr']<=0
                           or abs(t['atr_pct']-100*t['atr']/stock['close'])>1e-6):
@@ -60,21 +64,24 @@ def assemble(rank,idx,signals,dart):
         for k,f in TECH.items(): item[k]=None if issue else t[f]
         result.append(item)
     frame=pd.DataFrame(result)
-    for key in FIN+list(TECH):
+    for key in FIN+list(TECH)+['영업이익률(%)','이익률 QoQ(%p)','이익률 YoY(%p)']:
         frame[key]=pd.to_numeric(frame[key],errors='coerce')
     frame.attrs["target_period"]=target
     return frame
 
 
-def evaluate(frame,mode,horizon,cutoff,cap):
+def evaluate(frame,mode,horizon,cutoff,cap,*,dual=False,absolute=False,margin=False):
     df=frame.copy()
     if mode==BOTH:
         earnings=df[FIN].gt(0).all(axis=1)
     elif mode==GROWTH[1]: earnings=df[FIN[-1]].gt(0)
     elif mode==GROWTH[2]: earnings=df['영업이익 전분기'].eq('흑자전환')
     else: earnings=pd.Series(True,index=df.index)
+    if margin:earnings &= df['이익률 QoQ(%p)'].gt(0) & df['이익률 YoY(%p)'].gt(0)
     valid=df['추세 자료'].eq('확인')
     rs=df[horizon].gt(0)
+    if dual:rs &= df[R20].gt(0) & df[R60].gt(0)
+    if absolute:rs &= df['20일 수익률(%)'].gt(0)
     di=df['+DI']>df['-DI']
     adx=df['ADX']>=cutoff
     risk=df[VOL].le(cap) if cap else valid
@@ -85,18 +92,25 @@ def evaluate(frame,mode,horizon,cutoff,cap):
         df.loc[passed & ~ok,'판정']=reason
         passed &= ok
         counts.append(int(passed.sum()))
+    if absolute:
+        df.loc[earnings & valid & ~df['20일 수익률(%)'].gt(0),'판정']='20일 수익률 0% 이하'
     if mode!=GROWTH[-1]:
         missing=df['실적 자료'].eq('미확인') | df['영업이익 전분기'].eq('미확인')
         if mode==BOTH:
             missing |= df['영업이익 전년 동기'].eq('미확인') | df[FIN[:2]].isna().any(axis=1)
         df.loc[~earnings,'판정']='실적 조건 미충족'
         df.loc[~earnings & missing,'판정']='실적 자료 부족'
+    if margin:
+        missing=df[['이익률 QoQ(%p)','이익률 YoY(%p)']].isna().any(axis=1)
+        improved=df[['이익률 QoQ(%p)','이익률 YoY(%p)']].gt(0).all(axis=1)
+        df.loc[~improved & ~missing & df['판정'].ne('실적 자료 부족'),'판정']='영업이익률 개선 미충족'
+        df.loc[missing,'판정']='영업이익률 자료 부족'
     return df,counts
 
 
 def reset_filters():
     st.session_state.update(scan_mode=BOTH,scan_market='전체',scan_rs=R60,scan_adx=20,scan_cap=0.,
-                            scan_query='',scan_view='조건 충족',scan_columns=False)
+                            scan_query='',scan_view='조건 충족',scan_columns=False,scan_dual=False,scan_positive=False,scan_margin=False)
 
 
 def render():
@@ -127,7 +141,13 @@ def render():
     cutoff=b.slider('ADX 최솟값',0,60,20,step=1,key='scan_adx')
     cap=c.slider('ATR 상한(%) · 0은 제한 없음',0.0,20.0,0.0,step=0.5,key='scan_cap')
     if market!='전체': data=data[data['시장']==market]
-    out,counts=evaluate(data,mode,horizon,cutoff,cap)
+    with filters.expander('추가 조건 · 이익률과 추세 지속성'):
+        margin=st.checkbox('영업이익률이 전분기·전년 동기보다 모두 개선',key='scan_margin')
+        dual=st.checkbox('20일·60일 모두 소속 시장 수익률 상회',key='scan_dual')
+        positive=st.checkbox('종목 자체의 20일 수익률도 양수',key='scan_positive')
+    active=[t for t,v in [('이익률 개선',margin),('20·60일 RS 동시 우위',dual),('20일 상승',positive)] if v]
+    if active:filters.caption('적용 중 · '+' · '.join(active))
+    out,counts=evaluate(data,mode,horizon,cutoff,cap,dual=dual,absolute=positive,margin=margin)
     filters.button('필터 초기화',key='scan_reset',icon=':material/restart_alt:',on_click=reset_filters)
     st.subheader('조건별 통과 종목')
     for col,title,v in zip(st.columns(4),['실적','시장 대비 우위','DI·ADX','최종 조건'],[counts[0],counts[2],counts[4],counts[5]]):
@@ -154,15 +174,22 @@ def render():
     cols=['종목명','종목코드','판정',horizon,'+DI','-DI','ADX',VOL,'ATR(원)','종가(원)','공시분기',*FIN]
     view=view[cols+[k for k in view.columns if k not in cols]]
     summary=['종목명','판정',horizon,'ADX',VOL,'+DI','-DI','영업이익 QoQ(%)','매출 QoQ(%)','종목코드']
+    if dual:summary.insert(3,R60 if horizon==R20 else R20)
+    if positive:summary.append('20일 수익률(%)')
+    if margin:summary.extend(['영업이익률(%)','이익률 QoQ(%p)','이익률 YoY(%p)'])
     detailed=st.checkbox('공시일·거래대금·수익률 등 전체 열 보기',key='scan_columns')
     st.dataframe((view if detailed else view[summary]).round(2),hide_index=True,width='stretch',column_config={'종목명':st.column_config.TextColumn('종목명',pinned=True)})
-    export=view.assign(실적조건=mode,RS기간=horizon,ADX하한=cutoff,ATR상한=cap or '제한 없음')
+    export=view.assign(추가조건=' · '.join(active) or '없음',실적조건=mode,RS기간=horizon,ADX하한=cutoff,ATR상한=cap or '제한 없음')
     st.download_button('현재 결과와 조건 CSV',export.round(4).to_csv(index=False).encode('utf-8-sig'),f'screen_{day}.csv','text/csv')
     st.subheader('한 종목 자세히 보기')
     options={f'{x["종목명"]} · {x["종목코드"]}':x for x in view.to_dict('records')}
     row=options[st.selectbox('종목',list(options),key='scan_detail')]
     st.write(f'{row["판정"]} · {row["시장"]} 거래대금 표본 · KRX 전체 순위 {row["거래대금 순위"]}위')
     st.caption(f'실적 {row["실적 자료"]} · {row["공시분기"] or "분기 미확인"} · {row["재무범위"]} · 공시일 {row["공시일"] or "미확인"} · 영업이익 전분기 {row["영업이익 전분기"]}')
+    if row['공시 원문']:st.link_button('DART 분기 실적 원문 ↗',row['공시 원문'])
+    if pd.notna(row['영업이익률(%)']):
+        delta=lambda key:f"{row[key]:+.2f}%p" if pd.notna(row[key]) else '미확인'
+        st.write(f"영업이익률 {row['영업이익률(%)']:.2f}% · 전분기 {delta('이익률 QoQ(%p)')} · 전년 동기 {delta('이익률 YoY(%p)')}")
     def pct(k):
         return f'{row[k]:+.2f}%' if pd.notna(row[k]) else '미확인'
     def op(k,status):
@@ -176,6 +203,7 @@ def render():
     ret=row[n+'일 수익률(%)']
     st.write(f'{n}거래일 수익률 {ret:+.2f}% · {row["시장"]} {ret-row[horizon]:+.2f}% · RS {row[horizon]:+.2f}%p')
     st.write(f'+DI {row["+DI"]:.2f} · −DI {row["-DI"]:.2f} · ADX {row["ADX"]:.2f} · ATR {row["ATR(원)"]:,.0f}원 ({row[VOL]:.2f}%)')
+    st.caption(f'상대수익률 · 20일 {row[R20]:+.2f}%p / 60일 {row[R60]:+.2f}%p')
     mult=st.slider('가정할 하락 폭 · ATR 배수',0.5,4.0,2.0,0.5,key='scan_mult')
     weight=st.slider('가정할 종목 비중(%)',1,100,10,key='scan_weight')
     loss=min(100.0,mult*row[VOL])

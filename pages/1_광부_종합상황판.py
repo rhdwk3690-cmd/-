@@ -347,39 +347,8 @@ if page == 'home':
                         f'market:{i}'
                     )
 
-    # NIGHT_FUTURES_PANEL_LICENSE_SAFE_CARD_V3
-    # TradingView explicitly forbids external embedding of KRX:K2I1!;
-    # never show a fake quote, an unrelated daytime quote, or a fabricated close.
-    st.markdown('#### 🌙 코스피200 야간선물')
-    night_cols = st.columns([1,1], gap='small')
-    with night_cols[0]:
-        st.markdown("""
-        <style>
-        a.miner-night-card {
-            display:flex; flex-direction:column; align-items:center;
-            justify-content:center; gap:7px;
-            min-height:106px; width:100%; padding:12px;
-            background:linear-gradient(145deg,#152a3c,#101c2b);
-            border:1px solid #35536a; border-radius:14px;
-            color:#eff6ff !important; text-decoration:none !important;
-            text-align:center;
-        }
-        a.miner-night-card:hover {background:#223e51;border-color:#7bd3eb}
-        .miner-night-card .name {font-size:13px;font-weight:800;color:#eff6ff}
-        .miner-night-card .quote {font-size:19px;font-weight:800;color:#eef5ff}
-        .miner-night-card .status {font-size:13px;color:#b4c8dc}
-        </style>
-        <a class="miner-night-card" href="https://kr.tradingview.com/symbols/KRX-K2I1%21/"
-           target="_blank" rel="noopener noreferrer" title="TradingView의 원본 종목 화면에서 확인">
-           <span class="name">🌙 코스피200 야간선물</span>
-           <span class="quote">시세 연동 대기</span>
-           <span class="status">18:00~06:00 · 원본 시세 보기 ↗</span>
-        </a>
-        """, unsafe_allow_html=True)
-    st.caption(
-        'KRX 야간선물 체결가의 외부 표시 권한이 아직 없어 수치를 표시하지 않습니다. '
-        '카드를 누르면 원본 시세 화면이 열립니다. 실시간 수신은 정식 API 연결 후 별도 구현합니다.'
-    )
+    from night_ui import render as render_night
+    render_night()
 
     st.caption(
         '미국 10년물(^TNX)은 Yahoo 원표기값입니다. '
