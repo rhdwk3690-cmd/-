@@ -1,76 +1,76 @@
 {
-  "collected_at_utc": "2026-12-11T14:54:24.348628+00:00",
-  "collected_at_kst": "2026-12-11T23:54:24.348628+09:00",
+  "collected_at_utc": "2026-12-14T11:32:21.562400+00:00",
+  "collected_at_kst": "2026-12-14T20:32:21.562400+09:00",
   "markets": {
     "KOSPI": {
       "ticker": "^KS11",
-      "price": 5064.31982,
-      "change_pct": -5.359,
-      "price_date": "2026-12-11",
+      "price": 5131.24023,
+      "change_pct": 1.321,
+      "price_date": "2026-12-14",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "KOSDAQ": {
       "ticker": "^KQ11",
-      "price": 707.88,
-      "change_pct": -3.53,
-      "price_date": "2026-12-11",
+      "price": 734.16998,
+      "change_pct": 3.714,
+      "price_date": "2026-12-14",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "S&P500": {
       "ticker": "^GSPC",
-      "price": 7052.45996,
-      "change_pct": 0.084,
+      "price": 7066.16992,
+      "change_pct": 0.278,
       "price_date": "2026-12-11",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "NASDAQ": {
       "ticker": "^IXIC",
-      "price": 23395.4707,
-      "change_pct": 0.262,
+      "price": 23587.96094,
+      "change_pct": 1.087,
       "price_date": "2026-12-11",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "USD/KRW": {
       "ticker": "KRW=X",
-      "price": 1326.68005,
-      "change_pct": 0.727,
-      "price_date": "2026-12-11",
+      "price": 1325.82996,
+      "change_pct": -0.006,
+      "price_date": "2026-12-14",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "WTI": {
       "ticker": "CL=F",
-      "price": 76.59,
-      "change_pct": -6.495,
-      "price_date": "2026-12-11",
+      "price": 78.28,
+      "change_pct": 1.399,
+      "price_date": "2026-12-14",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "BRENT": {
       "ticker": "BZ=F",
-      "price": 82.55,
-      "change_pct": -8.461,
-      "price_date": "2026-12-11",
+      "price": 85.83,
+      "change_pct": 1.25,
+      "price_date": "2026-12-14",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "US10Y": {
       "ticker": "^TNX",
-      "price": 4.881,
-      "change_pct": -0.974,
+      "price": 4.883,
+      "change_pct": -0.933,
       "price_date": "2026-12-11",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "VIX": {
       "ticker": "^VIX",
-      "price": 26.01,
-      "change_pct": -0.839,
-      "price_date": "2026-12-11",
+      "price": 23.55,
+      "change_pct": 1.29,
+      "price_date": "2026-12-14",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     }
