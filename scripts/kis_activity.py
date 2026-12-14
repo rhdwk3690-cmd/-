@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from math import isfinite
 import re
-from time import monotonic, sleep
+from time import monotonic
 
 from scripts.kis_quotes import KST, QUOTES, QuoteError, market_window
 
@@ -116,9 +116,6 @@ def request(feed,key,secret,kind,params,cont=''):
     path,tr=ROUTES[kind]
     with feed.lock:
         feed._auth(key,secret)
-        gap=getattr(feed,'next_extra',0)-monotonic()
-        if gap>0:sleep(min(gap,.4))
-        feed.next_extra=monotonic()+.38
         return feed._request(QUOTES+path,params=params,headers={
             'authorization':'Bearer '+feed.token,'appkey':key,'appsecret':secret,
             'tr_id':tr,'tr_cont':cont,'custtype':'P','content-type':'application/json; charset=utf-8'})
@@ -141,10 +138,7 @@ def fetch(call,kind,symbol,now,reference):
         raw=call(kind,dict(FID_COND_MRKT_DIV_CODE='J',FID_INPUT_ISCD=symbol))
         return flows(raw['output'],today),None
     if kind!='rank':raise ValueError('unsupported')
-    params=dict(FID_COND_MRKT_DIV_CODE='J',FID_COND_SCR_DIV_CODE='20171',FID_INPUT_ISCD='0000',
-                FID_DIV_CLS_CODE='0',FID_BLNG_CLS_CODE='3',FID_TRGT_CLS_CODE='111111111',
-                FID_TRGT_EXLS_CLS_CODE='0000001100',FID_INPUT_PRICE_1='',FID_INPUT_PRICE_2='',
-                FID_VOL_CNT='',FID_INPUT_DATE_1='')
+    params=rank_params()
     items=[]
     for page in range(7):
         raw=call(kind,params,'N' if page else '')
@@ -153,6 +147,15 @@ def fetch(call,kind,symbol,now,reference):
         items.extend(chunk)
         if len(items)>=200 or raw.get('_more')!='M':break
     rows=ranked(items)
+    return rows,leader_date(call,rows,today)
+
+def rank_params():
+    return dict(FID_COND_MRKT_DIV_CODE='J',FID_COND_SCR_DIV_CODE='20171',FID_INPUT_ISCD='0000',
+                FID_DIV_CLS_CODE='0',FID_BLNG_CLS_CODE='3',FID_TRGT_CLS_CODE='111111111',
+                FID_TRGT_EXLS_CLS_CODE='0000001100',FID_INPUT_PRICE_1='',FID_INPUT_PRICE_2='',
+                FID_VOL_CNT='',FID_INPUT_DATE_1='')
+
+def leader_date(call,rows,today):
     # A rank response carries no trading date. Verify the leader against a dated KRX bar.
     lead=rows[0]
     verified=None
@@ -165,4 +168,47 @@ def fetch(call,kind,symbol,now,reference):
             verified=d
     except (KeyError,TypeError,ValueError,QuoteError):
         pass
-    return rows,verified
+    return verified
+
+
+def expanded_rank(call,initial,day,now):
+    """Certify the closing top 200 by merging non-overlapping price intervals.
+    A full bucket may hide a stock above the cutoff. Subdivide it or fail closed.
+    """
+    if not day or market_window(now) or len(initial)!=30:
+        raise QuoteError('장 마감 후 1위 일봉이 일치할 때만 순위를 확장합니다.')
+    bounds=[0,10000,17500,28500,41000,65000,86000,130000,185000,320000,None]
+    buckets={}
+    start=monotonic()
+    def bucket(lo,hi):
+        if monotonic()-start>30:raise QuoteError('순위 확장 시간 초과')
+        params=rank_params()
+        params.update(FID_INPUT_PRICE_1=str(lo) if lo else '',FID_INPUT_PRICE_2=str(hi) if hi else '')
+        items=call('rank',params)['output']
+        if not isinstance(items,list) or not items:raise QuoteError('가격대별 순위 응답 부족')
+        rows=ranked(items)
+        if len(rows)!=len(items) or any(r['가격(원)']<lo or (hi and r['가격(원)']>hi) for r in rows):
+            raise QuoteError('가격대별 순위 범위 확인 대기')
+        buckets[lo,hi]=rows
+    for lo,hi in zip(bounds,bounds[1:]):
+        bucket(lo+1 if lo else 0,hi)
+    for split in range(5):
+        rows=sorted((r for b in buckets.values() for r in b),key=lambda r:-r['거래대금(원)'])
+        if len({r['종목코드'] for r in rows})!=len(rows) or len(rows)<200:
+            raise QuoteError('중복 또는 조회 종목 수 부족')
+        cutoff=rows[199]['거래대금(원)']
+        unresolved=[k for k,v in buckets.items() if len(v)>=30 and v[-1]['거래대금(원)']>=cutoff]
+        if not unresolved:break
+        if split>=4:raise QuoteError('200위 경계 순위 대조 대기')
+        lo,hi=unresolved[0]
+        prices=sorted(r['가격(원)'] for r in buckets.pop((lo,hi)))
+        mid=prices[len(prices)//2]
+        if mid==prices[-1]:raise QuoteError('동일 가격 순위 확인 대기')
+        bucket(lo,mid)
+        bucket(mid+1,hi)
+    # Reject mixed sessions or stale quotes, including the open during collection.
+    current=ranked(call('rank',rank_params())['output'])
+    if (current!=initial or rows[:30]!=initial or leader_date(call,current,now.date())!=day
+            or market_window(now+timedelta(seconds=monotonic()-start))):
+        raise QuoteError('수집 중 순위 변동 · 기본 순위만 표시합니다.')
+    return rows[:200]

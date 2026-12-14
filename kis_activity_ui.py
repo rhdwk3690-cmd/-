@@ -41,7 +41,7 @@ def read(kind,symbol=''):
         except Exception:
             error='한투 응답 형식·단위 확인 대기'
         if len(book)>280:book.pop(next(iter(book)))
-        book[cache]=(data,monotonic()+(90 if error else ttl),error)
+        book[cache]=(data,monotonic()+(65 if error else ttl),error)
         return data,error
 
 def table(rows,key,title):
@@ -55,6 +55,7 @@ def result(value):
     if issue:st.caption(issue+(' · 이전 수신값 표시' if data else ''))
     return data
 
+@st.fragment(run_every=90)
 def flows(code=None):
     if not granted(config()):return
     if code is not None:
@@ -64,7 +65,9 @@ def flows(code=None):
         st.markdown('**한투 · 일별 순매수**')
         history=[]
         for name in ([code] if code else MARKETS):
-            data=result(read('stock' if code else 'market',name))
+            value=read('stock' if code else 'market',name)
+            if value[1]:st.caption(f'{name} · {value[1]}'+(' · 이전 수신값 표시' if value[0] else ''))
+            data=value[0]
             if not data:continue
             rows,_,stamp=data
             top=rows[0]
@@ -78,6 +81,7 @@ def flows(code=None):
                 table(sorted(history,key=lambda x:x['기준일'],reverse=True),
                       'kis_net_'+(code or 'market'),'순매수 내역')
 
+@st.fragment(run_every=180)
 def funds():
     if not granted(config()):return
     with st.container(border=True):
@@ -93,12 +97,31 @@ def funds():
         with st.expander('예탁금·신용융자 내역 · 억원'):
             table(rows,'kis_funds','증시 자금')
 
+@st.cache_data(ttl=900,max_entries=3,show_spinner='장 마감 순위 확인 중 · 가격대별 거래대금을 대조합니다.')
+def _expand(version,day,rows,_cfg):
+    from scripts.kis_activity import expanded_rank
+    def call(*args):
+        return request(_feed(version),_cfg[0],_cfg[1],*args)
+    try:
+        return expanded_rank(call,rows,day,datetime.now(KST)),''
+    except QuoteError as exc:
+        return rows,str(exc)
+    except Exception:
+        return rows,'가격대별 순위 형식 확인 대기'
+
 @st.fragment(run_every=60)
 def ranking():
     if not granted(config()):return
-    data=result(read('rank'))
+    value=read('rank')
+    data=result(value)
     if not data:return
     rows,day,stamp=data
+    cfg=config()
+    now=datetime.now(KST)
+    if day and not value[1] and len(rows)==30 and not market_window(now) and not market_window(stamp):
+        rows,issue=_expand(cfg[-1],day,rows,cfg)
+        if issue:st.caption(issue)
+        elif len(rows)==200:st.caption('장 마감 후 가격대별 합산 · 전체 상위 30개와 200위 경계 대조')
     st.markdown(f'**한투 거래대금 상위 {len(rows)}개**')
     status=f'1위 일봉 대조 {day}' if day else '기준일 미확인 · 조회 시각과 거래일은 다를 수 있습니다'
     st.caption(f'{status} · {stamp:%m/%d %H:%M} 조회 · KRX 시장 · ETF·ETN 제외 요청')

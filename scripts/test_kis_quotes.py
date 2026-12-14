@@ -187,6 +187,27 @@ class Activity(unittest.TestCase):
         self.assertEqual(api.call_args_list[0].args[1]['FID_BLNG_CLS_CODE'],'3')
         with self.assertRaises(ValueError): ranked([row,row])
         with self.assertRaises(k.QuoteError): ranked([dict(row,acml_tr_pbmn='100')])
+    def test_expanded_ranking(self):
+        from scripts.kis_activity import expanded_rank,ranked
+        end=NOW.replace(hour=19)
+        base=[2500,11000,18000,29500,42000,67000,87000,133000,200000,325000]
+        items=[]
+        for i in range(400):
+            price=base[i%10]+i
+            vol=(1000000000-i*1000000)//price
+            items.append(dict(mksc_shrn_iscd=f'{i:06d}',hts_kor_isnm='가상',stck_prpr=price,
+                              acml_vol=vol,acml_tr_pbmn=price*vol))
+        def call(kind,p):
+            if kind=='bars':
+                return {'output2':[dict(stck_bsop_date='20261214',stck_clpr=2500,acml_tr_pbmn=1000000000)]}
+            low,high=int(p['FID_INPUT_PRICE_1'] or 0),int(p['FID_INPUT_PRICE_2'] or 10**9)
+            return {'output':[r for r in items if low<=r['stck_prpr']<=high][:30]}
+        initial=ranked(items[:30])
+        self.assertEqual(expanded_rank(call,initial,'2026-12-14',end),ranked(items))
+        for handler in (lambda *args:{'output':items[:30]},lambda *args:{'output':[]}):
+            with self.assertRaises(k.QuoteError):expanded_rank(handler,initial,'2026-12-14',end)
+        with self.assertRaises(k.QuoteError):expanded_rank(call,initial,'2026-12-14',NOW)
+        with self.assertRaises(k.QuoteError):expanded_rank(call,initial,'2026-12-11',end)
     def test_isolated_panels(self):
         from kis_activity_ui import _book
         _book.clear()

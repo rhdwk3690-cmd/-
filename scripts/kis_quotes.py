@@ -4,7 +4,7 @@ from datetime import datetime, time as daytime
 from hmac import compare_digest
 from math import isfinite
 from threading import Lock
-from time import monotonic
+from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 import requests
@@ -122,9 +122,15 @@ class Feed:
         self.expires = self.issue_after = self.retry_after = self.poll_after = 0
         self.last = None
         self.problem = ''
+        self.next_read = 0
 
     def _request(self, url, **kwargs):
         auth = url == HOST + '/oauth2/tokenP'
+        # Index and activity requests share a single lock and pacing clock.
+        if not auth:
+            gap = self.next_read-monotonic()
+            if gap>0: sleep(gap)
+            self.next_read = monotonic()+.68
         try:
             r = requests.request('POST' if auth else 'GET', url, **kwargs,
                                  timeout=(3, 5), allow_redirects=False)
