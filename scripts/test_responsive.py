@@ -1,5 +1,5 @@
 """Smoke-test desktop and phone layouts against the runner's local Streamlit server."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from shutil import which
 import re
 import subprocess
@@ -23,9 +23,14 @@ try:
             page.goto(url)
             page.locator('.desk-title').wait_for()
             page.get_by_role('tab',name='상세 분석',exact=True).first.wait_for()
-            assert page.locator('.st-key-desk_dock').is_visible()==(width<769)
-            assert page.locator('.st-key-desk_dock a').count()==5
-            assert page.locator('.st-key-dock_current').inner_text().strip().endswith('시장')
+            # Streamlit can mount the page links after the tab strip on a cold session.
+            dock=page.locator('.st-key-desk_dock')
+            expect(dock.locator('a')).to_have_count(5,timeout=15000)
+            expect(dock.locator('.st-key-dock_current')).to_have_text(re.compile(r'시장\s*$'),timeout=15000)
+            if width<769:
+                expect(dock).to_be_visible()
+            else:
+                expect(dock).to_be_hidden()
             assert not page.locator('[data-testid="stException"]').count()
             title=page.locator('.desk-title').bounding_box()
             menu=page.locator('.st-key-desk_menu').is_visible()
@@ -133,7 +138,6 @@ try:
         page.get_by_text('1개',exact=True).first.wait_for()
         page.locator('.st-key-top_jump button').click()
         page.locator('.st-key-miner_study_stock').wait_for()
-        from playwright.sync_api import expect
         expect(page.locator('.st-key-miner_study_stock input').first).to_have_value(re.compile(ticker))
         page.locator('[data-testid="stSidebarNavLink"]').filter(has_text='TOP 200').first.click()
         expect(field).to_have_value(ticker)

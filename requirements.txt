@@ -1,4 +1,4 @@
-# Terminal UI uses Streamlit horizontal containers, dialogs and native page links.
+# The nine dashboard views share native tabs, mobile page links and session-state filters.
 streamlit>=1.52,<2
 pandas>=2.0
 numpy>=1.24
