@@ -2,7 +2,7 @@ name: KRX account risk history
 on:
   workflow_dispatch:
   push:
-    branches: [main, review/account-defense-dec14]
+    branches: [main, review/account-defense-dec14, research/vol-cash-dec14]
     paths: ['.github/workflows/defense_history.yml','scripts/defense_history.py']
   workflow_run:
     workflows: ['KRX leadership snapshot']
@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/kr_defense.json
+          git add data/kr_defense.json data/kr_volstudy.json
           git diff --cached --quiet && exit 0
           git commit -m 'data: KRX derived opening and closing scenarios'
           git pull --rebase origin "$GITHUB_REF_NAME"
