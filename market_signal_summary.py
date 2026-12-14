@@ -17,11 +17,13 @@ KST=ZoneInfo('Asia/Seoul')
 def read_dated(path,status,minimum=1):
     try:
         if path=='data/kr_kofia_liquidity.json':
-            from kofia_runtime import for_view as current
+            from kofia_runtime import display as current
             j=current()
         else:
             j=json.loads((ROOT/path).read_text(encoding='utf-8'))
         h=j.get('history')
+        if path=='data/kr_kofia_liquidity.json' and j.get('status')=='kis_crosschecked':
+            status='kis_crosschecked'
         if j.get('status')!=status or not isinstance(h,list) or len(h)<minimum:
             return None
         dates=[r['date'] for r in h]
@@ -55,14 +57,14 @@ def show_price(datasets,states,oneil_market_state):
     st.caption('DD·FTD는 광부 자체 지수 가격·거래량 규칙. KRX 지수 일별 자료를 자체 분석하며 KRX·IBD 공식 신호가 아닙니다.')
 
 def show_official_liquidity():
-    st.markdown('**💰 공식 증시 자금 · 예탁금·신용융자**')
+    st.markdown('**💰 증시 자금 · 예탁금·신용융자**')
     obj=read_dated('data/kr_kofia_liquidity.json','official_source_validated',minimum=60)
     if obj is None or obj.get('unit')!='KRW_million':
         st.warning('금융투자협회 공식 검증 자료 미확보. 비공식 자료로 공식 잔고를 대신 표시하지 않습니다.')
         return
     h=obj['history'];last=h[-1]
     if not 0 <= (datetime.now(KST).date()-date.fromisoformat(last['date'])).days <= 5:
-        st.warning(f'금투협 {last["date"]} 기준 · 지연으로 현재 비교 보류')
+        st.warning(f'증시 자금 {last["date"]} 기준 · 지연으로 현재 비교 보류')
         return
     if any(type(last.get(k)) is not int or last[k]<=0 for k in ('deposit_million_krw','credit_million_krw')):
         st.warning('금투협 공식 금액 형식 검증 실패');return
@@ -72,7 +74,8 @@ def show_official_liquidity():
     a.metric('예탁금',f'{d:.2f}조')
     b.metric('신용융자',f'{c:.2f}조')
     z.metric('신용/예탁',f'{100*c/d:.2f}%')
-    st.caption(f"금투협 FreeSIS {obj['latest_date']} 기준 · 조원 단위 · 지수 가격 자료일과 다를 수 있음")
+    from kofia_runtime import source_label
+    st.caption(f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원 단위 · 지수 가격 자료일과 다를 수 있음")
     def osc(k):
         if len(h)<20:return None
         x=sum(r[k] for r in h[-5:])/5
@@ -91,7 +94,7 @@ def show_flows():
 
 def render_market_signal_integrity(states,datasets,oneil_market_state):
     st.divider()
-    st.markdown('### 🔎 시장신호 근거판 | 공식 자금·ADR·DD·FTD')
+    st.markdown('### 🔎 시장신호 근거판 | 증시 자금·ADR·DD·FTD')
     st.caption('여러 날짜·범위의 공개 원자료를 별도 표시합니다. 확인되지 않은 종합 매수·매도 점수는 만들지 않습니다.')
     left,right=st.columns(2)
     with left:

@@ -10,6 +10,7 @@ from scripts.kis_quotes import KST, QUOTES, QuoteError, market_window
 MARKETS={'코스피':('0001','KSP','KOSPI'), '코스닥':('1001','KSQ','KOSDAQ')}
 GROUPS={'외국인':'frgn','기관':'orgn','개인':'prsn'}
 ROUTES={
+    'indexbars': ('inquire-daily-indexchartprice','FHKUP03500100'),
     'market': ('inquire-investor-daily-by-market','FHPTJ04040000'),
     'funds': ('mktfunds','FHKST649100C0'),
     'stock': ('inquire-investor','FHKST01010900'),

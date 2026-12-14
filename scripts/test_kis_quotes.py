@@ -220,6 +220,35 @@ class Activity(unittest.TestCase):
             with self.assertRaises(k.QuoteError):expanded_rank(handler,initial,'2026-12-14',end)
         with self.assertRaises(k.QuoteError):expanded_rank(call,initial,'2026-12-14',NOW)
         with self.assertRaises(k.QuoteError):expanded_rank(call,initial,'2026-12-11',end)
+    def test_dated_close_and_independent_volume(self):
+        from close_preview_ui import extend
+        base={d:{m:[2500,2400,1000000] for m in ('KOSPI','KOSDAQ')} for d in CAL[:-1]}
+        data={m:[dict(stck_bsop_date=d.replace('-',''),bstp_nmix_prpr='2500',bstp_nmix_lwpr='2400',acml_vol='1000') for d in CAL] for m in ('KOSPI','KOSDAQ')}
+        merged=extend(base,data,CAL[-1])
+        self.assertEqual(merged[CAL[-1]]['KOSPI'][2],1000000)
+        self.assertNotIn(CAL[-1],base)
+        data['KOSDAQ'][-2]['acml_vol']='1200'
+        self.assertIsNone(extend(base,data,CAL[-1])[CAL[-1]]['KOSDAQ'][2])
+        data['KOSPI'][-2]['bstp_nmix_prpr']='2510'
+        with self.assertRaises(k.QuoteError):extend(base,data,CAL[-1])
+        with self.assertRaises(k.QuoteError):extend(base,{'KOSDAQ':data['KOSDAQ'][:-1]},CAL[-1])
+
+    def test_supplement_never_modifies_official_balances(self):
+        from kofia_runtime import supplement
+        from scripts.collect_kofia_liquidity import SOURCE
+        prev=CAL[-3]
+        base=dict(source=SOURCE,status='official_source_validated',unit='KRW_million',latest_date=prev,
+                  history=[dict(date=prev,deposit_million_krw=90000020,credit_million_krw=20000002)])
+        items=[{'기준일':d,'예탁금':900000,'신용융자':200000} for d in reversed(CAL[-3:])]
+        live=supplement(base,(items,None,NOW),CAL)
+        self.assertEqual(live['latest_date'],CAL[-1])
+        self.assertEqual(live['history'][-1]['deposit_million_krw'],90000000)
+        self.assertEqual(live['official_through'],prev)
+        self.assertEqual(len(base['history']),1)
+        self.assertIs(supplement(base,(items[::2],None,NOW),CAL),base)
+        items[-1]['예탁금']=800000
+        self.assertIs(supplement(base,(items,None,NOW),CAL),base)
+
     def test_isolated_panels(self):
         from kis_activity_ui import _book
         _book.clear()

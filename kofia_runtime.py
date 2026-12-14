@@ -51,7 +51,12 @@ def check_if_needed(sessions, manual=False):
     state=_state()
     try:
         saved=current()
-        prior=[day for day in sessions if day<datetime.now(KST).date().isoformat()]
+        # A delayed KRX file must not suppress checks for a later KOFIA release.
+        from datetime import timedelta
+        today=datetime.now(KST).date()
+        prev=today-timedelta(days=1)
+        while prev.weekday()>=5:prev-=timedelta(days=1)
+        prior=[prev.isoformat()]+[day for day in sessions if day<today.isoformat()]
         if not manual and prior and saved['latest_date']>=max(prior):return
         with state['lock']:
             if state['busy'] or time.monotonic()<state['next_check']:
@@ -78,3 +83,59 @@ def for_view():
     local=st.session_state.get('freesis_local')
     if local and local['latest_date']>verified['latest_date']:return local
     return verified
+
+
+def supplement(base, data, sessions):
+    """Return a view only. Never write broker-rounded values to FreeSIS history."""
+    from scripts.collect_kofia_liquidity import SOURCE
+    if (not data or base.get('status')!='official_source_validated'
+            or base.get('source')!=SOURCE or base.get('unit')!='KRW_million'):
+        return base
+    rows,_,stamp=data
+    end=base['latest_date']
+    if not rows or rows[0]['기준일']<=end or end!=base['history'][-1]['date']:return base
+    by_day={r['기준일']:r for r in rows}
+    if len(by_day)!=len(rows) or end not in by_day:return base
+    latest=rows[0]['기준일']
+    if latest!=max(by_day) or latest>stamp.date().isoformat():return base
+    if any(end<d<=latest and d not in by_day for d in sessions):return base
+    fields={'deposit_million_krw':'예탁금','credit_million_krw':'신용융자'}
+    def amounts(row):return {k:round(row[col]*100) for k,col in fields.items()}
+    # The final common row must agree, allowing a rounding difference of 1억.
+    if any(abs(base['history'][-1][k]-v)>100 for k,v in amounts(by_day[end]).items()):return base
+    appended=[]
+    before=datetime.fromisoformat(end)
+    for d in sorted(k for k in by_day if k>end):
+        current_day=datetime.fromisoformat(d)
+        values=amounts(by_day[d])
+        if current_day.weekday()>=5 or (current_day-before).days>7 or min(values.values())<=0:return base
+        appended.append(dict(date=d,**values))
+        before=current_day
+    history=base['history']+appended
+    return dict(source='FreeSIS + KIS',status='kis_crosschecked',unit='KRW_million',
+                history=history,latest_date=latest,official_through=end,
+                collected_at_kst=stamp.isoformat(),observations=len(history))
+
+
+def display(cached_only=False):
+    base=for_view()
+    try:
+        from kis_ui import granted,config
+        from kis_activity_ui import read,_book
+        from dashboard_quality import saved
+        cfg=config()
+        if not granted(cfg):return base
+        if cached_only:
+            book,_=_book(cfg[-1])
+            data=book.get(('funds',''),(None,))[0]
+        else:
+            data,_=read('funds')
+        return supplement(base,data,saved('krx_indices'))
+    except (ValueError,TypeError,KeyError,OSError,IndexError,ArithmeticError):
+        return base
+
+
+def source_label(obj):
+    if obj.get('status')=='kis_crosschecked':
+        return f"한투 일별 잔고 · {obj['official_through']}까지 금투협 FreeSIS · 이후 한투 억원 단위"
+    return '금융투자협회 FreeSIS'

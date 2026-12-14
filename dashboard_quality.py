@@ -101,10 +101,10 @@ def quality_rows():
     try:
         import kofia_runtime
         kofia_runtime.check_if_needed(saved('krx_indices'))
-        k=kofia_runtime.for_view()
+        k=kofia_runtime.display(cached_only=True)
     except (OSError, ValueError, KeyError, TypeError):
         k={}
-    add('예탁금·신용융자',k.get('latest_date'),'금융투자협회 FreeSIS',False,5)
+    add('예탁금·신용융자',k.get('latest_date'),kofia_runtime.source_label(k) if k else '금융투자협회 FreeSIS',False,5)
     if rows[-1]['상태']=='확인' and k.get('latest_date')!=anchor:
         rows[-1]['상태']='공표일 차이' if anchor and k['latest_date']<anchor else '기준일 다름'
     if k is st.session_state.get('freesis_local'):rows[-1]['범위와 출처']+=' · 직접 입력'

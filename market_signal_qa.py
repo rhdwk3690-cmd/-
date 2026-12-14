@@ -21,7 +21,7 @@ def _day(value):
     return None if value is None else pd.Timestamp(value).strftime('%Y-%m-%d')
 
 
-def assess_market_signal(frame, live_state_fn, *, now=None):
+def assess_market_signal(frame, live_state_fn, *, now=None, preview=False):
     """Check recent source coverage and independently replay the current market engine.
 
     Returns an explicit `verified` or `withheld` result; does not fabricate an
@@ -53,7 +53,8 @@ def assess_market_signal(frame, live_state_fn, *, now=None):
     answer['source']=source or '출처 정보 없음'
     answer['matched']=matched
     # Source guarantee is an important input assertion, not merely a nonzero-volume test.
-    if source not in {prefix+name for prefix in ('KRX Open API · ','금융위 공공데이터포털 · KRX 기존 이력 포함 · ') for name in ('KOSPI','KOSDAQ')} or type(matched) is not int or matched<MIN_CONSECUTIVE:
+    prefixes=('한투 일봉 잠정 · ',) if preview else ('KRX Open API · ','금융위 공공데이터포털 · KRX 기존 이력 포함 · ')
+    if source not in {prefix+name for prefix in prefixes for name in ('KOSPI','KOSDAQ')} or type(matched) is not int or matched<MIN_CONSECUTIVE:
         return hold('KRX 지수 거래량 80일 확보 미확인')
     recent=frame[['Close','Low','Volume']].tail(MIN_CONSECUTIVE).apply(pd.to_numeric,errors='coerce')
     if recent.isna().any().any() or not np.isfinite(recent.to_numpy(dtype=float)).all() or not (recent>0).all().all():

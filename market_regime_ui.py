@@ -15,7 +15,7 @@ KST=ZoneInfo('Asia/Seoul')
 def _json(path):
     try:
         if path=='data/kr_kofia_liquidity.json':
-            from kofia_runtime import for_view as current
+            from kofia_runtime import display as current
             return current()
         return json.loads((ROOT/path).read_text(encoding='utf-8'))
     except (OSError,ValueError,TypeError):
@@ -25,15 +25,16 @@ def _json(path):
 def _sources_info():
     """Additional independent evidence; NONE changes entry-environment result."""
     k=_json('data/kr_kofia_liquidity.json')
-    if k and k.get('status')=='official_source_validated' and k.get('unit')=='KRW_million' and len(k.get('history',[]))>=20:
+    from kofia_runtime import source_label
+    if k and k.get('status') in ('official_source_validated','kis_crosschecked') and k.get('unit')=='KRW_million' and len(k.get('history',[]))>=20:
         h=k['history'];x=h[-1]
         if isinstance(x.get('deposit_million_krw'),int) and isinstance(x.get('credit_million_krw'),int) and x['deposit_million_krw']>0:
             dep=x['deposit_million_krw']/1e6;cred=x['credit_million_krw']/1e6
             age=(datetime.now(KST).date()-datetime.fromisoformat(x['date']).date()).days
             if age<0 or age>5:
-                st.warning(f'금투협 공식 자료 기준일 {x["date"]} · 지연으로 비교 보류')
+                st.warning(f'증시 자금 자료 기준일 {x["date"]} · 지연으로 비교 보류')
             else:
-                st.caption(f'금투협 공식 증시 자금 **{x["date"]}** · 예탁금 {dep:.2f}조 · 신용 {cred:.2f}조 · 신용/예탁 {cred/dep*100:.1f}%')
+                st.caption(f'{source_label(k)} **{x["date"]}** · 예탁금 {dep:.2f}조 · 신용 {cred:.2f}조 · 신용/예탁 {cred/dep*100:.1f}%')
     from krx_market_ui import current
     from dashboard_quality import saved
     day=saved('kr_flow').get('date')

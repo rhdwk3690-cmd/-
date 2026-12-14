@@ -83,17 +83,23 @@ def flows(code=None):
 
 @st.fragment(run_every=180)
 def funds():
-    if not granted(config()):return
+    import kofia_runtime
+    try:
+        obj=kofia_runtime.display()
+        rows=[{'기준일':r['date'],'예탁금':r['deposit_million_krw']/100,'신용융자':r['credit_million_krw']/100,
+               '출처':'한투' if r['date']>obj.get('official_through',obj['latest_date']) else '금투협 FreeSIS'}
+              for r in reversed(obj['history'][-30:])]
+    except (OSError,KeyError,ValueError,TypeError):
+        st.caption('증시 자금 자료 확인 대기')
+        return
+    if not rows:return
     with st.container(border=True):
-        st.markdown('**한투 · 증시 자금**')
-        data=result(read('funds'))
-        if not data:return
-        rows,_,stamp=data
-        st.caption(f"{rows[0]['기준일']} 기준 · {stamp:%m/%d %H:%M} 조회 · 억원")
+        st.markdown('**증시 자금 · 투자자예탁금과 신용융자**')
+        st.caption(f"{rows[0]['기준일']} 기준 · {kofia_runtime.source_label(obj)} · 억원")
         for col,k in zip(st.columns(2),('예탁금','신용융자')):
             delta=f"{rows[0][k]-rows[1][k]:+,.1f}" if len(rows)>1 else None
             col.metric(k,f"{rows[0][k]:,.1f}",delta,delta_color='off')
-        st.caption('한투가 제공하는 금투협 자료 · 직전 게시일 대비 · FreeSIS 공통일로 단위 대조')
+        st.caption(f"신용융자 / 예탁금 {100*rows[0]['신용융자']/rows[0]['예탁금']:.2f}% · 직전 게시일 대비 · 지수와 발표 시점이 다릅니다.")
         with st.expander('예탁금·신용융자 내역 · 억원'):
             table(rows,'kis_funds','증시 자금')
 

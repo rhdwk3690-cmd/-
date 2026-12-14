@@ -197,6 +197,8 @@ def close_status(stamp):
     from dashboard_quality import saved
     if st.session_state.get('portal_snapshot'):
         return
+    from scripts.collect_signal_close import target_day
+    target = target_day(datetime.now(ZoneInfo('Asia/Seoul')))
     current = signal_stamp()
     if current and current != stamp:
         st.rerun()
@@ -205,8 +207,8 @@ def close_status(stamp):
             saved('kr_flow').get('date'))
     if not all(days) or len(set(days)) != 1:
         st.caption('자료 갱신 대기 · 지수, 시장 폭, TOP 200의 기준일을 확인 중입니다.')
-    elif now.weekday() < 5 and (now.hour, now.minute) >= (15,35) and days[0] < now.date().isoformat():
-        st.caption(f'KRX {days[0]} 기준 · 오늘 마감 자료 대기 중 (휴장일 포함) · 새 자료 자동 반영')
+    elif days[0] < target:
+        st.caption(f'KRX {days[0]} 기준 · {target} 마감 자료 대기 중 (휴장일 포함) · 새 자료 자동 반영')
     else:
         st.caption(f'KRX {days[0]} 기준 · 평일 15시 35분부터 마감 자료 확인 · 새 자료 자동 반영')
 
@@ -253,7 +255,15 @@ def market_signal():
         if quote_config:
             render_kis()
             if not st.session_state.get('portal_snapshot'):
-                st.markdown('**KRX 마감 분석**')
+                from close_preview_ui import render as show_close_preview
+                show_close_preview(signal_snapshot,oneil_market_state)
+                from dashboard_quality import saved
+                from scripts.collect_signal_close import target_day
+                close_day=max(saved('krx_indices'),default='—')
+                expected=target_day(datetime.now(KST))
+                st.markdown(f'**KRX 마감 분석 · {close_day}**')
+                if close_day < expected:
+                    st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
         # Clean market regime status: tap once to inspect verified evidence.
         try:
             from market_regime_ui import render_market_environment_compact
@@ -430,8 +440,6 @@ def market_signal():
             st.caption(f'{name} · 기준 {df.index[-1]:%Y-%m-%d} · KRX 일별시세')
 
     elif view == '증시 자금':
-        from kis_activity_ui import funds
-        funds()
         from kofia_liquidity_ui import render_kofia_liquidity
         render_kofia_liquidity()
 
