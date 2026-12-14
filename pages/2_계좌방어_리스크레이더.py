@@ -10,7 +10,6 @@ import streamlit as st
 import yfinance as yf
 
 from defense_ui import control, history, historical_prices, gap_table
-from dashboard_quality import saved
 
 st.caption('수동 입력 · 증권사 연동 없음 · 계좌번호와 인증정보는 입력하지 마세요. 금액과 비중은 현재 접속에서 계산합니다.')
 
@@ -46,19 +45,19 @@ def stock_catalog():
     for name, ticker in KNOWN.items():
         if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]\.(KS|KQ)', ticker):
             code_map.setdefault(ticker[:6], ticker)
-    for code,m in saved_catalog().items():
-        if m in ('KOSPI','KOSDAQ'):
-            ticker=code+('.KS' if m=='KOSPI' else '.KQ')
-            code_map.setdefault(code,ticker)
-    return catalog, code_map
-
-
-def saved_catalog():
-    path=Path(__file__).resolve().parents[1]/'data'/'kr_defense.json'
     try:
-        return json.loads(path.read_text(encoding='utf-8')).get('markets',{})
-    except (OSError,ValueError):
-        return {}
+        directory=file.parent
+        markets=json.loads((directory/'kr_defense.json').read_text(encoding='utf-8'))['markets']
+        names=json.loads((directory/'kr_themes.json').read_text(encoding='utf-8'))['names']
+        for code,m in markets.items():
+            if m in ('KOSPI','KOSDAQ'):
+                ticker=code+('.KS' if m=='KOSPI' else '.KQ')
+                code_map.setdefault(code,ticker)
+                if code in names:
+                    catalog.setdefault(normalize(names[code]),set()).add((names[code],ticker))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        pass
+    return catalog, code_map
 
 def resolve_stock(raw, catalog, code_map):
     raw = str(raw).strip()
@@ -99,14 +98,29 @@ def reset():
             del st.session_state[key]
 
 
+# An invalid intermediate weight must not erase the user's account/limit inputs.
+# Non-widget keys survive Streamlit widget cleanup on page switches.
+keep=('guard_equity','guard_peak','guard_loan','guard_daily','guard_dd',
+      'guard_gap','guard_semi','guard_session','guard_use_gap','guard_focus')
+prefs=st.session_state.setdefault('guard_prefs',{})
+for key in keep:
+    if key in st.session_state:
+        prefs[key]=st.session_state[key]
+    elif key in prefs:
+        st.session_state[key]=prefs[key]
+if 'guard_positions' not in st.session_state:
+    st.session_state['guard_initial']=st.session_state.get('guard_table',DEFAULT)
+
 with st.expander('보유 종목과 비중 입력', expanded=True):
     st.caption('네 종목과 25%씩은 예시입니다. 주식과 현금의 합계를 총자산 기준 100%로 입력하세요. 현금은 현금 또는 CASH를 입력하세요.')
     portfolio = st.data_editor(
-        DEFAULT, num_rows='dynamic', width='stretch', hide_index=True,
+        st.session_state['guard_initial'], num_rows='dynamic', width='stretch', hide_index=True,
         column_config={
             '종목': st.column_config.TextColumn('종목명 또는 티커', required=True),
             '비중(%)': st.column_config.NumberColumn('비중(%)', min_value=0.0, max_value=100.0, step=0.1),
         }, key='guard_positions')
+    st.session_state['guard_table']=portfolio.copy()
+    st.caption('같은 접속에서 메뉴를 이동해도 입력값을 유지합니다. 공용 기기에서는 사용 후 예시로 초기화하세요.')
     a,b=st.columns(2)
     a.button('예시로 초기화',key='reset_example',on_click=reset,width='stretch')
     refresh=b.button('시세 다시 읽기',width='stretch')
@@ -157,6 +171,10 @@ try:
     tickers = [t for t in df['티커'] if t != 'CASH']
     weights = df.set_index('티커')['비중(%)'].div(total)
     display = dict(zip(df['티커'], df['종목']))
+    if st.session_state.get('guard_tickers')!=tuple(tickers):
+        st.session_state.pop('guard_focus',None)
+        prefs.pop('guard_focus',None)
+        st.session_state['guard_tickers']=tuple(tickers)
     snapshot=None
     reason=''
     if tickers:

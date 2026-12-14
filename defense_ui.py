@@ -142,6 +142,7 @@ def cash_panel(weights,gross,loss,cap,worst):
         a.metric('현재 현금',f'{cash:.1%}')
         b.metric('시나리오 기준 추천',f'{target:.1%}')
         c.metric('추가 현금 환산액',money(extra))
+        st.caption('경고선을 지키기 위한 가정별 계산입니다. 실제 손실은 한도를 넘을 수 있습니다.')
         if extra>1e-8:
             st.write(f"현금 **+{(target-cash)*100:.1f}%p** 가정 시 손실 **{money(loss)} → {money(plan['after'])}**")
         else:

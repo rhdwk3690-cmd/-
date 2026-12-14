@@ -100,6 +100,19 @@ if __name__=='__main__':
             a.number_input(key='guard_peak').set_value(1160.)
             test('defense headroom',a)
             assert metric('경고선까지 허용 손실')=='14.00만원'
+            # Simulate editing one weight before editing its counterpart.
+            def edit_weights(changes):
+                a.session_state['guard_positions']={'edited_rows':changes,'added_rows':[],'deleted_rows':[]}
+                a.run()
+                assert not a.exception,a.exception
+            edit_weights({0:{'비중(%)':15.}})
+            assert any('비중 합계' in e.value for e in a.error),a.error
+            edit_weights({0:{'비중(%)':15.},1:{'비중(%)':35.}})
+            assert metric('경고선까지 허용 손실')=='14.00만원'
+            assert a.number_input(key='guard_loan').value==500
+            print('PASS defense weight editing',flush=True)
+            edit_weights({0:{'종목':'현금','비중(%)':100.},1:{'비중(%)':0.},2:{'비중(%)':0.},3:{'비중(%)':0.}})
+            assert any('현금 100%' in i.value for i in a.info),[e.value for e in a.error]
             a.button(key='reset_example').click()
             test('defense reset',a)
             assert metric('시나리오 기준 추천')=='56.6%'
