@@ -50,7 +50,6 @@ def dmi_snapshot(prices, period=14):
 
 
 def render():
-    st.caption('거래대금 TOP200에서 종목을 골라 수급·추세·상대강도와 공시 실적을 확인합니다.')
     from dashboard_quality import saved
     rank = saved('kr_flow')
     if rank.get('status') != 'verified' or not isinstance(rank.get('top200'),list):
@@ -81,59 +80,63 @@ def render():
     cols[0].metric(f'{origin} 거래대금',f"{row['traded_krw']/1e8:,.0f}억")
     cols[1].metric(f'{origin} 종가',f"{row['close']:,.0f}원")
     cols[2].metric('시장',market)
+    trend, statements, flows, compare=st.tabs(['추세·RS','실적','수급','종목 비교'])
     from flow_pages import load_top, get_snapshot
-    try:
-        frame,meta=load_top()
-        records,issue,flow=get_snapshot(frame,meta)
-        record=records.get(code) or {}
-        if not issue and meta['date']==asof and record.get('date')==asof:
-            st.markdown('#### 종목별 순매수')
-            st.caption(f"{flow['source']} · {asof} · NXT 제외")
-            for c,key,label in zip(st.columns(3),['foreign_net_krw','institution_net_krw','individual_net_krw'],['외국인','기관','개인']):
-                v=record.get(key)
-                c.metric(label,f'{v/1e8:+,.1f}억' if type(v) is int else '자료 없음')
-        else:
-            st.info('이 종목의 동일 기준일 수급이 없습니다. TOP 200에서 KRX CSV를 적용하면 이 화면에 연동됩니다.')
-    except (OSError,ValueError,TypeError,KeyError):
-        st.caption('수급 파일 검증 보류')
-    st.markdown('#### 추세 · 상대강도 (일봉)')
-    try:
-        stock = history(symbol)
-        index = history(benchmark)
-        cutoff=pd.Timestamp(asof)
-        common_dates=stock.index.intersection(index.index)
-        common_dates=common_dates[common_dates<=cutoff]
-        if len(common_dates)<61:
-            raise ValueError('기준일 이전 공통 거래일이 부족합니다.')
-        end=common_dates[-1]
-        stock=stock.loc[:end]
-        index=index.loc[:end]
-        if end!=cutoff:
-            st.warning(f'가격·지수 공통 종가 {end:%Y-%m-%d} 기준 · TOP200 거래일과 다릅니다.')
-        dmi = dmi_snapshot(stock)
-        st.caption(f'가격일 {stock.index[-1]:%Y-%m-%d} · 지수일 {index.index[-1]:%Y-%m-%d} · 출처 Yahoo Finance (지연 가능)')
-        cols=st.columns(4)
-        cols[0].metric('+DI',f"{dmi['plus_di']:.1f}")
-        cols[1].metric('-DI',f"{dmi['minus_di']:.1f}")
-        cols[2].metric('ADX',f"{dmi['adx']:.1f}")
-        cols[3].metric('ATR / 주가',f"{dmi['atr_pct']:.2f}%")
-        common = stock['Close'].to_frame('stock').join(index['Close'].to_frame('index'),how='inner').dropna()
-        if len(common)>=61 and common.index[-61:].equals(index.index[-61:]):
-            dstock = common['stock'].iloc[-1]/common['stock'].iloc[-61]-1
-            dindex = common['index'].iloc[-1]/common['index'].iloc[-61]-1
-            st.metric('60거래일 상대수익률(RS)',f'{(dstock-dindex)*100:+.2f}%p')
-            st.caption('RS = 종목 60거래일 수익률 − 비교지수 60거래일 수익률. DI/ADX와 결합해도 매수 신호로 검증된 것은 아닙니다.')
-        else:
-            st.info('RS 비교를 위한 공통 거래일이 부족합니다.')
-        st.line_chart(stock['Close'].tail(120),height=250)
-    except (ValueError, KeyError, TypeError) as exc:
-        st.warning(f'추세 데이터가 아직 준비되지 않았습니다: {exc}')
-    except Exception as exc:
-        st.warning(f'외부 가격 데이터 수집 오류: {type(exc).__name__}')
-    # MINER_DART_YOY_QOQ_STOCK_V1
+    with flows:
+        try:
+            frame,meta=load_top()
+            records,issue,flow=get_snapshot(frame,meta)
+            record=records.get(code) or {}
+            if not issue and meta['date']==asof and record.get('date')==asof:
+                st.markdown('#### 종목별 순매수')
+                st.caption(f"{flow['source']} · {asof} · NXT 제외")
+                for c,key,label in zip(st.columns(3),['foreign_net_krw','institution_net_krw','individual_net_krw'],['외국인','기관','개인']):
+                    v=record.get(key)
+                    c.metric(label,f'{v/1e8:+,.1f}억' if type(v) is int else '자료 없음')
+            else:
+                st.info('이 종목의 동일 기준일 수급이 없습니다. TOP 200에서 KRX CSV를 적용하면 이 화면에 연동됩니다.')
+        except (OSError,ValueError,TypeError,KeyError):
+            st.caption('수급 파일 검증 보류')
+    with trend:
+        st.markdown('#### 추세 · 상대강도 (일봉)')
+    # Render the local disclosures and comparisons before waiting for external quotes.
     from quarter_fundamentals_ui import render_stock_quarter
-    render_stock_quarter(code)
-
-    # MINER_TREND_COMPARISON_RS_DMI_ATR_V1
     from trend_candidates_ui import render_candidates
-    render_candidates()
+    with statements:
+        render_stock_quarter(code)
+    with compare:
+        render_candidates()
+    with trend, st.spinner('종목과 비교지수의 일봉을 조회하고 있습니다…'):
+        try:
+            stock = history(symbol)
+            index = history(benchmark)
+            cutoff=pd.Timestamp(asof)
+            common_dates=stock.index.intersection(index.index)
+            common_dates=common_dates[common_dates<=cutoff]
+            if len(common_dates)<61:
+                raise ValueError('기준일 이전 공통 거래일이 부족합니다.')
+            end=common_dates[-1]
+            stock=stock.loc[:end]
+            index=index.loc[:end]
+            if end!=cutoff:
+                st.warning(f'가격·지수 공통 종가 {end:%Y-%m-%d} 기준 · TOP200 거래일과 다릅니다.')
+            dmi = dmi_snapshot(stock)
+            st.caption(f'가격일 {stock.index[-1]:%Y-%m-%d} · 지수일 {index.index[-1]:%Y-%m-%d} · 출처 Yahoo Finance (지연 가능)')
+            cols=st.columns(4)
+            cols[0].metric('+DI',f"{dmi['plus_di']:.1f}")
+            cols[1].metric('-DI',f"{dmi['minus_di']:.1f}")
+            cols[2].metric('ADX',f"{dmi['adx']:.1f}")
+            cols[3].metric('ATR / 주가',f"{dmi['atr_pct']:.2f}%")
+            common = stock['Close'].to_frame('stock').join(index['Close'].to_frame('index'),how='inner').dropna()
+            if len(common)>=61 and common.index[-61:].equals(index.index[-61:]):
+                dstock = common['stock'].iloc[-1]/common['stock'].iloc[-61]-1
+                dindex = common['index'].iloc[-1]/common['index'].iloc[-61]-1
+                st.metric('60거래일 상대수익률(RS)',f'{(dstock-dindex)*100:+.2f}%p')
+                st.caption('RS = 종목 60거래일 수익률 − 비교지수 60거래일 수익률. DI/ADX와 결합해도 매수 신호로 검증된 것은 아닙니다.')
+            else:
+                st.info('RS 비교를 위한 공통 거래일이 부족합니다.')
+            st.line_chart(stock['Close'].tail(120),height=250)
+        except (ValueError, KeyError, TypeError) as exc:
+            st.warning(f'추세 데이터가 아직 준비되지 않았습니다: {exc}')
+        except Exception as exc:
+            st.warning(f'외부 가격 데이터 수집 오류: {type(exc).__name__}')

@@ -14,8 +14,10 @@ def sources(table):
     problems=table[table['상태']!='확인']
     st.caption('시세는 4일, 금투협은 5일을 넘기면 지연으로 표시합니다. 휴장일도 포함합니다. 공표일 차이와 파일 대기는 수집 오류와 구분합니다.')
     if len(problems):
-        for _,r in problems.iterrows():
-            st.write(f"**{r['자료']}**　{r['상태']} · {r['기준일']}")
+        st.write(f"**{len(table)}개 중 {len(table)-len(problems)}개 확인** · 점검할 자료 {len(problems)}개")
+        table=table.assign(_order=table['상태'].eq('확인')).sort_values('_order',kind='stable').drop(columns='_order')
+        for state, rows in problems.groupby('상태',sort=False):
+            st.write(f"**{state}**　"+' · '.join(rows['자료'].astype(str)))
     else:
         st.success('현재 점검 대상이 없습니다.')
     st.dataframe(table,hide_index=True,width='stretch')
@@ -30,6 +32,16 @@ def header(page, groups):
         n=int(table['상태'].ne('확인').sum())
     except (TypeError,KeyError,ValueError,AttributeError,OSError):
         table=None
+    # Use Streamlit links to retain the session (filters, in-memory portfolio).
+    shortcuts = ('시장 신호','TOP 200','종목분석','계좌 방어','전략 연구실')
+    links_by_title = {p.title:p for group in groups.values() for p in group}
+    with st.container(horizontal=True,key='desk_dock',gap=None):
+        for title, short in zip(shortcuts, ('시장','TOP 200','종목','방어','연구실')):
+            if title in links_by_title:
+                link=links_by_title[title]
+                key='dock_current' if page.title==title else None
+                with st.container(key=key):
+                    st.page_link(link,label=short,icon=link.icon,width='stretch')
     with st.container(horizontal=True,vertical_alignment='center',key='desk_head',gap='small'):
         with st.container(key='desk_menu',width='content'):
             with st.popover('메뉴',icon=':material/menu:'):
@@ -38,7 +50,9 @@ def header(page, groups):
                     for link in links:
                         st.page_link(link,label=link.title,icon=link.icon)
         with st.container(key='desk_title'):
-            st.html(f'<h1 class="desk-title">{escape(page.title)}</h1>')
+            group_name = next((g for g, items in groups.items() if any(p.title==page.title for p in items)), '')
+            st.html(f'<div class="desk-path">광부 투자터미널 <span>/</span> {escape(group_name)}</div>'
+                    f'<h1 class="desk-title">{escape(page.title)}</h1>')
         if page.title=='시장 신호':
             if st.button('',icon=':material/refresh:',key='miner_signal_refresh',help='저장된 KRX 지수 자료 다시 읽기'):
                 st.session_state['refresh_indices']=True
@@ -79,12 +93,11 @@ def index_card(name,s,frame,audit):
     short,long=s['short'],s['long']
     return f"""<section class="desk-index">
     <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{s['date']:%Y.%m.%d}</time></div>
-    <div class="desk-line {tone}">
-    <div><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
+    <div class="desk-line desk-quote {tone}">
+    <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
     {sparkline(frame)}</div>
-    <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b></span>
-    <span>장기 <b style="color:{long[1]}">{long[0]}</b></span>
-    <span>20일선 {s['ma20']:,.0f}</span><span>200일선 {s['ma200']:,.0f}</span></div>
+    <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
+    <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
     <div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div></section>"""
 
 

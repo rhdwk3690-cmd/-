@@ -296,12 +296,13 @@ if page == 'home':
         '실시간 확정 시세가 아닙니다'
     )
 
-    st.subheader(
-        '글로벌 주요 시장'
-    )
+    region=st.radio('시세 범위',['전체','국내·반도체','해외 지수·선물','환율·금리·원자재'],
+                    horizontal=True,key='overview_region',label_visibility='collapsed')
+    ranges={'전체':(0,4,8),'국내·반도체':(0,),'해외 지수·선물':(4,),'환율·금리·원자재':(8,)}
 
     # 4열 × 3행
-    for start in (0, 4, 8):
+    for start in ranges[region]:
+        st.subheader({0:'국내·반도체와 대만',4:'일본 지수·미국 선물',8:'환율·금리·변동성·유가'}[start])
         columns = st.columns(
             4,
             gap='small'
@@ -313,6 +314,8 @@ if page == 'home':
             name, ticker = MARKETS[i]
 
             with col:
+                loading=st.empty()
+                loading.caption(f'{name} 조회 중…')
                 try:
                     p = load(ticker)['Close']
 
@@ -337,7 +340,7 @@ if page == 'home':
                     )
                     ok = False
 
-                if st.button(
+                if loading.button(
                     label,
                     key=f'overview_tile_{i}',
                     disabled=not ok,

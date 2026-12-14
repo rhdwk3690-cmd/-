@@ -12,7 +12,7 @@ def csv(frame,label,name):
 
 def render(weights,loan):
     st.subheader('변동성에 따른 현금 비중 백테스트')
-    st.caption('연구용 · 위 추천 현금 비중에는 반영하지 않습니다. 현재 종목과 비중으로 과거의 급락과 반등을 비교합니다.')
+    st.caption('연구용 · 현재 구성으로 과거의 급락과 반등을 비교합니다. 계좌 방어의 추천 현금 비중에는 반영하지 않습니다.')
     if loan:
         st.warning('이 비교는 차입과 이자를 제외한 총자산 기준입니다. 실제 순자산 손실과 다릅니다.')
     try:
@@ -49,8 +49,7 @@ def render(weights,loan):
     report.columns=['수익률(%)','최대 낙폭(%)','평균 현금(%)','반등 참여율(%)','80% 미달(회)','반등 중 비수익(회)',
                     '하루 3% 이상 손실(일)','최악 하루(%)','최악 시가(%)','연환산 변동성(%)','누적 매매금액 비율(%)']
     report=report.rename_axis('전략').reset_index()
-    st.dataframe(report,hide_index=True,width='stretch')
-    st.caption('¹ 평균 현금 고정은 선택한 방식의 사후 평균 현금으로 매일 시가에 맞춘 비교용 기준입니다. 사전에 알 수 없는 값입니다.')
+    st.subheader('보유 전략과 비교')
     plot=st.radio('비교 그래프',['누적 수익률','고점 대비 낙폭','시가 조절 후 현금'],horizontal=True,key='vol_chart')
     field={'누적 수익률':'nav','고점 대비 낙폭':'dd','시가 조절 후 현금':'cash'}[plot]
     chart=pd.DataFrame({k:paths[k][field] for k in [HOLD,FIX,focus,MATCH]})
@@ -61,6 +60,8 @@ def render(weights,loan):
         chart=chart.sort_index()
     chart.index.name='거래일'
     st.line_chart((100*chart).round(3),height=275,y_label='%',color=['#87acff','#ffcf90','#67e4c3','#d4a5fe'])
+    st.caption('¹ 평균 현금 고정은 선택한 방식의 사후 평균 현금으로 매일 시가에 맞춘 비교용 기준입니다. 사전에 알 수 없는 값입니다.')
+    st.dataframe(report,hide_index=True,width='stretch',column_config={'전략':st.column_config.TextColumn('전략',pinned=True)})
     with st.expander('급락일과 반등별 성과'):
         if events.empty:
             st.caption('관찰이 끝난 하락 구간이 없습니다.')

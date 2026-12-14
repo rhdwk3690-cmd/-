@@ -108,16 +108,20 @@ def prepare():
     except (ValueError, KeyError, OSError, json.JSONDecodeError) as exc:
         st.error(f'원자료 오류: {exc}')
         return None
-    st.caption(f'거래대금 기준일 **{meta["date"]}** · {meta.get("source", "출처 미확인")} · 확정 종가')
+    source=meta.get('source','출처 미확인')
+    st.caption(f'**{meta["date"]}** 종가 · {source.split(" (")[0]} · 거래대금 순위')
     # A successful pipeline is not proof of same-day data freshness.
     try:
         days_behind=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(meta['date'])).days
         if days_behind>0 and not recent_weekend(datetime.now(ZoneInfo('Asia/Seoul')).date(),date.fromisoformat(meta['date'])):
-            st.warning(f'TOP200 거래대금은 {meta["date"]} 원자료 기준 ({days_behind}일 전). 당일 수급으로 오인하지 마세요. KRX 최신 공시 데이터와 혼합하지 않습니다.')
+            st.warning(f'{days_behind}일 전 거래대금입니다. 당일 수급과 구분하세요.')
     except (KeyError,TypeError,ValueError):
         st.warning('TOP200 자료 기준일 확인 실패')
     if issue:
-        st.warning(issue)
+        if issue.startswith('KRX 종목별 순매수 CSV'):
+            st.caption('수급 미연결 · ‘수급 연결’에서 외국인·기관 CSV를 적용하세요.')
+        else:
+            st.warning(issue)
     elif flow:
         st.caption(f'수급 기준일 **{flow["date"]}** · {flow.get("source", "출처 미확인")} · 수집시각 {flow.get("collected_at_kst", "-")}')
         st.caption(f'수급 확인 {flow.get("complete_codes", 0)}/200종목 · 미확인 {200 - flow.get("complete_codes", 0)}종목')
@@ -266,21 +270,27 @@ def cashflow():
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
+    market_view, sample_view, inputs=st.tabs(['시장 전체','TOP200 표본','자료 연결'])
     if day:
         from krx_connect_ui import connections
-        connections(saved('kr_flow'))
-        show_market_import(day)
-    if not show_market_values(day):
-        st.caption('시장 수급은 KRX 현물·선물 거래실적을 불러오면 표시됩니다.')
-    history=saved('pulse_breadth')
-    if history:
-        values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
-        st.subheader('KRX 주식 거래대금 추이 · 억원')
-        st.caption('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.')
-        st.line_chart(values.set_index('기준일'))
-        st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
-    csv_panel()
-    with st.expander('TOP200 표본 수급 비교'):
+        with inputs:
+            connections(saved('kr_flow'))
+            show_market_import(day)
+    with market_view:
+        if not show_market_values(day):
+            st.caption('투자자별 순매수를 보려면 ‘자료 연결’에서 KRX 현물·선물 거래실적을 불러오세요.')
+        history=saved('pulse_breadth')
+        if history:
+            values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
+            st.subheader('KRX 주식 거래대금 추이 · 억원')
+            st.caption('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.')
+            chart=values.set_index('기준일')
+            chart.index=pd.to_datetime(chart.index)
+            st.line_chart(chart,color=['#84b5ff','#68e3c6'],height=285)
+            st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
+    with inputs:
+        csv_panel()
+    with sample_view:
         st.caption('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
         summary, flow, issue = _summary_data()
         if issue:
@@ -304,7 +314,8 @@ def cashflow():
 
 def show_unified_top200():
     """Combined traded-value ranking, independent of legacy maedong investor flow panel."""
-    with st.expander('KRX + NXT 통합 거래대금 순위', expanded=False):
+    with st.container():
+        st.subheader('KRX + NXT 통합 거래대금 순위')
         try:
             meta = _saved('kr_flow')
             info = meta.get('unified') or {}
@@ -360,24 +371,41 @@ def show_unified_top200():
                    '외국인·기관 종목별 순매수는 KRX 자료여서 통합 거래대금으로 나누어 수급강도를 계산하지 않습니다.')
 
 
+def _clear_top():
+    st.session_state.update(topmarket='전체',miner_top200_class='전체',miner_flow_sort='거래대금 순위',
+                            miner_top200_search='',earnings_screen='전체',top_columns='요약')
+
+
 def top200():
     """종목 발굴용 스크리너: 시장 오실레이터 반복 출력 없이 검색·필터·랭킹만."""
-    st.caption('KRX 거래대금 상위 200종목 · KRX와 NXT를 합친 순위는 별도로 확인할 수 있습니다.')
-    show_unified_top200()
-    csv_panel()
+    krx, combined, imports = st.tabs(['KRX 순위','KRX + NXT','수급 연결'])
+    with combined:
+        show_unified_top200()
+    with imports:
+        csv_panel()
+    with krx:
+        return _screen_top()
+
+
+def _screen_top():
     frame = prepare()
     if frame is None:
         return
 
-    a, b, c = st.columns(3)
+    with st.container(horizontal=True,vertical_alignment='bottom'):
+        term=st.text_input('종목명 또는 코드',placeholder='삼성전자, 005930',key='miner_top200_search').strip()
+        st.button('초기화',icon=':material/restart_alt:',key='top_reset',on_click=_clear_top)
+    keys=('topmarket','miner_top200_class','miner_flow_sort','earnings_screen')
+    active=[str(st.session_state[k]) for k in keys if st.session_state.get(k) not in (None,'전체','거래대금 순위')]
+    with st.expander('시장·수급·실적 필터 및 정렬'+('　·　'+' / '.join(active) if active else '')):
+        a, b, c = st.columns(3)
+        advanced = st.container()
     with a:
         market = st.selectbox('시장', ['전체', 'KOSPI', 'KOSDAQ'], key='topmarket')
     with b:
         classification = st.selectbox('수급 조건', ['전체', '동반 순매수', '동반 순매도', '혼조/보합', '미확인'], key='miner_top200_class')
     with c:
         sort_choice = st.selectbox('정렬', ['거래대금 순위', '합산 수급강도', '외국인 강도', '기관 강도', '외국인 순매수', '기관 순매수'], key='miner_flow_sort')
-    left,right=st.columns(2)
-    term = left.text_input('종목명 또는 코드',placeholder='삼성전자, 005930', key='miner_top200_search').strip()
     if market != '전체':
         frame = frame[frame['market'].eq(market)]
     # 0원은 실제 값으로 유지하고, 미수집 종목은 별도 필터로만 남긴다.
@@ -394,7 +422,7 @@ def top200():
     financials=get_financials() or {}
     statements=financials.get('rows',{})
     if financials:
-        st.caption(f"실적 비교 분기 {financials['target_period']} · 기준일까지 공시된 동일 분기만 적용")
+        advanced.caption(f"실적 비교 분기 {financials['target_period']} · 기준일까지 공시된 동일 분기만 적용")
     def report(row):
         rec=statements.get(row['ticker'],{})
         day=rec.get('filing_date')
@@ -406,7 +434,7 @@ def top200():
         frame[title]=reports.map(lambda rec:rec.get(field))
     frame['영업이익 YoY']=reports.map(lambda r:op_value(r,'yoy'))
     frame['영업이익 QoQ']=reports.map(lambda r:op_value(r,'qoq'))
-    scope=right.selectbox('최근 공시 실적 조건 · OpenDART',['전체','매출·영업이익 동반 증가','영업이익 전분기 증가','영업이익 흑자전환','비교 자료 부족'],key='earnings_screen')
+    scope=advanced.selectbox('최근 공시 실적 조건 · OpenDART',['전체','매출·영업이익 동반 증가','영업이익 전분기 증가','영업이익 흑자전환','비교 자료 부족'],key='earnings_screen')
     if scope!='전체':
         def match(rec):
             q=rec.get('op_qoq_pct')
@@ -418,15 +446,18 @@ def top200():
             if scope=='비교 자료 부족': return rec.get('status')!='ok'
             return all(x is not None and x>0 for x in (q,y,rev,annual))
         frame=frame.loc[reports.map(match).astype(bool)]
-    st.caption('동반 증가는 매출과 영업이익이 전년 동기·전분기 대비 모두 증가한 경우입니다. 흑자전환은 전분기 기준이며 누락 수치는 0으로 채우지 않습니다. 종목별 공시분기를 확인하세요.')
+    advanced.caption('동반 증가는 매출과 영업이익이 전년 동기·전분기 대비 모두 증가한 경우입니다. 흑자전환은 전분기 기준이며 누락 수치는 0으로 채우지 않습니다. 종목별 공시분기를 확인하세요.')
     n_matched = int(frame['확인상태'].eq('확인').sum())
     n_both_buy = int(frame['수급 분류'].eq('동반 순매수').sum())
     n_both_sell = int(frame['수급 분류'].eq('동반 순매도').sum())
-    c1, c2, c3 = st.columns(3)
-    c1.metric('현재 필터 종목', f'{len(frame)}개')
-    c2.metric('외국인·기관 동반 매수', f'{n_both_buy}개' if n_matched else '미확인')
-    c3.metric('동반 매도', f'{n_both_sell}개' if n_matched else '미확인')
-    st.caption(f'금액 확인 {n_matched}개 · 수급강도는 개별 종목 순매수 합계 ÷ 해당 종목 거래대금 × 100 (매매 신호 아님)')
+    if n_matched:
+        c1, c2, c3 = st.columns(3)
+        c1.metric('현재 필터 종목', f'{len(frame)}개')
+        c2.metric('외국인·기관 동반 매수', f'{n_both_buy}개')
+        c3.metric('동반 매도', f'{n_both_sell}개')
+        st.caption(f'금액 확인 {n_matched}개 · 수급강도는 개별 종목 순매수 합계 ÷ 해당 종목 거래대금 × 100 (매매 신호 아님)')
+    else:
+        st.write(f'검색 결과 **{len(frame)}개**　·　외국인·기관 수급 미확인')
 
     sort_col = {
         '합산 수급강도': '수급강도(%)',
@@ -441,6 +472,14 @@ def top200():
     cols = ['순위', 'name', 'ticker', 'market', 'close', '거래대금(억)', '거래대금 기준일', '공시분기','공시일','매출 YoY(%)','매출 QoQ(%)','영업이익 YoY','영업이익 QoQ','이익률 QoQ(%p)', '수급 기준일', '수급 출처', '확인상태',
             '외국인 순매수(억)', '기관 순매수(억)', '개인 순매수(억)', '수급 합계(억)', '외국인 강도(%)',
             '기관 강도(%)', '수급강도(%)', '수급 분류']
+    if frame.empty:
+        st.info('조건에 맞는 종목이 없습니다. 검색어나 필터를 바꿔 주세요.')
+        return
+    choices={row.ticker:f'{row.name} · {row.ticker}' for row in frame.itertuples(index=False)}
+    with st.container(horizontal=True,vertical_alignment='bottom'):
+        code=st.selectbox('검색 결과에서 종목 선택',list(choices),format_func=choices.get,key='top_pick')
+        if st.button('종목분석',key='top_jump',icon=':material/arrow_forward:'):
+            return code
     section=st.radio('표 구성',['요약','실적','수급','전체 열'],horizontal=True,key='top_columns')
     first=['순위','name']
     views={
@@ -453,5 +492,5 @@ def top200():
                  column_config={'name':st.column_config.TextColumn('종목명',pinned=True),'ticker':'종목코드',
                                 'market':'시장','close':st.column_config.NumberColumn('종가',format='localized')})
     st.download_button('필터 결과 전체 열 CSV', frame[cols].to_csv(index=False).encode('utf-8-sig'),
-                       'miner_flow_top200.csv', mime='text/csv', key='miner_top200_csv')
-    st.caption('표본 바깥 종목은 표시하지 않습니다. 상대강도(RS)·DI·ADX는 종목분석에서 확인하세요.')
+                       'miner_flow_top200.csv', mime='text/csv', key='miner_top200_csv',on_click='ignore')
+    st.caption('표와 다운로드에는 현재 필터를 적용합니다. CSV에는 전체 열을 담습니다.')

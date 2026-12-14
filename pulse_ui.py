@@ -121,8 +121,8 @@ def show_etf():
         return
     all_rows=daily(h)
     f,t='순설정 추정(억)','거래대금(억)'
-    q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500').strip()
-    exclude=st.checkbox('레버리지·인버스 제외',help='이름에 레버리지 또는 인버스가 들어간 ETF를 제외합니다.')
+    q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500',key='etf_query').strip()
+    exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude',help='이름에 레버리지 또는 인버스가 들어간 ETF를 제외합니다.')
     latest=all_rows[all_rows['기준일']==day].copy()
     if exclude:
         latest=latest[~latest['ETF'].str.contains('레버리지|인버스|leverage|inverse',case=False)]
@@ -148,7 +148,9 @@ def show_etf():
     fig.add_bar(x=g.index,y=g[f],name=f,marker_color=['#d97706' if v>=0 else '#3288cc' for v in g[f]])
     fig.add_scatter(x=g.index,y=g[t],name=t,yaxis='y2',line_color='#63e0ca',mode='lines+markers')
     fig.update_layout(yaxis_title='순설정 추정(억)',yaxis2=dict(overlaying='y',side='right',title='거래대금(억)',rangemode='tozero'),legend=dict(orientation='h',y=1.19),height=355,margin=dict(t=72,b=40,l=20,r=20),hovermode='x unified',xaxis_type='category')
-    st.plotly_chart(fig,use_container_width=True)
+    fig.update_xaxes(nticks=5,tickformat='%m.%d',tickangle=-30,automargin=True)
+    fig.update_layout(legend=dict(y=1.22,font_size=12),margin=dict(t=85,b=50,l=10,r=10))
+    st.plotly_chart(fig,width='stretch',config={'displayModeBar':False})
     dates=sorted(h)[1:]
     g=g.reindex(dates)
     for n in (5,20):
@@ -171,9 +173,11 @@ def show_etf():
             y.metric('거래대금 변화 · 5일 / 20일 − 1',f'{100*(short[t]/avg[t]-1):+.1f}%')
     else:
         st.caption(f'5일·20일 비교에 필요한 자료 {len(g)}/20일')
-    order=st.radio('순위',['순설정','순환매','거래대금','5일 누적','20일 누적'],horizontal=True)
+    order=st.radio('순위',['순설정','순환매','거래대금','5일 누적','20일 누적'],horizontal=True,key='etf_order')
     sort_col={'거래대금':t,'5일 누적':'5일 누적 순설정(억)','20일 누적':'20일 누적 순설정(억)'}.get(order,f)
     now=now.sort_values(sort_col,ascending=order=='순환매',na_position='last')
-    st.dataframe(now.round(2),hide_index=True,use_container_width=True)
+    visible=['ETF',sort_col]+[c for c in now if c not in ('ETF',sort_col)]
+    st.dataframe(now[visible].round(2),hide_index=True,width='stretch',
+                 column_config={'ETF':st.column_config.TextColumn('ETF',pinned=True,width='medium')})
     download(now,'etf_rank','기준일 순위 CSV')
     download(sub,'etf_history','기간 전체 CSV')

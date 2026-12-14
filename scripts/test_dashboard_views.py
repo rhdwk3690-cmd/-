@@ -133,14 +133,15 @@ if __name__=='__main__':
     for module,func in [('flow_pages','cashflow'),('pulse_ui','show_etf'),('flow_pages','top200'),('stock_analysis_ui','render'),('strategy_research_ui','render')]:
         a=test(module+'.'+func,AppTest.from_string(f'from {module} import {func}\n{func}()',default_timeout=45))
         if func=='top200':
-            assert any(m.value=='미확인' for m in a.metric)
+            assert any('외국인·기관 수급 미확인' in m.value for m in a.markdown)
+            assert not any('동반 매' in m.label for m in a.metric)
             a.selectbox(key='earnings_screen').select('매출·영업이익 동반 증가')
             test('earnings',a)
-            assert 0<len(a.dataframe[-1].value)<200
+            assert 0<len(next(d.value for d in a.dataframe if '순위' in d.value.columns))<200
             for name in ['실적','수급','전체 열']:
                 a.radio(key='top_columns').set_value(name)
                 test('TOP200 '+name,a)
-            assert '수급강도(%)' in a.dataframe[-1].value.columns
+            assert any('수급강도(%)' in d.value.columns and '순위' in d.value.columns for d in a.dataframe)
         if module=='pulse_ui' and a.metric:
             whole=a.metric[1].value
             a.text_input[0].set_value('반도체')

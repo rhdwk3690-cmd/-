@@ -228,21 +228,23 @@ def market_signal():
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
         from market_watch_ui import render as render_watch
         render_watch(quality_reports)
-        if len(states) == 2 and len({s['date'] for s in states.values()})==1:
-            fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
-            score = round(100 * fulfilled / 8)
-            zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
-                    '중립' if score <= 60 else '양호' if score <= 80 else '강세')
-            desk.price_gauge(score,zone,fulfilled)
-            st.caption('가격 추세는 두 지수의 이동평균 조건만 반영합니다. 시장 환경 판정에는 DD·FTD와 ADR20도 사용합니다.')
-        else:
-            st.info('두 시장에 같은 기준일의 지수 종가가 있어야 가격 추세를 표시합니다.')
+        overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])
+        with overview:
+            if len(states) == 2 and len({s['date'] for s in states.values()})==1:
+                fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
+                score = round(100 * fulfilled / 8)
+                zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
+                        '중립' if score <= 60 else '양호' if score <= 80 else '강세')
+                desk.price_gauge(score,zone,fulfilled)
+                st.caption('가격 추세는 두 지수의 이동평균 조건만 반영합니다. 시장 환경 판정에는 DD·FTD와 ADR20도 사용합니다.')
+            else:
+                st.info('두 시장에 같은 기준일의 지수 종가가 있어야 가격 추세를 표시합니다.')
 
-        try:
-            from pulse_ui import show_risk
-            show_risk(datasets)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            st.warning(f'시장 쏠림 판정 보류 · {exc}')
+            try:
+                from pulse_ui import show_risk
+                show_risk(datasets)
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                st.warning(f'시장 쏠림 판정 보류 · {exc}')
 
         def dd_summary(name):
             q = quality_reports.get(name)
@@ -256,41 +258,43 @@ def market_signal():
                 return '독립검증 보류'
             return f'{q["ftd"][5:].replace("-", "/")} 유효' if q['ftd'] else '유효 FTD 없음'
 
-        st.subheader('신호별 상세 분석')
-        kp = states.get('KOSPI'); kq = states.get('KOSDAQ')
-        cards = [
-            ('시장 체력','시장 체력',
-             f'20일 수익률  코스피 {kp["return20"]:+.1f}% / 코스닥 {kq["return20"]:+.1f}%' if kp and kq else '지수 모멘텀 자료 조회 대기'),
-            ('매도 압력','매도 압력 · DD',
-             f'최근 25거래일  코스피 {dd_summary("KOSPI")} / 코스닥 {dd_summary("KOSDAQ")}'),
-            ('반등 확인','반등 확인 · FTD',
-             f'코스피 {ftd_summary("KOSPI")} / 코스닥 {ftd_summary("KOSDAQ")}'),
-            ('증시 자금','증시 자금',
-             '예탁금 · 신용잔고 · 5/20일 오실레이터  |  일별 게시 자료'),
-            ('외국인·기관 수급','외국인·기관 수급',
-             '현물 · 코스피200 선물 · TOP200 표본  |  KRX CSV'),
-            ('추세 차트','시장 추세 변화',
-             '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
-        ]
-        for i in range(0, len(cards), 2):
-            left, right = st.columns(2, gap='small')
-            for col, (id_, title, description) in zip((left, right), cards[i:i+2]):
-                with col:
-                    if st.button(f'**{title}　↗**  \n{description}',
-                                 key=f'miner_card_{i}_{id_}', use_container_width=True):
-                        st.session_state.miner_signal_view = id_
-                        st.rerun()
-        from rotation_ui import buttons as rotation_buttons
-        rotation_buttons()
-        from sector_ui import buttons as sector_buttons
-        sector_buttons()
-        st.caption('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
-        try:
-            from market_signal_summary import render_market_signal_integrity
-            render_market_signal_integrity(states, datasets, oneil_market_state)
-        except Exception as exc:
-            st.warning('시장 근거판 표시 오류 · 위의 시장신호 요약은 계속 이용할 수 있습니다.')
-            st.caption(f'근거판 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
+        with details:
+            st.subheader('신호별 상세 분석')
+            kp = states.get('KOSPI'); kq = states.get('KOSDAQ')
+            cards = [
+                ('시장 체력','시장 체력',
+                 f'20일 수익률  코스피 {kp["return20"]:+.1f}% / 코스닥 {kq["return20"]:+.1f}%' if kp and kq else '지수 모멘텀 자료 조회 대기'),
+                ('매도 압력','매도 압력 · DD',
+                 f'최근 25거래일  코스피 {dd_summary("KOSPI")} / 코스닥 {dd_summary("KOSDAQ")}'),
+                ('반등 확인','반등 확인 · FTD',
+                 f'코스피 {ftd_summary("KOSPI")} / 코스닥 {ftd_summary("KOSDAQ")}'),
+                ('증시 자금','증시 자금',
+                 '예탁금 · 신용잔고 · 5/20일 오실레이터  |  일별 게시 자료'),
+                ('외국인·기관 수급','외국인·기관 수급',
+                 '현물 · 코스피200 선물 · TOP200 표본  |  KRX CSV'),
+                ('추세 차트','시장 추세 변화',
+                 '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
+            ]
+            for i in range(0, len(cards), 2):
+                left, right = st.columns(2, gap='small')
+                for col, (id_, title, description) in zip((left, right), cards[i:i+2]):
+                    with col:
+                        if st.button(f'**{title}　↗**  \n{description}',
+                                     key=f'miner_card_{i}_{id_}', use_container_width=True):
+                            st.session_state.miner_signal_view = id_
+                            st.rerun()
+            from rotation_ui import buttons as rotation_buttons
+            rotation_buttons()
+            from sector_ui import buttons as sector_buttons
+            sector_buttons()
+            st.caption('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
+        with sources:
+            try:
+                from market_signal_summary import render_market_signal_integrity
+                render_market_signal_integrity(states, datasets, oneil_market_state)
+            except Exception as exc:
+                st.warning('시장 근거판 표시 오류 · 위의 시장신호 요약은 계속 이용할 수 있습니다.')
+                st.caption(f'근거판 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
         return
 
     # 2) 위의 카드에서 진입하는 상세 화면: 기본 페이지에는 펼치지 않음
@@ -761,7 +765,14 @@ load_signal_data, signal_volume_ok, oneil_market_state = install_market_volume(
     load_signal_data, oneil_market_state
 )
 
-from flow_pages import cashflow as cashflow, top200 as top200
+from flow_pages import cashflow, top200 as render_top200
+
+def top200():
+    code=render_top200()
+    if code:
+        st.session_state['study_request']=code
+        st.switch_page(pages[6])
+
 
 pages=[
     st.Page(market_signal,title='시장 신호',icon=':material/monitoring:',default=True),
@@ -782,5 +793,18 @@ _sync_portal()
 from dashboard_quality import saved as _saved
 from krx_connect_ui import sync as _sync
 _sync(_saved('kr_flow'))
+if st.session_state.get('_last_section')!=nav.title:
+    if nav.title=='시장 신호':
+        st.session_state['miner_signal_view']='종합'
+    if nav.title=='종합 상황판':
+        st.session_state['miner_overview_page']='home'
+    st.session_state['_last_section']=nav.title
 desk.header(nav,groups)
+# Preserve screening context across the native page navigation.
+for _key in ('topmarket','miner_top200_search','miner_top200_class','miner_flow_sort',
+             'earnings_screen','top_columns','scan_mode','scan_market','scan_rs','scan_adx',
+             'scan_cap','scan_query','scan_view','scan_margin','scan_dual','scan_positive',
+             'scan_columns','etf_query','etf_exclude','etf_order'):
+    if _key in st.session_state:
+        st.session_state[_key] = st.session_state[_key]
 nav.run()

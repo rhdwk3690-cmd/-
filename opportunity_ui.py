@@ -116,7 +116,6 @@ def reset_filters():
 def render():
     from portal_ui import technical_panel
     technical_panel()
-    st.caption('KRX 거래대금 TOP200 · OpenDART 분기 실적 · 소속 시장 대비 상대수익률')
     try:
         prices=saved('kr_top_technicals')
         data=assemble(saved('kr_flow'),saved('krx_indices'),prices,saved('kr_dart_quarters'))
@@ -129,17 +128,19 @@ def render():
         st.warning('자료 확인이 필요합니다. '+str(exc)[:160])
         return
     status=data['실적 자료']
-    st.caption(f"비교 분기 {data.attrs['target_period']} · 확인 {status.eq('확인').sum()}개 · 일부 {status.eq('일부').sum()}개 · 미확인 {status.eq('미확인').sum()}개")
-    st.caption('실적 조건은 기준일까지 공시된 같은 분기의 수치만 사용합니다. 비교에 필요한 값이 없으면 제외합니다.')
-    st.caption(f'{day} 종가 · 추세 계산 가능 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
-    filters=st.container(border=True)
+    st.caption(f"OpenDART {data.attrs['target_period']} · 확인 {status.eq('확인').sum()}개 · 일부 {status.eq('일부').sum()}개 · 미확인 {status.eq('미확인').sum()}개")
+    st.caption(f'KRX {day} 종가 · 추세 확인 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
+    result_slot=st.container()
+    with st.expander('실적·상대강도·추세 조건 설정'):
+        filters=st.container()
     a,b=filters.columns([2,1])
     mode=a.selectbox('실적 조건',GROWTH,key='scan_mode')
     market=b.selectbox('대상 시장',['전체','KOSPI','KOSDAQ'],key='scan_market')
     a,b,c=filters.columns(3)
     horizon=a.selectbox('시장 대비 수익률 > 0',[R60,R20],key='scan_rs')
-    cutoff=b.slider('ADX 최솟값',0,60,20,step=1,key='scan_adx')
-    cap=c.slider('ATR 상한(%) · 0은 제한 없음',0.0,20.0,0.0,step=0.5,key='scan_cap')
+    st.session_state.setdefault('scan_adx',20)
+    cutoff=b.slider('ADX 최솟값',0,60,step=1,key='scan_adx')
+    cap=c.slider('ATR 상한(%) · 0은 제한 없음',0.0,20.0,step=0.5,key='scan_cap')
     if market!='전체': data=data[data['시장']==market]
     with filters.expander('추가 조건 · 이익률과 추세 지속성'):
         margin=st.checkbox('영업이익률이 전분기·전년 동기보다 모두 개선',key='scan_margin')
@@ -149,11 +150,15 @@ def render():
     if active:filters.caption('적용 중 · '+' · '.join(active))
     out,counts=evaluate(data,mode,horizon,cutoff,cap,dual=dual,absolute=positive,margin=margin)
     filters.button('필터 초기화',key='scan_reset',icon=':material/restart_alt:',on_click=reset_filters)
-    st.subheader('조건별 통과 종목')
-    for col,title,v in zip(st.columns(4),['실적','시장 대비 우위','DI·ADX','최종 조건'],[counts[0],counts[2],counts[4],counts[5]]):
-        col.metric(title,f'{v}개')
-    st.caption(f'대상 {len(out)}개 중 실적 단계 이후 추세 자료 보류 {counts[0]-counts[1]}개 · +DI > −DI 충족 {counts[3]}개 · 설정값은 연구용이며 매수 신호로 검증되지 않았습니다.')
+    with result_slot:
+        st.write(f'**{market}**　·　{mode}　·　{horizon} > 0　·　ADX ≥ {cutoff}'+(f'　·　ATR ≤ {cap:g}%' if cap else ''))
+        if active: st.caption('추가 조건　'+' · '.join(active))
+        st.subheader('조건별 통과 종목')
+        for col,title,v in zip(st.columns(4),['실적','시장 대비 우위','DI·ADX','최종 조건'],[counts[0],counts[2],counts[4],counts[5]]):
+            col.metric(title,f'{v}개')
+        st.caption(f'대상 {len(out)}개 중 실적 단계 이후 추세 자료 보류 {counts[0]-counts[1]}개 · +DI > −DI 충족 {counts[3]}개 · 설정값은 연구용이며 매수 신호로 검증되지 않았습니다.')
     with st.expander('판정 기준과 데이터 범위'):
+        st.caption('실적 조건은 기준일까지 공시된 같은 분기의 수치만 사용합니다. 비교에 필요한 값이 없으면 제외합니다.')
         st.write('동반 증가는 매출과 영업이익이 전년 동기와 전분기 대비 모두 증가한 경우입니다. 흑자전환은 전분기 기준입니다. 실적 조건 해제 시 미공시 종목도 포함합니다.')
         st.write('RS는 종목 수익률에서 같은 기간 코스피 또는 코스닥 수익률을 뺀 값입니다. 주가가 내려도 시장보다 덜 내리면 양수일 수 있습니다.')
         st.write('방향은 +DI와 −DI, 추세 강도는 ADX로 확인합니다. ATR은 일별 가격 변동폭을 나타내며 상한 필터는 ATR ÷ 종가 × 100을 사용합니다.')

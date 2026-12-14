@@ -16,6 +16,7 @@ def download(frame,label,filename):
 
 
 def control(weights,names,snapshot):
+    results=st.container(key='guard_results')
     st.subheader('손실 한도 점검')
     a,b=st.columns(2)
     eq=a.number_input('현재 순자산(만원)',min_value=1.,value=1000.,step=100.,key='guard_equity',
@@ -78,7 +79,13 @@ def control(weights,names,snapshot):
             st.warning('KRX 기준일이 4일 넘게 지났습니다. 과거 자료는 현금 비중 계산에서 제외했습니다.')
             worst=None
     if stocks:
-        cash_panel(weights,eq+loan,sim['loss'],cap,worst)
+        with results:
+            st.caption(f"입력 가정 · 일반 종목 −{gap}% · 선택 종목 −{sector}% · 장중 추가 −{session}% · 차입 {money(loan)}" if chosen else
+                       f"입력 가정 · 전체 주식 −{gap}% · 장중 추가 −{session}% · 차입 {money(loan)}")
+            if sim['net']<=0:
+                st.error('가정한 하락으로 순자산이 0 이하가 됩니다.')
+            st.write(f"경고선까지 **{money(cap)}**　·　가정 손실 **{money(sim['loss'])}**")
+            cash_panel(weights,eq+loan,sim['loss'],cap,worst)
     if sim['rows']:
         top=sim['rows'][0]
         st.subheader('종목별 손실 기여도')
@@ -122,9 +129,10 @@ def cash_panel(weights,gross,loss,cap,worst):
     cash=weights.get('CASH',0.)
     with st.container(border=True,key='guard_cash_box'):
         st.subheader('추천 현금 비중')
+        st.caption('손실 한도·하락률의 초기값은 예시입니다.')
         if worst:
             day,gap=worst
-            st.caption(f'현재 비중으로 다시 계산한 과거 최대 시가 손실 {money(gap)} · {day}')
+            st.caption(f'과거 최대 시가 손실 {money(gap)} · {day}')
             strict=st.toggle('과거 최대 갭 하락도 함께 적용',value=False,key='guard_use_gap')
             if strict:
                 loss=max(loss,gap)

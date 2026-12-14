@@ -63,7 +63,17 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
         states, quality_reports, read_adr()[0],
         today=datetime.now(KST).date())
     label=result['status']
-    with st.expander(f"시장 환경　**{label}**　·　판정 근거 보기",expanded=False):
+    from html import escape
+    metrics=''
+    if result['code']!='withheld':
+        metrics=(f'<div><small>전체 ADR20</small><b>{result["adr20"]["value"]:.1f}%</b></div>'
+                 f'<div><small>추세 조건</small><b>{result["price_flags"]} / 8</b></div>'
+                 f'<div><small>유효 FTD</small><b>{result["ftd_count"]} / 2</b></div>')
+    day=escape(str(result.get('date') or '기준일 확인 중'))
+    st.html(f'<section class="regime {result["code"]}">'
+            f'<div><small>시장 환경　·　{day}</small><strong>{escape(label)}</strong></div>'
+            f'<div class="regime-stats">{metrics}</div></section>')
+    with st.expander('시장 환경 판정 근거와 기준',expanded=result['code']=='withheld'):
         if result['code'] == 'withheld':
             st.warning('독립 검증이 통과되지 않아 시장 환경 판정을 보류합니다.')
             for why in result.get('reasons', []):
