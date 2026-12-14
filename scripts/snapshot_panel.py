@@ -24,7 +24,7 @@ def show_cloud_snapshot():
         rows=[]
         for name,v in obj.get('markets',{}).items():
             if v.get('status')=='daily_close':
-                rows.append({'시장':name,'종가':v['price'],'등락률(%)':v['change_pct'],'시세 기준일':v['price_date'],'출처':v['source']})
+                rows.append({'시장':name,'종가':v['price'],'등락률(%)':v['change_pct'],'시세 기준일':v['price_date'],'출처':v['source']+(' · 재조회 실패, 이전 값' if v.get('refresh_failed') else '')})
             else: rows.append({'시장':name,'종가':None,'등락률(%)':None,'시세 기준일':'수집 실패','출처':v.get('error','')})
         if rows: st.dataframe(pd.DataFrame(rows),hide_index=True,use_container_width=True)
         st.caption('종가 자료입니다. 수집 시각과 시장별 시세 기준일은 다를 수 있습니다.')

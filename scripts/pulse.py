@@ -54,7 +54,13 @@ def collect(name, fn, n):
     path=ROOT/('pulse_'+name+'.json')
     history=json.loads(path.read_text()) if path.exists() else {}
     anchor=date.fromisoformat(json.loads((ROOT/'kr_flow.json').read_text())['date'])
-    if (datetime.now(ZoneInfo('Asia/Seoul')).date()-anchor).days>6: raise ValueError('stale TOP200')
+    now=datetime.now(ZoneInfo('Asia/Seoul'))
+    if name=='etf':
+        from collect_signal_close import target_day
+        anchor=date.fromisoformat(target_day(now))
+    if not 0 <= (now.date()-anchor).days <= 6: raise ValueError('stale anchor')
+    if history and max(history)>anchor.isoformat(): return
+    print(name,'target',anchor,'latest',max(history,default=None))
     for lag in range(50):
         day=anchor-timedelta(days=lag)
         if day.weekday()>4: continue
@@ -62,7 +68,9 @@ def collect(name, fn, n):
         if key not in history:
             values=fn(key)
             if not values:
-                if lag==0: raise ValueError('empty anchor')
+                if lag==0:
+                    print('::warning::',name,key,'KRX 자료 대기 · 이전 자료 유지')
+                    if name!='etf': raise ValueError('empty anchor')
                 continue
             history[key]=values
             print(name,key,len(values),flush=True)
@@ -77,4 +85,10 @@ if __name__=='__main__':
             failures.append(name)
             print(f'::error::{name} {type(exc).__name__} {str(exc)[:120]}',flush=True)
 
+    # Diagnose independent releases without publishing a mixed-day signal.
+    from collect_signal_close import target_day
+    target=target_day(datetime.now(ZoneInfo('Asia/Seoul')))
+    if target not in json.loads((ROOT/'pulse_breadth.json').read_text()):
+        for api in ('sto/stk_bydd_trd','sto/ksq_bydd_trd','idx/kospi_dd_trd','idx/kosdaq_dd_trd'):
+            print('KRX',target,api,'rows',len(get(api,target)),flush=True)
     if failures: raise SystemExit('Collection incomplete: '+', '.join(failures))

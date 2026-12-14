@@ -1,9 +1,14 @@
 name: Collect market snapshot
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update_market.yml', 'scripts/collect_market.py']
   schedule:
     # KST 09:07-15:57, weekdays (UTC 00:07-06:57); 30-minute interval
     - cron: '7,37 0-6 * * 1-5'
+    - cron: '17 7,10,13 * * 1-5'
+    - cron: '17 22 * * 0-4'
 permissions:
   contents: write
 concurrency:
@@ -28,5 +33,6 @@ jobs:
           git add data/market_snapshot.json
           if ! git diff --cached --quiet; then
             git commit -m 'data: refresh market snapshot'
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
