@@ -153,5 +153,58 @@ class Quotes(unittest.TestCase):
             self.assertFalse(app.exception)
 
 
+class Activity(unittest.TestCase):
+    def test_market_dates_and_amounts(self):
+        from scripts.kis_activity import flows,fetch
+        day=NOW.date()
+        sample=dict(stck_bsop_date='20261214',bstp_nmix_prpr='2500',frgn_ntby_tr_pbmn='-198',
+                    prsn_ntby_tr_pbmn='103',orgn_ntby_tr_pbmn='95')
+        call=Mock(return_value={'output':[sample]})
+        rows,_=fetch(call,'market','코스닥',NOW,{'2026-12-14':{'KOSDAQ':[2500]}})
+        self.assertEqual(call.call_args.args[1]['FID_INPUT_ISCD_1'],'KSQ')
+        self.assertEqual(rows[0]['외국인'],-1.98)
+        for invalid in ([sample,sample],[dict(sample,stck_bsop_date='20261215')],
+                        [dict(sample,frgn_ntby_tr_pbmn='-')]):
+            with self.assertRaises(ValueError):flows(invalid,day,{})
+        with self.assertRaises(k.QuoteError):flows([sample],day,{'2026-12-14':700})
+        with self.assertRaises(ValueError):fetch(call,'stock','123&X',NOW,{})
+    def test_funds_crosscheck(self):
+        from scripts.kis_activity import balances
+        old=[dict(date=d,deposit_million_krw=80000134,credit_million_krw=20000300) for d in CAL[-4:]]
+        items=[dict(bsop_date=d.replace('-',''),cust_dpmn_amt='800001',crdt_loan_rmnd='20000300') for d in CAL[-4:]]
+        self.assertEqual(balances(items,NOW.date(),old)[0]['신용융자'],200003)
+        with self.assertRaises(k.QuoteError):balances(items,NOW.date(),old[:1])
+        with self.assertRaises(k.QuoteError):balances([dict(r,crdt_loan_rmnd='199900') for r in items],NOW.date(),old)
+    def test_rank_page_and_day(self):
+        from scripts.kis_activity import fetch,ranked
+        row=dict(mksc_shrn_iscd='000001',hts_kor_isnm='가상',stck_prpr='10000',acml_vol='100',acml_tr_pbmn='1000000')
+        api=Mock(side_effect=[{'output':[row],'_more':'M'},
+                               {'output':[dict(row,mksc_shrn_iscd='000002')]},
+                               {'output2':[dict(stck_bsop_date='20261211',acml_tr_pbmn='1000000',stck_clpr='10000')]}])
+        rows,day=fetch(api,'rank','',NOW,{})
+        self.assertEqual((len(rows),day),(2,'2026-12-11'))
+        self.assertEqual(api.call_args_list[1].args[-1],'N')
+        self.assertEqual(api.call_args_list[0].args[1]['FID_BLNG_CLS_CODE'],'3')
+        with self.assertRaises(ValueError): ranked([row,row])
+        with self.assertRaises(k.QuoteError): ranked([dict(row,acml_tr_pbmn='100')])
+    def test_isolated_panels(self):
+        from kis_activity_ui import _book
+        _book.clear()
+        sample=dict(stck_bsop_date='20261211',bstp_nmix_prpr='5064.32',frgn_ntby_tr_pbmn='-198',
+                    prsn_ntby_tr_pbmn='103',orgn_ntby_tr_pbmn='95')
+        src="from kis_activity_ui import flows\nflows()"
+        with patch('scripts.kis_activity.request',return_value={'output':[sample]}) as req:
+            a=AppTest.from_string(src)
+            a.run()
+            req.assert_not_called()
+            a.secrets['kis']={'app_key':'test-k', 'app_secret':'sample-private-string','public_quotes':True}
+            a.run()
+            self.assertFalse(a.exception)
+            self.assertTrue(a.metric)
+            self.assertNotIn('sample-private-string',str(a.main))
+            a.run()
+            self.assertEqual(req.call_count,2)
+
+
 if __name__=='__main__':
     unittest.main()

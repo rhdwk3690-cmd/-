@@ -132,6 +132,8 @@ class Feed:
             if not isinstance(body, dict):
                 raise ValueError
             if r.status_code == 200 and (auth or body.get('rt_cd') == '0'):
+                if url == QUOTES+'volume-rank':
+                    body['_more']=r.headers.get('tr_cont','')
                 return body
             code = body.get('msg_cd') or body.get('error_code')
             if code in ('EGW00133', 'EGW00201'):
@@ -140,7 +142,7 @@ class Feed:
                 self.token = None
             if auth:
                 raise QuoteError('한투 인증 대기 · 실전투자 키와 발급 간격을 확인하세요.')
-            raise QuoteError('한투 지수 조회 거절 · 서비스 신청과 시세 권한을 확인하세요.')
+            raise QuoteError('한투 시세 조회 거절 · 서비스 신청과 시세 권한을 확인하세요.')
         except requests.RequestException:
             raise QuoteError('한투 연결 지연 · 1분 후 재시도') from None
         except (ValueError, TypeError):

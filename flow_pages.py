@@ -266,7 +266,7 @@ def show_flow_signals(meta=None, market='ALL'):
 
 def cashflow():
     """시장 전체 자금 흐름을 우선 표시하고 TOP200은 표본 비교로만 제공."""
-    st.caption('시장 전체 집계와 TOP200 표본은 범위가 다릅니다. 종목별 수급은 별도로 불러온 KRX CSV 기준입니다.')
+    st.caption('시장 전체와 TOP200 표본의 집계 범위가 다릅니다. 표본 수급은 KRX CSV 기준입니다.')
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
@@ -277,8 +277,11 @@ def cashflow():
             connections(saved('kr_flow'))
             show_market_import(day)
     with market_view:
+        from kis_activity_ui import flows,funds
+        flows()
+        funds()
         if not show_market_values(day):
-            st.caption('투자자별 순매수를 보려면 ‘자료 연결’에서 KRX 현물·선물 거래실적을 불러오세요.')
+            st.caption('KRX 원자료로 대조하려면 ‘자료 연결’에서 현물·선물 거래실적을 불러오세요.')
         history=saved('pulse_breadth')
         if history:
             values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
@@ -378,7 +381,14 @@ def _clear_top():
 
 def top200():
     """종목 발굴용 스크리너: 시장 오실레이터 반복 출력 없이 검색·필터·랭킹만."""
-    krx, combined, imports = st.tabs(['KRX 순위','KRX + NXT','수급 연결'])
+    from kis_ui import granted,config
+    if granted(config()):
+        live,krx,combined,imports=st.tabs(['한투 순위','KRX 순위','KRX + NXT','수급 연결'])
+        with live:
+            from kis_activity_ui import ranking
+            ranking()
+    else:
+        krx, combined, imports = st.tabs(['KRX 순위','KRX + NXT','수급 연결'])
     with combined:
         show_unified_top200()
     with imports:

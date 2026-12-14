@@ -313,7 +313,7 @@ def market_signal():
                 ('증시 자금','증시 자금',
                  '예탁금 · 신용잔고 · 5/20일 오실레이터  |  일별 게시 자료'),
                 ('외국인·기관 수급','외국인·기관 수급',
-                 '현물 · 코스피200 선물 · TOP200 표본  |  KRX CSV'),
+                 '한투 일별 현물 · KRX 현물·선물 CSV'),
                 ('추세 차트','시장 추세 변화',
                  '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
             ]
@@ -430,10 +430,14 @@ def market_signal():
             st.caption(f'{name} · 기준 {df.index[-1]:%Y-%m-%d} · KRX 일별시세')
 
     elif view == '증시 자금':
+        from kis_activity_ui import funds
+        funds()
         from kofia_liquidity_ui import render_kofia_liquidity
         render_kofia_liquidity()
 
     elif view == '외국인·기관 수급':
+        from kis_activity_ui import flows as kis_flows
+        kis_flows()
         from dashboard_quality import saved
         from krx_market_ui import show_market_import,show_market_values
         from flow_pages import csv_panel,show_flow_signals

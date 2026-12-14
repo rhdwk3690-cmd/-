@@ -1,0 +1,168 @@
+"""Validated KIS public market data. Never request an account, order or balance."""
+from datetime import datetime, timedelta
+from decimal import Decimal
+from math import isfinite
+import re
+from time import monotonic, sleep
+
+from scripts.kis_quotes import KST, QUOTES, QuoteError, market_window
+
+MARKETS={'코스피':('0001','KSP','KOSPI'), '코스닥':('1001','KSQ','KOSDAQ')}
+GROUPS={'외국인':'frgn','기관':'orgn','개인':'prsn'}
+ROUTES={
+    'market': ('inquire-investor-daily-by-market','FHPTJ04040000'),
+    'funds': ('mktfunds','FHKST649100C0'),
+    'stock': ('inquire-investor','FHKST01010900'),
+    'rank': ('volume-rank','FHPST01710000'),
+    'bars': ('inquire-daily-itemchartprice','FHKST03010100'),
+}
+
+def amount(x):
+    s=str(x).strip()
+    if not re.fullmatch(r'[+-]?[0-9]{1,19}(?:\.0+)?',s):
+        raise ValueError('amount')
+    return int(Decimal(s))
+
+def trade_date(x,today):
+    s=str(x).strip()
+    if not re.fullmatch('[0-9]{8}',s): raise ValueError('date')
+    day=datetime.strptime(s,'%Y%m%d').date()
+    if day>today or day.weekday()>=5: raise ValueError('date')
+    return day.isoformat()
+
+def dated(items,today,field='stck_bsop_date'):
+    if not isinstance(items,list): raise ValueError('list')
+    seen=set()
+    for r in items:
+        if not isinstance(r,dict): raise ValueError('row')
+        if r.get(field) in ('','00000000',None): continue
+        day=trade_date(r[field],today)
+        if day in seen: raise ValueError('duplicate')
+        seen.add(day)
+        yield day,r
+
+def flows(items,today,indices=None):
+    result=[]
+    for day,r in dated(items,today):
+        if not any(r.get(x+'_ntby_tr_pbmn') not in ('',None) for x in GROUPS.values()):continue
+        raw=[amount(r[x+'_ntby_tr_pbmn']) for x in GROUPS.values()]
+        if not any(raw) and not any(str(r.get(x+'_ntby_qty','0')).strip() not in ('','0') for x in GROUPS.values()):
+            continue
+        if indices is not None:
+            # Market codes must agree with matching historical KRX index levels.
+            price=float(r['bstp_nmix_prpr'])
+            if not isfinite(price) or price<=0:raise ValueError('index')
+            if day in indices and abs(indices[day]-price)>.051:
+                raise QuoteError('시장별 지수 대조 대기')
+        else:
+            price=amount(r['stck_clpr'])
+            if price<=0:continue
+            # Cross-check million-won gross amounts against volume and closing price.
+            for x in GROUPS.values():
+                for side in ('shnu','seln'):
+                    qty=amount(r[x+'_'+side+'_vol'])
+                    cash=amount(r[x+'_'+side+'_tr_pbmn'])
+                    if min(qty,cash)<0:raise ValueError('gross')
+                    if cash>=10 and not 0.4*price*qty<=cash*1e6<=2.5*price*qty:
+                        raise QuoteError('종목 수급 금액 단위 확인 대기')
+        result.append({'기준일':day,**dict(zip(GROUPS,[a/100 for a in raw]))})
+    if not result:raise QuoteError('해당 거래일 수급 미게시')
+    return sorted(result,key=lambda r:r['기준일'],reverse=True)[:30]
+
+def balances(items,today,history):
+    # Resolve each field independently using matching official FreeSIS dates.
+    official={r['date']:r for r in history}
+    pairs=[]
+    for d,r in dated(items,today,'bsop_date'):
+        if any(r.get(x) in (None,'') for x in ('cust_dpmn_amt','crdt_loan_rmnd')):continue
+        a,b=amount(r['cust_dpmn_amt']),amount(r['crdt_loan_rmnd'])
+        if min(a,b)>0:pairs.append((d,a,b))
+    if not pairs:raise QuoteError('예탁금·신용융자 동시 공표 대기')
+    paired=sorted([row for row in pairs if row[0] in official],reverse=True)[:5]
+    if len(paired)<2:raise QuoteError('금투협과 대조할 공통 기준일 부족')
+    factors=[]
+    for i,k in enumerate(('deposit_million_krw','credit_million_krw'),1):
+        valid=[s for s in (1,.01,.0001,.00000001) if sum(
+            abs(row[i]*s-official[row[0]][k]/100)<=max(2.,official[row[0]][k]/100*.0001)
+            for row in paired)>=max(2,len(paired)-1)]
+        if len(valid)!=1:raise QuoteError('금투협 예탁금 단위 대조 대기' if i==1 else '금투협 신용잔고 단위 대조 대기')
+        factors.append(valid[0])
+    rows=[]
+    for day,a,b in sorted(pairs,reverse=True):
+        dep,credit=round(a*factors[0],2),round(b*factors[1],2)
+        if not 10000<dep<10000000 or not 1000<credit<5000000:raise ValueError('range')
+        rows.append({'기준일':day,'예탁금':dep,'신용융자':credit})
+    return rows[:30]
+
+def ranked(items):
+    out=[]
+    seen=set()
+    for r in items:
+        code=str(r['mksc_shrn_iscd']).strip()
+        if not re.fullmatch('[0-9]{4}[0-9A-Z][0-9]',code) or code in seen:raise ValueError('ticker')
+        name=str(r['hts_kor_isnm']).strip()
+        if not name or name[0] in '=+-@' or len(name)>70:raise ValueError('name')
+        price=amount(r['stck_prpr'])
+        value=amount(r['acml_tr_pbmn'])
+        vol=amount(r['acml_vol'])
+        if min(value,price,vol)<=0:continue
+        if not .4*price*vol<=value<=2.5*price*vol:raise QuoteError('거래대금 단위 확인 대기')
+        seen.add(code)
+        out.append({'종목코드':code,'종목명':name,'가격(원)':price,'거래대금(원)':value,'거래량(주)':vol})
+    if not out:raise QuoteError('거래대금 순위 응답 대기')
+    return sorted(out,key=lambda r:-r['거래대금(원)'])[:200]
+
+def request(feed,key,secret,kind,params,cont=''):
+    path,tr=ROUTES[kind]
+    with feed.lock:
+        feed._auth(key,secret)
+        gap=getattr(feed,'next_extra',0)-monotonic()
+        if gap>0:sleep(min(gap,.4))
+        feed.next_extra=monotonic()+.38
+        return feed._request(QUOTES+path,params=params,headers={
+            'authorization':'Bearer '+feed.token,'appkey':key,'appsecret':secret,
+            'tr_id':tr,'tr_cont':cont,'custtype':'P','content-type':'application/json; charset=utf-8'})
+
+def fetch(call,kind,symbol,now,reference):
+    today=now.date()
+    target=today-timedelta(days=int(now.hour<9))
+    while target.weekday()>4:target-=timedelta(days=1)
+    stamp=target.strftime('%Y%m%d')
+    if kind=='market':
+        code,mkt,idx=MARKETS[symbol]
+        raw=call(kind,dict(FID_COND_MRKT_DIV_CODE='U',FID_INPUT_ISCD=code,
+              FID_INPUT_ISCD_1=mkt,FID_INPUT_ISCD_2=code,FID_INPUT_DATE_1=stamp,FID_INPUT_DATE_2=stamp))
+        return flows(raw['output'],today,{d:v[idx][0] for d,v in reference.items()}),None
+    if kind=='funds':
+        raw=call(kind,{'FID_INPUT_DATE_1':''})
+        return balances(raw['output'],today,reference),None
+    if kind=='stock':
+        if not re.fullmatch('[0-9]{4}[0-9A-Z][0-9]',symbol):raise ValueError('code')
+        raw=call(kind,dict(FID_COND_MRKT_DIV_CODE='J',FID_INPUT_ISCD=symbol))
+        return flows(raw['output'],today),None
+    if kind!='rank':raise ValueError('unsupported')
+    params=dict(FID_COND_MRKT_DIV_CODE='J',FID_COND_SCR_DIV_CODE='20171',FID_INPUT_ISCD='0000',
+                FID_DIV_CLS_CODE='0',FID_BLNG_CLS_CODE='3',FID_TRGT_CLS_CODE='111111111',
+                FID_TRGT_EXLS_CLS_CODE='0000001100',FID_INPUT_PRICE_1='',FID_INPUT_PRICE_2='',
+                FID_VOL_CNT='',FID_INPUT_DATE_1='')
+    items=[]
+    for page in range(7):
+        raw=call(kind,params,'N' if page else '')
+        chunk=raw['output']
+        if not chunk or (items and items[0]['mksc_shrn_iscd']==chunk[0]['mksc_shrn_iscd']):break
+        items.extend(chunk)
+        if len(items)>=200 or raw.get('_more')!='M':break
+    rows=ranked(items)
+    # A rank response carries no trading date. Verify the leader against a dated KRX bar.
+    lead=rows[0]
+    verified=None
+    try:
+        bars=call('bars',dict(FID_COND_MRKT_DIV_CODE='J',FID_INPUT_ISCD=lead['종목코드'],
+              FID_INPUT_DATE_1=(today-timedelta(days=12)).strftime('%Y%m%d'),
+              FID_INPUT_DATE_2=today.strftime('%Y%m%d'),FID_PERIOD_DIV_CODE='D',FID_ORG_ADJ_PRC='1'))
+        d,b=max(dated(bars['output2'],today),key=lambda pair:pair[0])
+        if amount(b['acml_tr_pbmn'])==lead['거래대금(원)'] and amount(b['stck_clpr'])==lead['가격(원)']:
+            verified=d
+    except (KeyError,TypeError,ValueError,QuoteError):
+        pass
+    return rows,verified

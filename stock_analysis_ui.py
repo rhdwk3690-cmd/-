@@ -83,6 +83,8 @@ def render():
     trend, statements, flows, compare=st.tabs(['추세·RS','실적','수급','종목 비교'])
     from flow_pages import load_top, get_snapshot
     with flows:
+        from kis_activity_ui import flows as kis_stock_flows
+        kis_stock_flows(code)
         try:
             frame,meta=load_top()
             records,issue,flow=get_snapshot(frame,meta)
@@ -94,7 +96,7 @@ def render():
                     v=record.get(key)
                     c.metric(label,f'{v/1e8:+,.1f}억' if type(v) is int else '자료 없음')
             else:
-                st.info('이 종목의 동일 기준일 수급이 없습니다. TOP 200에서 KRX CSV를 적용하면 이 화면에 연동됩니다.')
+                st.info('KRX CSV 대조 자료가 없습니다. TOP 200에서 불러올 수 있습니다.')
         except (OSError,ValueError,TypeError,KeyError):
             st.caption('수급 파일 검증 보류')
     with trend:
