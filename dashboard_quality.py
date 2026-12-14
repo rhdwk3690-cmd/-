@@ -79,6 +79,8 @@ def quality_rows():
     for key,label in [('pulse_breadth','시장 폭'),('pulse_etf','ETF'),('krx_indices','지수 거래량')]:
         hist=saved(key)
         add(label,max(hist,default=None),f'{feed} · {len(hist)}일')
+    defense=saved('kr_defense')
+    add('계좌 방어',defense.get('date'),f"KRX · 시가·종가 수익률 {len(defense.get('history',{}))}일")
     add('관심 업종',saved('kr_themes').get('date'),'KRX · 자체 표본 15개 업종, 90종목')
     add('공식 업종지수',saved('kr_sectors').get('date'),'KRX · KRX 시리즈와 코스피·코스닥 업종지수')
     from rotation_ui import snapshot as rotation_snapshot

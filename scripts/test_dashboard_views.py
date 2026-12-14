@@ -85,6 +85,29 @@ if __name__=='__main__':
             test('night quote',a)
             assert any(x.value=='500.25p' for x in a.metric)
         if page.name.startswith('2_계좌'):
+            def metric(label):
+                return next(m.value for m in a.metric if m.label==label)
+            assert metric('시나리오 기준 추천')=='56.6%',list(a.metric)
+            assert any('시가·장중·종가' in x.proto.label for x in a.get('download_button'))
+            assert not a.checkbox
+            if any(x.key=='guard_use_gap' for x in a.toggle):
+                a.toggle(key='guard_use_gap').set_value(True)
+                test('defense gap history',a)
+                assert float(metric('시나리오 기준 추천')[:-1])>=56.6
+            a.number_input(key='guard_loan').set_value(500.)
+            test('defense borrowing',a)
+            assert float(metric('시나리오 기준 추천')[:-1])>=71
+            a.number_input(key='guard_peak').set_value(1160.)
+            test('defense headroom',a)
+            assert metric('경고선까지 허용 손실')=='14.00만원'
+            a.button(key='reset_example').click()
+            test('defense reset',a)
+            assert metric('시나리오 기준 추천')=='56.6%'
+            a.radio(key='guard_source').set_value('외부 장기 시세')
+            test('defense consent',a)
+            assert not any('MDD' in m.label for m in a.metric)
+            a.checkbox(key='guard_external').set_value(True)
+            test('defense extended history',a)
             mdd=next(m.value for m in a.metric if 'MDD' in m.label)
             assert mdd=='-20.0%',mdd
     for module,func in [('flow_pages','cashflow'),('pulse_ui','show_etf'),('flow_pages','top200'),('stock_analysis_ui','render'),('strategy_research_ui','render')]:

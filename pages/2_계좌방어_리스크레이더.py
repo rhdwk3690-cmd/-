@@ -9,7 +9,10 @@ import plotly.graph_objects as go
 import streamlit as st
 import yfinance as yf
 
-st.caption('실제 계좌가 아닌, 입력한 종목·비중에 대한 과거 위험 분석입니다.')
+from defense_ui import control, history, historical_prices, gap_table
+from dashboard_quality import saved
+
+st.caption('수동 입력 · 증권사 연동 없음 · 계좌번호와 인증정보는 입력하지 마세요. 금액과 비중은 현재 접속에서 계산합니다.')
 
 KNOWN = {
     '삼성전자': '005930.KS', '삼성전자우': '005935.KS',
@@ -43,7 +46,19 @@ def stock_catalog():
     for name, ticker in KNOWN.items():
         if re.fullmatch(r'[0-9]{4}[0-9A-Z][0-9]\.(KS|KQ)', ticker):
             code_map.setdefault(ticker[:6], ticker)
+    for code,m in saved_catalog().items():
+        if m in ('KOSPI','KOSDAQ'):
+            ticker=code+('.KS' if m=='KOSPI' else '.KQ')
+            code_map.setdefault(code,ticker)
     return catalog, code_map
+
+
+def saved_catalog():
+    path=Path(__file__).resolve().parents[1]/'data'/'kr_defense.json'
+    try:
+        return json.loads(path.read_text(encoding='utf-8')).get('markets',{})
+    except (OSError,ValueError):
+        return {}
 
 def resolve_stock(raw, catalog, code_map):
     raw = str(raw).strip()
@@ -78,23 +93,23 @@ DEFAULT = pd.DataFrame([
     {'종목': '삼성전기', '비중(%)': 25.0},
     {'종목': '두산', '비중(%)': 25.0},
 ])
-st.warning('아래 네 종목과 비중은 예시입니다. 실제 보유 현황으로 수정하세요.')
-with st.expander('① 보유 종목과 비중 입력', expanded=True):
+def reset():
+    for key in list(st.session_state):
+        if key.startswith('guard_'):
+            del st.session_state[key]
+
+
+with st.expander('보유 종목과 비중 입력', expanded=True):
+    st.caption('네 종목과 25%씩은 예시입니다. 주식과 현금의 합계를 총자산 기준 100%로 입력하세요. 현금은 현금 또는 CASH를 입력하세요.')
     portfolio = st.data_editor(
-        DEFAULT, num_rows='dynamic', use_container_width=True, hide_index=True,
+        DEFAULT, num_rows='dynamic', width='stretch', hide_index=True,
         column_config={
             '종목': st.column_config.TextColumn('종목명 또는 티커', required=True),
-            '비중(%)': st.column_config.NumberColumn('비중(%)', min_value=0.0, max_value=100.0, step=1.0),
-        }, key='portfolio_name_editor_v10')
-    a, b, c = st.columns(3)
-    with a:
-        benchmark = st.selectbox('비교 지수', ['^KS11', '^KQ11', '^GSPC'],
-            format_func=lambda x: {'^KS11': 'KOSPI', '^KQ11': 'KOSDAQ', '^GSPC': 'S&P500'}[x])
-    with b:
-        period = st.selectbox('분석 기간', ['1y', '2y', '3y', '5y'], index=1)
-    with c:
-        warning_limit = st.slider('경고 낙폭(%)', 5, 40, 15)
-    refresh = st.button('최신 데이터 다시 조회')
+            '비중(%)': st.column_config.NumberColumn('비중(%)', min_value=0.0, max_value=100.0, step=0.1),
+        }, key='guard_positions')
+    a,b=st.columns(2)
+    a.button('예시로 초기화',key='reset_example',on_click=reset,width='stretch')
+    refresh=b.button('시세 다시 읽기',width='stretch')
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def get_prices(ticker, span):
@@ -115,6 +130,9 @@ try:
     df = portfolio.copy()
     df['종목'] = df['종목'].fillna('').astype(str).str.strip()
     df['비중(%)'] = pd.to_numeric(df['비중(%)'], errors='coerce')
+    if ((df['종목']=='') & df['비중(%)'].fillna(0).ne(0) | (df['종목']!='') & df['비중(%)'].isna()).any():
+        st.warning('종목과 비중을 모두 채우거나 빈 행을 삭제하세요.')
+        st.stop()
     df = df[(df['종목'] != '') & df['비중(%)'].notna() & (df['비중(%)'] > 0)].copy()
     if df.empty:
         st.info('종목과 비중을 입력해 주세요.')
@@ -130,33 +148,68 @@ try:
         st.error('같은 종목이 중복 입력되어 있습니다. 한 행으로 합쳐 주세요.')
         st.stop()
     total = float(df['비중(%)'].sum())
-    if not np.isclose(total, 100, atol=0.01):
+    if not np.isclose(total, 100, atol=1e-7, rtol=0):
         st.error(f'비중 합계가 {total:.2f}%입니다. 100%로 맞춰 주세요. 현금은 현금 또는 CASH로 입력할 수 있습니다.')
         st.stop()
-    st.caption('인식된 종목: ' + ' · '.join(f'{row["종목"]} → {row["티커"]}' for _, row in df.iterrows()))
+    if portfolio.equals(DEFAULT):
+        st.info('예시 포트폴리오 계산 중 · 실제 보유 종목과 비중으로 바꾸면 결과가 달라집니다.')
+    st.caption('인식 종목 · ' + ' · '.join(f'{row["종목"]} → {row["티커"]}' for _, row in df.iterrows()))
     tickers = [t for t in df['티커'] if t != 'CASH']
+    weights = df.set_index('티커')['비중(%)'].div(total)
+    display = dict(zip(df['티커'], df['종목']))
+    snapshot=None
+    reason=''
+    if tickers:
+        try:
+            snapshot=history(weights.to_dict())
+        except (KeyError,TypeError,ValueError,IndexError,AttributeError) as why:
+            reason=str(why) if isinstance(why,ValueError) else '자료 확인 필요'
+    equity,loan,warning_limit,cap=control(weights.to_dict(),display,snapshot)
     if not tickers:
-        st.info('현금 100% 구성은 주가 위험 분석 대상이 아닙니다.')
+        st.info('현금 100% 구성입니다. 주식 가격 하락에 따른 손실은 0원입니다.')
         st.stop()
-    needed = list(dict.fromkeys(tickers + [benchmark]))
-    series, errors = {}, []
-    with st.spinner('시세를 조회하고 포트폴리오 위험을 계산합니다…'):
-        for ticker in needed:
-            try:
-                series[ticker] = get_prices(ticker, period)
-            except Exception as exc:
-                errors.append(f'{ticker}: {exc}')
-    if errors:
-        st.error('필요한 시세를 일부 조회하지 못해 계산하지 않습니다: ' + '; '.join(errors))
-        st.stop()
-    prices = pd.concat({t: series[t] for t in needed}, axis=1, join='inner').dropna()
-    if len(prices) < 65:
-        st.error('공통 거래일이 65일 미만입니다. 분석할 수 없습니다.')
+    if snapshot:
+        gap_table(snapshot,weights.to_dict(),equity,loan,cap)
+    else:
+        st.info('시가 비교 보류 · '+reason+' · 누락된 종목의 비중을 다른 종목에 배분하지 않습니다.')
+    st.subheader('과거 포트폴리오 분석')
+    source=st.radio('시세 선택',['KRX','외부 장기 시세'],horizontal=True,key='guard_source')
+    if source=='KRX':
+        if not snapshot:
+            st.caption('KRX 시가·종가 공통 이력은 거래대금 TOP200과 관심 업종 표본 중심으로 제공합니다.')
+            st.stop()
+        benchmark=st.selectbox('비교 지수',['^KS11','^KQ11'],format_func=lambda x:'코스피' if x=='^KS11' else '코스닥',key='guard_bench')
+        prices=historical_prices(snapshot,benchmark)
+        st.caption(f'KRX 일별 수익률 기준 · 공통 {len(prices)-1}거래일 · 과거 지표는 차입 효과를 제외한 총자산 기준입니다.')
+    else:
+        st.caption('기존 장기 분석 · Yahoo Finance에 종목 티커와 조회 기간을 전송합니다. 금액과 비중은 전송하지 않습니다. 환율과 시장별 시차는 반영하지 않습니다.')
+        a,b=st.columns(2)
+        benchmark=a.selectbox('비교 지수',['^KS11','^KQ11','^GSPC'],
+            format_func=lambda x:{'^KS11':'KOSPI','^KQ11':'KOSDAQ','^GSPC':'S&P500'}[x],key='guard_old_bench')
+        period=b.selectbox('분석 기간',['1y','2y','3y','5y'],index=1,key='guard_period')
+        if not st.checkbox('외부 시세 조회 사용',key='guard_external'):
+            st.stop()
+        needed=list(dict.fromkeys(tickers+[benchmark]))
+        series,errors={},[]
+        with st.spinner('장기 시세를 조회합니다…'):
+            for ticker in needed:
+                try:
+                    series[ticker]=get_prices(ticker,period)
+                except Exception:
+                    errors.append(ticker)
+        if errors:
+            st.warning('장기 비교 보류 · 조회 실패 종목 ' + ', '.join(errors))
+            st.stop()
+        prices=pd.concat(series,axis=1,join='inner').dropna()
+        if len(prices)<65:
+            st.warning('장기 분석의 공통 거래일이 65일 미만입니다.')
+            st.stop()
+    if len(prices)<21:
+        st.info('공통 수익률이 20거래일 미만이라 과거 위험 요약을 보류합니다.')
         st.stop()
     if not np.isfinite(prices.to_numpy()).all() or (prices<=0).any().any():
         raise ValueError('0 이하 또는 유효하지 않은 가격이 있습니다.')
     returns = prices.pct_change(fill_method=None).dropna()
-    weights = df.set_index('티커')['비중(%)'].div(100)
     portfolio_returns = sum(returns[t] * float(weights[t]) for t in tickers)
     initial=pd.Series([1.0],index=prices.index[:1])
     curve=pd.concat([initial,(1+portfolio_returns).cumprod()])
@@ -169,21 +222,21 @@ try:
     latest_date = prices.index[-1].date()
     age = (pd.Timestamp.now(tz='Asia/Seoul').date() - latest_date).days
 
-    st.subheader('② 포트폴리오 위험 요약')
+    st.caption('과거 분석은 투자 비중을 매일 동일하게 조정한 가상 기록입니다. 실제 계좌의 고점과 손익은 반영하지 않습니다.')
     k = st.columns(5)
     k[0].metric('시세 기준일', str(latest_date))
     k[1].metric('과거 최대 낙폭 (MDD)', f'{mdd:.1%}')
     k[2].metric('연환산 변동성', f'{annual_vol:.1%}')
     k[3].metric('최대 종목 비중', f'{invested.max():.1%}')
     k[4].metric('투자분 HHI', f'{hhi:.3f}')
-    st.caption(f'현재 고점 대비 {drawdown.iloc[-1]:.2%} · 현금 {weights.get("CASH",0):.1%} · 최대 종목은 총자산 기준, HHI는 현금 제외 투자분의 비중 제곱합입니다.')
+    st.caption(f'가상 경로의 최근 낙폭 {drawdown.iloc[-1]:.2%} · 현금 {weights.get("CASH",0):.1%} · 최대 종목은 총자산 기준, HHI는 현금 제외 투자분의 비중 제곱합입니다.')
     if all(t.endswith(('.KS','.KQ')) for t in tickers):
         from dashboard_quality import portfolio_breadth
         portfolio_breadth(curve)
     if age > 3:
         st.warning(f'마지막 공통 시세가 {age}일 전입니다. 최신 판단에 사용하지 마세요.')
     if mdd <= -warning_limit / 100:
-        st.error('⚠️ 과거 최대 낙폭이 설정한 경고 수준을 넘었습니다.')
+        st.caption('과거 가상 최대 낙폭이 설정한 고점 경고선에 도달한 적이 있습니다.')
     else:
         st.info('관측된 과거 MDD가 경고 이내입니다. 미래 손실 제한을 의미하지는 않습니다.')
 
@@ -194,14 +247,17 @@ try:
         chart.add_trace(go.Scatter(x=benchmark_curve.index, y=benchmark_curve, name='비교 지수'))
         chart.update_layout(title='누적 가치 (초기값 1)',height=340,hovermode='x unified',
                             margin=dict(t=55,l=12,b=40,r=12),legend=dict(orientation='h',y=-.16))
-        st.plotly_chart(chart, use_container_width=True)
+        st.plotly_chart(chart, width='stretch')
     with right:
         chart = go.Figure(go.Scatter(x=drawdown.index, y=drawdown * 100, fill='tozeroy', name='낙폭'))
         chart.add_hline(y=-warning_limit, line_dash='dash', line_color='red')
         chart.update_layout(title='포트폴리오 낙폭 (%)',height=340,margin=dict(t=55,l=12,b=40,r=12))
-        st.plotly_chart(chart, use_container_width=True)
+        st.plotly_chart(chart, width='stretch')
 
-    st.subheader('③ 종목별 성과 및 동반 하락')
+    if len(returns)<60:
+        st.caption('60거래일 미만이라 최근 변동성과 상관관계 계산은 보류합니다.')
+        st.stop()
+    st.subheader('종목별 성과 및 동반 하락')
     left, right = st.columns(2)
     with left:
         display = dict(zip(df['티커'], df['종목']))
@@ -214,16 +270,16 @@ try:
                 '60거래일(%)': (price.iloc[-1] / price.iloc[-61] - 1) * 100,
                 '60일 실현변동성(%)': returns[ticker].tail(60).std() * np.sqrt(252) * 100,
             })
-        st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, width='stretch')
     with right:
         corr = returns[tickers].tail(60).corr()
         chart = go.Figure(go.Heatmap(z=corr.values, x=corr.columns, y=corr.index,
             zmin=-1, zmax=1, zmid=0, colorscale='RdBu', reversescale=True,
             text=np.round(corr.values, 2), texttemplate='%{text}'))
         chart.update_layout(title='최근 60거래일 수익률 상관관계', height=350)
-        st.plotly_chart(chart, use_container_width=True)
+        st.plotly_chart(chart, width='stretch')
 
-    st.subheader('④ 과거 스트레스 구간')
+    st.subheader('과거 스트레스 구간')
     rolling5 = (1 + portfolio_returns).rolling(5).apply(np.prod, raw=True) - 1
     rolling20 = (1 + portfolio_returns).rolling(20).apply(np.prod, raw=True) - 1
     st.write(f'최악 1일: **{portfolio_returns.min():.2%}** · 최악 5거래일: **{rolling5.min():.2%}** · 최악 20거래일: **{rolling20.min():.2%}**')
@@ -231,6 +287,8 @@ try:
         pd.DataFrame({'portfolio_return': portfolio_returns,
             'benchmark_return': returns[benchmark], 'drawdown': drawdown}).to_csv(index_label='Date').encode('utf-8-sig'),
         'miner_portfolio_risk.csv', 'text/csv')
+except ValueError as exc:
+    st.warning(str(exc))
 except Exception as exc:
     st.error(f'분석 중 오류가 발생했습니다: {exc}')
 

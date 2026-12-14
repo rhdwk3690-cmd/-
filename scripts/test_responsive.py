@@ -71,6 +71,18 @@ try:
                     assert page.locator('.st-key-rotation_filter').bounding_box()['width']<=width
                     print('PASS rotation layout',width,flush=True)
                 assert not page.locator('[data-testid="stException"]').count()
+            if width in (320,1440):
+                if width==320:
+                    page.locator('.st-key-desk_menu button').click()
+                    page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='계좌 방어').first.click()
+                else:
+                    page.get_by_role('link',name='계좌 방어',exact=True).first.click()
+                page.get_by_text('추천 현금 비중',exact=True).first.wait_for()
+                page.get_by_text('시가·장중·종가 전체 CSV',exact=True).first.wait_for()
+                block=page.locator('.st-key-guard_cash_box').last.bounding_box()
+                assert block['x']>=0 and block['x']+block['width']<=width+1
+                assert not page.locator('[data-testid="stException"]').count()
+                print('PASS defense layout',width,flush=True)
             page.close()
         # Real upload and navigation in a fresh local browser session.
         import json
