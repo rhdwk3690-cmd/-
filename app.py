@@ -248,6 +248,12 @@ def market_signal():
             quality_reports[name] = {'status': 'withheld', 'reason': f'독립검산 오류 ({type(exc).__name__})'}
 
     if view == '종합':
+        from kis_ui import render as render_kis, config as kis_config
+        quote_config=kis_config()
+        if quote_config:
+            render_kis()
+            if not st.session_state.get('portal_snapshot'):
+                st.markdown('**KRX 마감 분석**')
         # Clean market regime status: tap once to inspect verified evidence.
         try:
             from market_regime_ui import render_market_environment_compact
@@ -260,8 +266,8 @@ def market_signal():
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
         close_status(close_stamp)
-        from kis_ui import render as render_kis
-        render_kis()
+        if not quote_config:
+            render_kis()
         from market_watch_ui import render as render_watch
         render_watch(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])

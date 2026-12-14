@@ -76,6 +76,20 @@ class Quotes(unittest.TestCase):
         del h[CAL[-4]]
         self.assertIsNone(k.provisional_adr(snap,h))
 
+    def test_rolling_preview_requires_aligned_history(self):
+        dates=[NOW.date()-timedelta(days=i) for i in range(1,310)]
+        h={d.isoformat():{m:[100.] for m in ('KOSPI','KOSDAQ')} for d in dates if d.weekday()<5}
+        q=k.parse_index(dict(ROW,bstp_nmix_prpr='101',bstp_nmix_prdy_ctrt='1'))
+        snap=k.Snapshot((q,q),NOW,CAL)
+        trend=k.pending_trend(snap,h)
+        self.assertEqual(trend[0],(100.05,100.02,100.005,4))
+        self.assertEqual(trend[0],trend[1])
+        self.assertIsNone(k.pending_trend(snap,dict(h,**{CAL[-1]:h[CAL[-2]]})))
+        self.assertIsNone(k.pending_trend(snap,dict(h,**{CAL[-2]:{'KOSPI':[80],'KOSDAQ':[100]}})))
+        self.assertIsNone(k.pending_trend(snap,{}))
+        del h[CAL[-3]]
+        self.assertIsNone(k.pending_trend(snap,h))
+
     def test_throttle(self):
         auth=k.Access()
         for _ in range(5):

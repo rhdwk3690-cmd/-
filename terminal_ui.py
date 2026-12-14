@@ -12,7 +12,7 @@ def theme():
 @st.dialog('자료 기준일과 출처', width='large')
 def sources(table):
     problems=table[table['상태']!='확인']
-    st.caption('시세는 4일, 금투협은 5일을 넘기면 지연으로 표시합니다. 휴장일도 포함합니다. 공표일 차이와 파일 대기는 수집 오류와 구분합니다.')
+    st.caption('평일 15시 35분부터 당일 KRX 자료를 확인합니다. 최근 평일보다 오래된 자료는 마감 대기로 표시하며 휴장일도 포함합니다. 4일 초과 시 지연으로 표시합니다(금투협 5일).')
     if len(problems):
         st.write(f"**{len(table)}개 중 {len(table)-len(problems)}개 확인** · 점검할 자료 {len(problems)}개")
         table=table.assign(_order=table['상태'].eq('확인')).sort_values('_order',kind='stable').drop(columns='_order')
@@ -62,6 +62,12 @@ def header(page, groups):
                 sources(table)
         else:
             st.caption('자료 상태 미확인')
+    label={'ETF 분석':'ETF','TOP 200':'거래대금 TOP200','계좌 방어':'계좌 방어',
+           '종목 발굴':'종목 발굴','자금 흐름':'거래대금 TOP200','종목분석':'거래대금 TOP200'}.get(page.title)
+    if label and table is not None:
+        for row in table.loc[table['자료']==label].to_dict('records'):
+            if row['상태'] in ('마감 대기','지연','기준일 다름'):
+                st.caption(f"{label} · {row['기준일']} 기준 · {row['상태']} · 최신 지수는 시장 신호에서 확인하세요.")
 
 
 def sparkline(frame):

@@ -291,7 +291,7 @@ if page == 'home':
         st.rerun()
 
     st.caption(
-        'Yahoo Finance 지연·일봉 데이터 · '
+        '국내 지수는 한투 당일 시세 우선 · 그 외 Yahoo Finance 일봉 · '
         '각 시장의 기준일이 다를 수 있으며 '
         '실시간 확정 시세가 아닙니다'
     )
@@ -300,6 +300,8 @@ if page == 'home':
                     horizontal=True,key='overview_region',label_visibility='collapsed')
     ranges={'전체':(0,4,8),'국내·반도체':(0,),'해외 지수·선물':(4,),'환율·금리·원자재':(8,)}
 
+    from kis_ui import public_pair
+    pair=public_pair() if 0 in ranges[region] else None
     # 4열 × 3행
     for start in ranges[region]:
         st.subheader({0:'국내·반도체와 대만',4:'일본 지수·미국 선물',8:'환율·금리·변동성·유가'}[start])
@@ -314,6 +316,13 @@ if page == 'home':
             name, ticker = MARKETS[i]
 
             with col:
+                if i < 2 and pair:
+                    q=pair.indices[i]
+                    label=(f'{name}  {chr(10)}**{q.price:,.2f}**  {chr(10)}'
+                           f'{q.change:+.2f}% · 한투 {pair.received:%m.%d %H:%M} ↗')
+                    if st.button(label,key=f'overview_tile_{i}',use_container_width=True):
+                        navigate(f'market:{i}')
+                    continue
                 loading=st.empty()
                 loading.caption(f'{name} 조회 중…')
                 try:

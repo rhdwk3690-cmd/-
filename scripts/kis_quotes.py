@@ -213,3 +213,26 @@ class Feed:
             self.retry_after = monotonic() + 65
             self.last = None
             return None, self.problem
+
+
+def pending_trend(snapshot, history):
+    """Compare a fresh KIS print with preceding KRX closes, without changing history."""
+    days = snapshot.sessions
+    if len(days) < 20 or len(snapshot.indices) != 2 or days[-1] != snapshot.received.date().isoformat():
+        return None
+    prior = sorted(history)
+    if len(prior) < 199 or tuple(prior[-19:]) != days[-20:-1]:
+        return None
+    out = []
+    try:
+        for market, q in zip(('KOSPI','KOSDAQ'), snapshot.indices):
+            prices = [float(history[d][market][0]) for d in prior[-199:]] + [q.price]
+            if any(not isfinite(v) or v<=0 for v in prices):
+                return None
+            if abs(100*(q.price/prices[-2]-1)-q.change) > .05:
+                return None
+            ma20,ma50,ma200 = [sum(prices[-n:])/n for n in (20,50,200)]
+            out.append((ma20,ma50,ma200,sum((q.price>ma20,ma20>ma50,q.price>ma200,ma50>ma200))))
+    except (TypeError, ValueError, IndexError, KeyError, OverflowError):
+        return None
+    return tuple(out)

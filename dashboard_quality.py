@@ -61,7 +61,10 @@ def portfolio_breadth(curve):
         st.caption('계좌 쏠림 비교 보류 · 시장 폭 확인 필요')
 
 def quality_rows():
-    today=datetime.now(ZoneInfo('Asia/Seoul')).date()
+    from scripts.collect_signal_close import target_day
+    clock=datetime.now(ZoneInfo('Asia/Seoul'))
+    today=clock.date()
+    target=target_day(clock)
     rank=saved('kr_flow')
     anchor=rank.get('date') if rank.get('status')=='verified' else None
     rows=[]
@@ -144,6 +147,10 @@ def quality_rows():
     add('종목별 수급',obj.get('date'),f'KRX CSV · 세션 내 {count}개 확인' if obj else 'TOP 200에서 KRX 종목별 순매수 불러오기')
     if not obj:rows[-1]['상태']='CSV 대기'
     elif count<200 and rows[-1]['상태']=='확인':rows[-1]['상태']=f'확인 {count}/200'
+    daily={'거래대금 TOP200','시장 폭','ETF','지수 거래량','계좌 방어','관심 업종','공식 업종지수','주도주 교체','종목 발굴'}
+    for row in rows:
+        if row['자료'] in daily and row['상태']=='확인' and row['기준일']<target:
+            row['상태']='마감 대기'
     return pd.DataFrame(rows)
 
 def panel():

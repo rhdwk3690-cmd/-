@@ -56,6 +56,20 @@ def lock():
     st.session_state.pop('_kis_until', None)
 
 
+def public_pair():
+    """Only use a dated, public, same-day pair. Reuse the existing server feed."""
+    cfg = config()
+    if not cfg or cfg[2] is not None:
+        return None
+    snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1])
+    now = datetime.now(KST)
+    if (issue or not snap or not snap.sessions or snap.sessions[-1] != now.date().isoformat()
+            or snap.received.date() != now.date()
+            or (market_window(now) and (now-snap.received).total_seconds()>20)):
+        return None
+    return snap
+
+
 def render():
     cfg = config()
     if granted(cfg):
@@ -116,13 +130,22 @@ def live():
         mode = '장중 5초 간격 조회' if active else '정규장 시간 외 · 수동 조회'
         if public and not active:
             mode = '정규장 시간 외 · 최근 조회값'
-        st.caption(f'{mode} · {snap.received:%m/%d %H:%M:%S} 조회 (한국시간)')
+        stamp=day or '거래일 미확인'
+        st.caption(f'{stamp} 기준 · {mode} · {snap.received:%m/%d %H:%M:%S} 조회 (한국시간)')
+        trend=None
+        if day == today and not st.session_state.get('portal_snapshot'):
+            from scripts.kis_quotes import pending_trend
+            from dashboard_quality import saved
+            trend=pending_trend(snap,saved('krx_indices'))
         if day != today:
             st.info('오늘 거래일 확인 대기 · 최근 응답만 표시하며 장중 신호는 보류합니다.')
         for col, label, q in zip(st.columns(2),('코스피','코스닥'),snap.indices):
             with col:
                 st.metric(label, f'{q.price:,.2f}', f'{q.change:+.2f}%', delta_color='inverse')
                 st.caption(f'상승 {q.up:,} · 보합 {q.flat:,} · 하락 {q.down:,}')
+                if trend:
+                    m20,m50,m200,score=trend[0 if label=='코스피' else 1]
+                    st.caption(f'잠정 추세 {score}/4 · 20일선 {m20:,.1f} · 50일선 {m50:,.1f} · 200일선 {m200:,.1f}')
                 if active and day == today and q.divergence:
                     st.warning('지수 상승에도 하락 종목이 더 많아요.')
         if day == today and not st.session_state.get('portal_snapshot'):
@@ -133,4 +156,7 @@ def live():
                 st.caption('직전 19거래일 KRX 집계에 오늘 한투 등락 종목 수를 더했습니다. 종목 범위가 달라 마감값과 차이가 날 수 있습니다.')
             else:
                 st.caption('ADR20 추정 보류 · 직전 19거래일 자료와 집계 범위를 확인 중입니다.')
-        st.caption('한투 조회값은 KRX 마감 판정과 추천 현금 비중에 반영하지 않습니다.')
+        if trend:
+            st.caption('잠정 추세는 직전 KRX 종가 이력에 한투 지수를 더해 계산합니다. DD·FTD와 추천 현금 비중은 KRX 확정값을 유지합니다.')
+        else:
+            st.caption('한투 조회값은 KRX 마감 판정과 추천 현금 비중에 반영하지 않습니다.')
