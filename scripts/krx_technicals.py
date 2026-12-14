@@ -66,6 +66,22 @@ def metrics(bars,idx):
     if not all(math.isfinite(v) for v in result.values()): raise ValueError('nonfinite signal')
     return result
 
+def breadth50(sessions):
+    """Two 50-day means on the same tradable names, five sessions apart."""
+    if len(sessions)!=55: raise ValueError('55 sessions required')
+    common=set(sessions[0]).intersection(*sessions[1:])
+    valid=now=prior=0
+    for code in common:
+        bars=[day[code] for day in sessions]
+        if any(b[2]<=0 or (i and b[2]-b[3]!=bars[i-1][2]) for i,b in enumerate(bars)):
+            continue
+        prices=[b[2] for b in bars]
+        valid+=1
+        now+=int(prices[-1]*50>sum(prices[-50:]))
+        prior+=int(prices[-6]*50>sum(prices[:50]))
+    return dict(valid=valid,above=now,prior=prior,active=len(sessions[-1]))
+
+
 def main():
     rank=json.loads((ROOT/'kr_flow.json').read_text())
     indices=json.loads((ROOT/'krx_indices.json').read_text())
@@ -81,9 +97,11 @@ def main():
     for path in CACHE.glob('*.json'):
         if path.name[:10] not in days: path.unlink()
     history={r['ticker']:[] for r in stocks}
+    sessions={'KOSPI':[],'KOSDAQ':[]}
     for d in days:
         for m in ('KOSPI','KOSDAQ'):
             quotes=load_day(d,m)
+            if d>=days[-55]: sessions[m].append(quotes)
             for r in stocks:
                 if r['market']==m: history[r['ticker']].append(quotes.get(r['ticker']))
         print('OK',d,flush=True)
@@ -96,7 +114,10 @@ def main():
     counts=Counter(x.get('issue','ok') for x in rows.values())
     print('coverage',counts,flush=True)
     if counts['ok']<100: raise ValueError('insufficient comparable history')
-    payload=dict(date=day,start=days[0],source='KRX Open API',days=days,rows=rows)
+    breadth={m:breadth50(series) for m,series in sessions.items()}
+    print('MA50 participation',day,breadth,flush=True)
+    payload=dict(date=day,start=days[0],source='KRX Open API',days=days,rows=rows,
+                 breadth50=breadth)
     OUT.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=1)+'\n',encoding='utf-8')
 
 if __name__=='__main__': main()

@@ -2,13 +2,17 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path.cwd()))
-from krx_technicals import metrics
+from krx_technicals import metrics,breadth50
 import pandas as pd
 from stock_analysis_ui import dmi_snapshot
 from opportunity_ui import assemble,evaluate,BOTH,R60,R20,GROWTH,VOL
 from dashboard_quality import saved
 
 def validate():
+    sessions=[{'rise':[0,0,100+i,1],'slip':[0,0,100+i if i<50 else 50,1 if i<50 else -99 if i==50 else 0],
+               'flat':[0,0,100,0],'split':[0,0,10,1],'gap':[0,0,10,0]} for i in range(55)]
+    del sessions[12]['gap']
+    assert breadth50(sessions)==dict(valid=3,above=1,prior=2,active=5)
     closes=[1000+2*i+(i%7)*9 for i in range(90)]
     bars=[[v+8,v-9,v,v-closes[i-1] if i else 0] for i,v in enumerate(closes)]
     idx=[100+0.1*i for i in range(90)]
