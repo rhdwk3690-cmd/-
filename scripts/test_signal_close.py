@@ -58,6 +58,29 @@ class CloseTest(unittest.TestCase):
         self.top.assert_not_called()
         self.assertEqual(self.snapshot(),before)
 
+    def test_delayed_release_after_next_close(self):
+        later=self.now+timedelta(days=1)
+        while later.weekday()>=5:
+            later+=timedelta(days=1)
+        self.assertIn('복구 완료',c.collect(self.root,later))
+        self.assertTrue(c.complete(self.root,self.day))
+        self.assertFalse(c.complete(self.root,c.target_day(later)))
+        record=c.read(self.root,c.LOG)['records'][-1]
+        self.assertEqual(record['date'],self.day)
+        self.assertEqual(record['observed_at_kst'],later.isoformat())
+        before=self.snapshot()
+        self.assertIn('미공개',c.collect(self.root,later))
+        self.assertEqual(before,self.snapshot())
+
+    def test_preserve_newer_rank_during_delayed_release(self):
+        later=self.now+timedelta(days=1)
+        while later.weekday()>=5:
+            later+=timedelta(days=1)
+        self.save(c.RANK,dict(self.rank,date=c.target_day(later)))
+        before=self.snapshot()
+        self.assertIn('미공개',c.collect(self.root,later))
+        self.assertEqual(before,self.snapshot())
+
     def test_pending_does_not_verify_a_previous_day(self):
         with patch.object(c,'DATA',self.root),patch.object(c,'target_day',return_value=self.day),patch('builtins.print') as msg,patch('pulse.get',side_effect=lambda api,d: [] if d==self.day else [{}]) as probe:
             compare_published_close()

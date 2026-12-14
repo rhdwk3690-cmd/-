@@ -70,6 +70,8 @@ def collect(root, now):
     delta = (date.fromisoformat(day) - date.fromisoformat(anchor)).days
     if delta > 16:
         raise ValueError('장기 공백은 기존 이력 수집기로 먼저 복구해야 합니다')
+    pending = None
+    recovered = None
     for lag in range(delta-1, -1, -1):
         d = date.fromisoformat(day) - timedelta(days=lag)
         if d.weekday() >= 5:
@@ -77,13 +79,23 @@ def collect(root, now):
         key = d.isoformat()
         pair = hist.get(key) or fetch(key)
         if not pair and key == day:
-            return 'KRX 지수 미공개 또는 휴장'
+            pending = 'KRX 지수 미공개 또는 휴장'
+            break
         stocks = width.get(key) or breadth(key)
         if not pair and not stocks:
             continue
         if not pair or not stocks:
-            return f'{key} 지수·시장 폭 일부 대기'
+            pending = f'{key} 지수·시장 폭 일부 대기'
+            break
         hist[key], width[key] = pair, stocks
+        recovered = key
+    if pending:
+        # The next session may already have closed when a delayed job starts.
+        # Keep a newly recovered common day. Never relabel the saved history,
+        # roll a newer file back or claim that today's target was published.
+        if not recovered or recovered < max(last):
+            return pending
+        day = recovered
     hist = {k:hist[k] for k in sorted(hist)[-260:]}
     width = {k:width[k] for k in sorted(width)[-32:]}
     if not rank_ok(rank, day):
@@ -105,7 +117,7 @@ def collect(root, now):
         staged[dest] = tmp
     for dest, tmp in staged.items():
         os.replace(tmp, dest)
-    return '검증 완료'
+    return f'{day} 복구 완료 · {pending}' if pending else '검증 완료'
 
 
 if __name__ == '__main__':

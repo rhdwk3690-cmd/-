@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths: ['scripts/krx_indices.py', '.github/workflows/krx_indices.yml']
   schedule:
-    - cron: '50 10,14,23 * * 1-5'
-    - cron: '45 0,2 * * 2-6'
+    - cron: '50 10,14 * * 1-5'
+    # KST 08:09 and 08:50. Trigger dependent analyses after the morning release.
+    - cron: '9,50 23 * * 0-5'
+    - cron: '45 0,2 * * 1-6'
 permissions:
   contents: write
 concurrency: miner-kr-close-signal
@@ -16,6 +18,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
