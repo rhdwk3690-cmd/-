@@ -1,4 +1,4 @@
-"""Private KIS index quotes. Two fixed HTTPS reads, no accounts or orders."""
+"""Server-side KIS index quotes. Two fixed HTTPS reads, no accounts or orders."""
 from dataclasses import dataclass
 from datetime import datetime, time as daytime
 from hmac import compare_digest
@@ -187,7 +187,9 @@ class Feed:
                 return None, self.problem
             if self.last and self.last.received.date() == now.date() and (
                     t < self.poll_after or (not refresh and not market_window(now)
-                    and not market_window(self.last.received))):
+                    and not market_window(self.last.received)
+                    and (now.hour < 9) == (self.last.received.hour < 9)
+                    and (now-self.last.received).total_seconds() < 1800)):
                 return self.last, ''
             try:
                 self._auth(key, secret)

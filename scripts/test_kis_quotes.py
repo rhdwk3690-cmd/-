@@ -82,6 +82,31 @@ class Quotes(unittest.TestCase):
             self.assertTrue(auth.verify('x','y'))
         self.assertIn('5분',auth.verify('y','y'))
 
+    def test_public_view_requires_server_opt_in(self):
+        src="from kis_ui import render\nrender()"
+        creds = dict(app_key='example-broker-key', app_secret='example-broker-secret')
+        with patch.object(k.requests,'request',side_effect=[
+                reply(TOKEN),reply(D),reply(D)]) as http:
+            for flag in (False, 'true', None, 1):
+                blocked=AppTest.from_string(src)
+                blocked.query_params['public_quotes']='true'
+                blocked.secrets['kis']=dict(creds,public_quotes=flag)
+                blocked.run()
+                self.assertFalse(blocked.metric)
+                self.assertFalse(blocked.exception)
+                http.assert_not_called()
+            for _ in range(2):
+                app=AppTest.from_string(src)
+                app.secrets['kis']=dict(creds,public_quotes=True)
+                app.run()
+                self.assertFalse(app.exception)
+                self.assertFalse(app.text_input)
+                self.assertFalse(app.button)
+                self.assertEqual(len(app.metric),2)
+                for value in (*creds.values(),TOKEN['access_token']):
+                    self.assertNotIn(value,str(app.main))
+            self.assertEqual(http.call_count,3)
+
     def test_private_view(self):
         src="from kis_ui import render\nrender()"
         app=AppTest.from_string(src)
