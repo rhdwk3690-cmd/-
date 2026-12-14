@@ -188,9 +188,12 @@ if __name__=='__main__':
     imported=AppTest.from_string('from flow_pages import cashflow\ncashflow()',default_timeout=45)
     imported.session_state['krx_markets']=bundle(day,{m:sample(i+1).replace(b'2026-12-11',day.encode()) for i,m in enumerate(MARKETS)},'백만원')
     test('KRX cash and futures import',imported)
-    assert len(imported.metric)==3
-    assert imported.metric[0].value=='+0.03억'
-    assert len(imported.dataframe[0].value)==9
+    balances=[m for m in imported.metric if m.label in ('예탁금','신용융자')]
+    assert len(balances)==2 and all(float(m.value.replace(',',''))>0 for m in balances)
+    flows=[m for m in imported.metric if m.label.startswith('현물 합계')]
+    assert len(flows)==3 and flows[0].value=='+0.03억'
+    assert len(imported.dataframe[0].value)==30 and '출처' in imported.dataframe[0].value
+    assert len(imported.dataframe[1].value)==9
     from scripts.test_portal import Mock
     from scripts.data_portal import read_day
     private=AppTest.from_string('from flow_pages import load_top\nfrom pulse_ui import read\nimport streamlit as st\nst.write(load_top()[1]["source"],len(read("etf")))',default_timeout=45)

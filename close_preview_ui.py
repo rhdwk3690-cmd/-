@@ -43,11 +43,24 @@ def daily(version,day,_cfg):
     result={}
     for name,code in [('KOSPI','0001'),('KOSDAQ','1001')]:
         params=dict(FID_COND_MRKT_DIV_CODE='U',FID_INPUT_ISCD=code,FID_PERIOD_DIV_CODE='D',
-                    FID_INPUT_DATE_1=(date.fromisoformat(day)-timedelta(days=44)).strftime('%Y%m%d'),
+                    FID_INPUT_DATE_1=(date.fromisoformat(day)-timedelta(days=139)).strftime('%Y%m%d'),
                     FID_INPUT_DATE_2=day.replace('-',''))
         body=request(_feed(version),_cfg[0],_cfg[1],'indexbars',params)
         result[name]=body['output2']
     return result
+
+def native_series(history,raw,day,market):
+    """For volume-sensitive math compare like with like for the entire replay."""
+    series={}
+    for d,r in dated(raw,date.fromisoformat(day)):
+        c,l,v=float(r['bstp_nmix_prpr']),float(r['bstp_nmix_lwpr']),amount(r['acml_vol'])
+        if not (isfinite(c) and 0<l<=c and v>0):return None
+        series[d]=[c,l,v]
+    dates=sorted(series)
+    if len(dates)<80 or dates[-1]!=day or sorted(history)[-len(dates):]!=dates:return None
+    if any(abs(series[d][0]-history[d][market][0])>.051 for d in dates):return None
+    import pandas as pd
+    return pd.DataFrame([series[d] for d in dates],index=pd.to_datetime(dates),columns=['Close','Low','Volume'])
 
 def render(snapshot,engine):
     from dashboard_quality import saved
@@ -58,7 +71,8 @@ def render(snapshot,engine):
     cfg=config()
     if not granted(cfg):return
     try:
-        merged=extend(hist,daily(cfg[-1],day,cfg),day)
+        raw=daily(cfg[-1],day,cfg)
+        merged=extend(hist,raw,day)
         cards=[]
         for market in ('KOSPI','KOSDAQ'):
             # Price-only calculations remain available if the volume comparison failed.
@@ -69,9 +83,12 @@ def render(snapshot,engine):
             for n in (20,50,200):frame[f'MA{n}']=frame.Close.rolling(n).mean()
             state=snapshot(frame)
             audit={}
-            if frame.Volume.notna().all():
-                frame.attrs.update(index_volume_source='한투 일봉 잠정 · '+market,index_volume_matched=len(frame))
-                audit=assess_market_signal(frame,engine,preview=True)
+            check=native_series(merged,raw[market],day,market)
+            if check is None and frame.Volume.notna().all():check=frame
+            if check is not None:
+                check.attrs.update(index_volume_source='한투 일봉 잠정 · '+market,index_volume_matched=len(check))
+                audit=assess_market_signal(check,engine,preview=True)
+                audit['basis']=f'한투 {len(check)}거래일' if check is not frame else 'KRX·한투 거래량 대조'
             cards.append((state,audit))
     except QuoteError as exc:
         st.caption('한투 마감 분석 대기 · '+str(exc))
@@ -87,5 +104,6 @@ def render(snapshot,engine):
             col.caption(f"추세 {sum(s['flags'])}/4 · 20일선 {s['ma20']:,.1f} · 200일선 {s['ma200']:,.1f}")
             if a.get('status')=='verified':
                 col.caption(f"잠정 DD {a['dd_count']}회 · FTD {a.get('ftd') or '없음'}")
+                col.caption(a['basis']+' · 독립 검산 일치')
             else:col.caption('DD·FTD 보류 · '+(a.get('reason') or '거래량 대조 대기'))
         st.caption('전체 종목 등락이 필요한 ADR과 시장 환경은 아래 KRX 확정일 기준입니다. 잠정 분석은 기록과 추천 현금 비중에 반영하지 않습니다.')

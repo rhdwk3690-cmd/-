@@ -233,6 +233,17 @@ class Activity(unittest.TestCase):
         with self.assertRaises(k.QuoteError):extend(base,data,CAL[-1])
         with self.assertRaises(k.QuoteError):extend(base,{'KOSDAQ':data['KOSDAQ'][:-1]},CAL[-1])
 
+    def test_native_volume_requires_contiguous_dates(self):
+        from close_preview_ui import native_series
+        days=sorted((NOW.date()-timedelta(days=i)).isoformat() for i in range(135) if (NOW.date()-timedelta(days=i)).weekday()<5)
+        hist={d:{'KOSDAQ':[710,700,99000]} for d in days}
+        raw=[dict(stck_bsop_date=d.replace('-',''),bstp_nmix_prpr='710',bstp_nmix_lwpr='700',acml_vol='102') for d in days]
+        self.assertEqual(native_series(hist,raw,days[-1],'KOSDAQ').iloc[-1].Volume,102)
+        self.assertIsNone(native_series(hist,raw[-79:],days[-1],'KOSDAQ'))
+        self.assertIsNone(native_series(hist,raw[:10]+raw[11:],days[-1],'KOSDAQ'))
+        raw[30]['bstp_nmix_prpr']='711'
+        self.assertIsNone(native_series(hist,raw,days[-1],'KOSDAQ'))
+
     def test_supplement_never_modifies_official_balances(self):
         from kofia_runtime import supplement
         from scripts.collect_kofia_liquidity import SOURCE

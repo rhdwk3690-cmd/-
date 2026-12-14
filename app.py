@@ -198,11 +198,17 @@ def close_status(stamp):
     if st.session_state.get('portal_snapshot'):
         return
     from scripts.collect_signal_close import target_day
-    target = target_day(datetime.now(ZoneInfo('Asia/Seoul')))
+    from scripts.kis_quotes import market_window
+    clock = datetime.now(ZoneInfo('Asia/Seoul'))
+    target = target_day(clock)
+    state=(target,market_window(clock))
+    if st.session_state.get('_market_clock',state)!=state:
+        st.session_state['_market_clock']=state
+        st.rerun()
+    st.session_state['_market_clock']=state
     current = signal_stamp()
     if current and current != stamp:
         st.rerun()
-    now = datetime.now(ZoneInfo('Asia/Seoul'))
     days = (max(saved('krx_indices'),default=None),max(saved('pulse_breadth'),default=None),
             saved('kr_flow').get('date'))
     if not all(days) or len(set(days)) != 1:
@@ -253,7 +259,9 @@ def market_signal():
         from kis_ui import render as render_kis, config as kis_config
         quote_config=kis_config()
         if quote_config:
-            render_kis()
+            from scripts.kis_quotes import market_window
+            if market_window(datetime.now(KST)) or quote_config[2] is not None:
+                render_kis()
             if not st.session_state.get('portal_snapshot'):
                 from close_preview_ui import render as show_close_preview
                 show_close_preview(signal_snapshot,oneil_market_state)
@@ -276,6 +284,8 @@ def market_signal():
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
         close_status(close_stamp)
+        from kis_activity_ui import money_line
+        money_line()
         if not quote_config:
             render_kis()
         from market_watch_ui import render as render_watch
