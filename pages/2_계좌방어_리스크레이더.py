@@ -187,6 +187,12 @@ try:
         st.info('현금 100% 구성입니다. 주식 가격 하락에 따른 손실은 0원입니다.')
         st.stop()
     if snapshot:
+        from vol_cash_ui import render as vol_study
+        with st.expander('변동성 백테스트 · 계좌 방어와 반등 비교'):
+            try:
+                vol_study(weights.to_dict(),loan)
+            except (ArithmeticError,ValueError,TypeError,KeyError,IndexError):
+                st.warning('백테스트 보류 · 변동성 이력과 선택한 비중을 확인하세요.')
         gap_table(snapshot,weights.to_dict(),equity,loan,cap)
     else:
         st.info('시가 비교 보류 · '+reason+' · 누락된 종목의 비중을 다른 종목에 배분하지 않습니다.')

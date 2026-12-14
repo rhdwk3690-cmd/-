@@ -79,6 +79,9 @@ try:
                     page.get_by_role('link',name='계좌 방어',exact=True).first.click()
                 page.get_by_text('추천 현금 비중',exact=True).first.wait_for()
                 page.get_by_text('시가·장중·종가 전체 CSV',exact=True).first.wait_for()
+                page.get_by_text('변동성 백테스트 · 계좌 방어와 반등 비교',exact=True).last.click()
+                page.get_by_text('반등 참여율',exact=True).first.wait_for()
+                assert page.locator('.st-key-vol_focus').last.bounding_box()['width']<=width
                 block=page.locator('.st-key-guard_cash_box').last.bounding_box()
                 assert block['x']>=0 and block['x']+block['width']<=width+1
                 assert not page.locator('[data-testid="stException"]').count()

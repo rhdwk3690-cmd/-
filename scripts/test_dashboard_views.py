@@ -89,6 +89,13 @@ if __name__=='__main__':
                 return next(m.value for m in a.metric if m.label==label)
             assert metric('시나리오 기준 추천')=='56.6%',list(a.metric)
             assert any('시가·장중·종가' in x.proto.label for x in a.get('download_button'))
+            assert any(x.proto.label=='전략 비교 CSV' for x in a.get('download_button')),[w.value for w in a.warning]
+            a.radio(key='vol_focus').set_value('20일 변동성')
+            a.selectbox(key='vol_fee').select(.30)
+            a.radio(key='vol_chart').set_value('고점 대비 낙폭')
+            test('defense volatility comparison',a)
+            assert metric('시나리오 기준 추천')=='56.6%'
+            assert any('반등 참여율(%)' in d.value.columns for d in a.dataframe)
             assert not a.checkbox
             if any(x.key=='guard_use_gap' for x in a.toggle):
                 a.toggle(key='guard_use_gap').set_value(True)
