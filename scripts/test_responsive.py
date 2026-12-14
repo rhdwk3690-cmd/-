@@ -50,6 +50,17 @@ try:
                     page.locator('.st-key-scan_jump button').click()
                     page.locator('.desk-title').filter(has_text='종목분석').wait_for()
                     page.locator('.st-key-miner_study_stock').wait_for()
+            if width in (320,1440):
+                page.get_by_role('button',name='관심 업종 순환매',exact=False).last.click()
+                page.get_by_text('업종별 증감',exact=True).first.wait_for()
+                page.get_by_text('구성 종목 거래대금 CSV',exact=True).first.wait_for()
+                assert not page.locator('[data-testid="stException"]').count()
+                assert page.locator('.st-key-sector_mode').last.bounding_box()['width']<=width
+                page.get_by_text('KRX 업종지수',exact=True).last.click()
+                page.get_by_text('지수별 비교',exact=True).first.wait_for()
+                page.get_by_role('button',name='시장 신호 종합으로 돌아가기',exact=False).last.click()
+                page.get_by_text('신호별 상세 분석',exact=True).first.wait_for()
+                print('PASS sector layout',width,flush=True)
             if width in (360,1440):
                 page.get_by_role('button',name='코스닥 주도주 교체',exact=False).last.click()
                 page.get_by_text('주도주 교체 · 상세 분석',exact=True).first.wait_for()

@@ -1,0 +1,45 @@
+name: KRX selected industry baskets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, research/sector-flow-202612]
+    paths: ['.github/workflows/sector_themes.yml','scripts/sector_themes.py']
+  workflow_run:
+    workflows: ['KRX leadership snapshot']
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: write
+concurrency: krx-sector-baskets
+jobs:
+  collect:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSPI
+          key: rotation-v1-KOSPI-${{ github.run_id }}
+          restore-keys: rotation-v1-KOSPI-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: bt-cache/KOSDAQ
+          key: rotation-v1-KOSDAQ-${{ github.run_id }}
+          restore-keys: rotation-v1-KOSDAQ-
+          fail-on-cache-miss: true
+      - run: python scripts/sector_themes.py
+      - name: Save derived comparisons
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/kr_themes.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'data: selected KRX baskets and turnover breakdown'
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin HEAD:"$GITHUB_REF_NAME"
