@@ -124,4 +124,78 @@ def render(snapshot,engine):
                 col.caption(f"잠정 DD {a['dd_count']}회 · FTD {a.get('ftd') or '없음'}")
                 col.caption(a['basis']+' · 독립 검산 일치')
             else:col.caption('DD·FTD 보류 · '+(a.get('reason') or '거래량 대조 대기'))
-        st.caption('전체 종목 등락이 필요한 ADR과 시장 환경은 아래 KRX 확정일 기준입니다. 잠정 분석은 기록과 추천 현금 비중에 반영하지 않습니다.')
+        risk_preview(cfg,day,merged,raw,cards)
+    return day
+
+@st.cache_data(ttl=600,max_entries=6,show_spinner=False)
+def _observed(version,day,raw,width,listing,_cfg):
+    from scripts.kis_breadth import gather
+    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
+    return gather(call,day,raw,width,listing)
+
+@st.cache_resource(max_entries=2,show_spinner=False)
+def _accepted(version):
+    # Keep a dated closing observation across the broker's pre-open reset.
+    # It is never saved to KRX records and cannot cross credential versions.
+    return {}
+
+def risk_preview(cfg,day,merged,raw,cards):
+    from dashboard_quality import saved
+    from scripts.kis_breadth import adr_preview,FAILED,CODES
+    from market_regime import classify_environment
+    from scripts.market_watch import evaluate
+    today=datetime.now(KST).date()
+    width=saved('pulse_breadth')
+    if sorted(merged)[-25:-1]!=sorted(width)[-24:]:
+        st.caption('시장 폭과 일봉의 직전 24거래일이 달라 잠정 시장 환경 판정을 보류합니다.')
+        return
+    listing={r['ticker']:r['market'] for r in saved('kr_flow').get('top200',[])}
+    cache=_accepted(cfg[-1])
+    key=(day,tuple((r['bstp_nmix_prpr'],r['acml_vol']) for m in CODES for r in raw[m] if r.get('stck_bsop_date')==day.replace('-','')))
+    if key in cache:
+        counts,issues=cache[key]
+    else:
+        try:
+            counts,issues=_observed(cfg[-1],day,raw,width,listing,cfg)
+        except FAILED:
+            counts={m:[None]*5 for m in CODES}
+            issues={m:'등락 수 대조 대기' for m in CODES}
+        if all(v[0] is not None for v in counts.values()) and (today.isoformat()>day or datetime.now(KST).hour>=18):
+            if len(cache)>8:cache.clear()
+            cache[key]=counts,issues
+    series={**width,day:counts}
+    adr=adr_preview(merged,series,day)
+    states={m:card[0] for m,card in zip(CODES,cards)}
+    audits={m:card[1] for m,card in zip(CODES,cards)}
+    env=classify_environment(states,audits,adr,today=today,preview=True)
+    if env['code']!='withheld':
+        st.markdown(f"**시장 환경 · {env['status']}　|　ADR20 {env['adr20']['value']:.2f}%**")
+        st.caption('직전 19거래일 KRX와 한투 등락 종목 수를 합산했습니다. 집계 범위에 따라 확정값과 차이가 날 수 있습니다.')
+    else:
+        st.caption('시장 환경 · '+(f"ADR20 {adr['adr20']['value_pct']:.2f}% · DD·FTD 검산 대기" if adr else '두 시장 등락 종목 수 확인 전까지 ADR20·종합판정 보류'))
+    st.markdown(f'**급락 위험 점검 · {day} 잠정**')
+    detail=[]
+    for col,m in zip(st.columns(2),CODES):
+        try:r=evaluate(m,merged,series,audits[m],day,today,preview=True)
+        except FAILED:
+            col.caption(m+' · 매도 압력 및 거래일 확인 대기')
+            continue
+        col.markdown(f"**{m} · {r['level']}**")
+        col.caption(f"하루 {r['move']:+.2f}% · 20일 고점 대비 {r['draw']:+.2f}%")
+        if counts[m][0] is not None:
+            u,l,f=counts[m][:3]
+            col.caption(f'상승 {u:,} · 하락 {l:,} · 보합 {f:,}')
+        missing=[name for name,flag,*_ in r['evidence'] if flag is None]
+        checked=4-len(missing)
+        col.caption(f"확인 {checked}/4 · "+(' · '.join(r['hits']) if r['hits'] else '확인된 조건 중 해당 없음'))
+        if missing:col.caption('미확인 · '+' · '.join(missing))
+        for name,flag,value,rule in r['evidence']:
+            detail.append(dict(시장=m,조건=name,판정='미확인' if flag is None else '해당' if flag else '미해당',관측값=value,기준=rule))
+    if issues:st.caption(' · '.join(f'{m} {msg}' for m,msg in issues.items()))
+    if detail:
+        with st.expander('잠정 위험 조건과 계산 근거'):
+            import pandas as pd
+            df=pd.DataFrame(detail)
+            st.dataframe(df,hide_index=True,width='stretch')
+            st.download_button('잠정 위험 조건 CSV',df.to_csv(index=False).encode('utf-8-sig'),f'kis_watch_{day}.csv','text/csv',key='kis_watch_csv',on_click='ignore')
+    st.caption('KRX 확정 자료가 들어오면 자동으로 전환됩니다. 잠정값은 판정 이력과 추천 현금 비중에 반영하지 않습니다.')

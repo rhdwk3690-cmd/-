@@ -21,12 +21,13 @@ def _date(value: Any):
     raise ValueError('날짜가 없거나 유효하지 않습니다')
 
 
-def verified_adr20(obj: dict | None, *, as_of: date) -> tuple[dict | None, str]:
+def verified_adr20(obj: dict | None, *, as_of: date, preview=False) -> tuple[dict | None, str]:
     """Recompute from exactly the final 20 SAVED trading-day rows."""
     try:
-        if not isinstance(obj, dict) or obj.get('status') != 'verified':
+        if not isinstance(obj, dict) or obj.get('status') != ('preview' if preview else 'verified'):
             return None, '검증된 ADR20 저장 파일이 없습니다'
-        if obj.get('unit') != 'stocks' or obj.get('source') not in ('KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목','공공데이터포털 · KRX 시장 폭'):
+        sources=('KRX 19일 + 한투 마감 1일',) if preview else ('KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목','공공데이터포털 · KRX 시장 폭')
+        if obj.get('unit') != 'stocks' or obj.get('source') not in sources:
             return None, 'ADR20 원자료의 출처 또는 종목 수 단위를 검증하지 못했습니다'
         h = obj['history']
         if not isinstance(h, list) or len(h) < 20:
@@ -62,7 +63,7 @@ def verified_adr20(obj: dict | None, *, as_of: date) -> tuple[dict | None, str]:
         return None, 'ADR20 데이터 검증 중 오류가 발견됐습니다'
 
 
-def classify_environment(states: dict, audits: dict, adr_obj: dict | None, *, today: date) -> dict:
+def classify_environment(states: dict, audits: dict, adr_obj: dict | None, *, today: date, preview=False) -> dict:
     """Use ONLY matched, independently verified 2-index QA and dated ADR20.
 
     Thresholds (80/90/110 ADR, 3/4 DD, 4/6 out of 8 price flags) are
@@ -114,7 +115,7 @@ def classify_environment(states: dict, audits: dict, adr_obj: dict | None, *, to
             statuses[x]=q.get('market_status')
             if statuses[x] not in {'관찰','조정','랠리 시도','상승 확인','상승 압박'}:
                 return hold(f'{x}: 시장 상태 코드 미확인')
-        adr,why=verified_adr20(adr_obj,as_of=price_date)
+        adr,why=verified_adr20(adr_obj,as_of=price_date,preview=preview)
         if why:
             return hold(why)
         base.update(price_flags=score,dd_counts=dd_counts,ftd_count=ftd_count,adr20=adr)

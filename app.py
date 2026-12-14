@@ -260,38 +260,45 @@ def market_signal():
     if view == '종합':
         from kis_ui import render as render_kis, config as kis_config
         quote_config=kis_config()
+        preview_day=None
         if quote_config:
             from scripts.kis_quotes import market_window
             if market_window(datetime.now(KST)) or quote_config[2] is not None:
                 render_kis()
             if not st.session_state.get('portal_snapshot'):
                 from close_preview_ui import render as show_close_preview
-                show_close_preview(signal_snapshot,oneil_market_state)
+                preview_day=show_close_preview(signal_snapshot,oneil_market_state)
                 from dashboard_quality import saved
                 from scripts.collect_signal_close import target_day
                 close_day=max(saved('krx_indices'),default='—')
                 expected=target_day(datetime.now(KST))
-                st.markdown(f'**KRX 마감 분석 · {close_day}**')
-                if close_day < expected:
-                    st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
-        # Clean market regime status: tap once to inspect verified evidence.
-        try:
-            from market_regime_ui import render_market_environment_compact
-            render_market_environment_compact(states, datasets, oneil_market_state, quality_reports)
-        except Exception as exc:
-            st.warning('시장 관찰 환경 표시 오류 · 지수 신호 화면은 계속 이용할 수 있습니다.')
-            st.caption(f'부가 화면 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
+                if not preview_day:
+                    st.markdown(f'**KRX 마감 분석 · {close_day}**')
+                    if close_day < expected:
+                        st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
+        if preview_day:
+            st.caption(f'{preview_day} 한투 잠정 분석을 먼저 표시합니다. 아래 상세 지표와 이력은 KRX {close_day} 기준입니다.')
+        from market_watch_ui import render as render_watch
+        archive=st.expander(f'KRX 마감 분석 · {close_day} 확정 자료') if preview_day else st.container()
+        with archive:
+            # Clean market regime status: tap once to inspect verified evidence.
+            try:
+                from market_regime_ui import render_market_environment_compact
+                render_market_environment_compact(states, datasets, oneil_market_state, quality_reports)
+            except Exception as exc:
+                st.warning('시장 관찰 환경 표시 오류 · 지수 신호 화면은 계속 이용할 수 있습니다.')
+                st.caption(f'부가 화면 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
 
-        tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
-               for m in SIGNAL_TICKERS]
-        st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+            tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
+                   for m in SIGNAL_TICKERS]
+            st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+            if preview_day:render_watch(quality_reports)
         close_status(close_stamp)
         from kis_activity_ui import money_line
         money_line()
         if not quote_config:
             render_kis()
-        from market_watch_ui import render as render_watch
-        render_watch(quality_reports)
+        if not preview_day:render_watch(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])
         with overview:
             if len(states) == 2 and len({s['date'] for s in states.values()})==1:

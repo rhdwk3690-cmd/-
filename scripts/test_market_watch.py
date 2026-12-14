@@ -30,6 +30,15 @@ class Watch(TestCase):
         self.breadth.pop(self.days[3])
         with self.assertRaises(ValueError):self.run_watch()
 
+    def test_partial_never_treats_missing_breadth_as_clear(self):
+        self.breadth[self.days[-1]]['KOSPI']=[None]*5
+        with self.assertRaises(ValueError):self.run_watch()
+        out=evaluate('KOSPI',self.prices,self.breadth,self.qa,self.days[-1],self.today,preview=True)
+        self.assertEqual(out['level'],'일부 확인')
+        self.assertIsNone(out['evidence'][2][1])
+        self.assertIn('매도 압력',out['hits'])
+        self.assertFalse(out['evidence'][3][1])
+
     def test_quiet(self):
         for d in self.days:
             self.prices[d]['KOSPI'][0]=200

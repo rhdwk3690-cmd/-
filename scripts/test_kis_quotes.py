@@ -272,6 +272,32 @@ class Activity(unittest.TestCase):
         items[-1]['예탁금']=800000
         self.assertIs(supplement(base,(items,None,NOW),CAL),base)
 
+    def test_breadth_requires_dated_match(self):
+        from scripts.kis_breadth import matching_counts,breadth_for
+        bar=dict(stck_bsop_date='20261214',acml_vol='700000',bstp_nmix_prpr='2000',acml_tr_pbmn='123456')
+        row=dict(bar,ascn_issu_cnt='501',down_issu_cnt='395',stnr_issu_cnt='32')
+        self.assertEqual(matching_counts(row,bar,921),[501,395,32])
+        for attr,val in [('acml_vol','0'),('acml_tr_pbmn','23'),('bstp_nmix_prpr','1999'),('stck_bsop_date','20261211'),('down_issu_cnt','-1')]:
+            with self.assertRaises(ValueError):matching_counts(dict(row,**{attr:val}),bar,921)
+        call=Mock(side_effect=[{'output2':[bar],'output1':{}},{'output':row}])
+        self.assertEqual(breadth_for(call,'KOSPI','2026-12-14',bar,921)[0],[501,395,32])
+        self.assertEqual(call.call_args_list[0].args[1]['FID_INPUT_DATE_1'],'20261214')
+
+    def test_breadth_is_preview_only(self):
+        from scripts.kis_breadth import adr_preview
+        from market_regime import classify_environment
+        codes=('KOSPI','KOSDAQ')
+        width={d:{m:[450,400,32,None,None] for m in codes} for d in CAL}
+        day=CAL[-1]
+        a=adr_preview(CAL,width,day)
+        flags={m:dict(date=day,flags=[True,False,False,False]) for m in codes}
+        audits={m:dict(status='verified',date=day,dd_count=2,ftd=None,market_status='관찰') for m in codes}
+        self.assertEqual(a['adr20']['value_pct'],112.5)
+        self.assertEqual(classify_environment(flags,audits,a,today=NOW.date())['code'],'withheld')
+        self.assertEqual(classify_environment(flags,audits,a,today=NOW.date(),preview=True)['code'],'watch')
+        width[day]['KOSDAQ']=[None]*5
+        self.assertIsNone(adr_preview(CAL,width,day))
+
     def test_isolated_panels(self):
         from kis_activity_ui import _book
         _book.clear()
