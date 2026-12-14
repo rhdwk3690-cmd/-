@@ -22,7 +22,7 @@ def read(kind,symbol=''):
         active=market_window(now)
         cache=(kind,symbol)
         data,until,error=book.get(cache,(None,0,''))
-        if monotonic()<until and (not data or (now.date()==data[2].date() and active==market_window(data[2]))):
+        if monotonic()<until and (error or not data or (now.date()==data[2].date() and active==market_window(data[2]))):
             return data,error
         ttl={'rank':60,'market':180,'funds':1800,'stock':600}[kind] if active else 900
         try:

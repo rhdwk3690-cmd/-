@@ -193,14 +193,21 @@ class Activity(unittest.TestCase):
         sample=dict(stck_bsop_date='20261211',bstp_nmix_prpr='5064.32',frgn_ntby_tr_pbmn='-198',
                     prsn_ntby_tr_pbmn='103',orgn_ntby_tr_pbmn='95')
         src="from kis_activity_ui import flows\nflows()"
-        with patch('scripts.kis_activity.request',return_value={'output':[sample]}) as req:
+        def response(feed,key,secret,kind,params):
+            self.assertEqual(kind,'market')
+            price='5064.32' if params['FID_INPUT_ISCD']=='0001' else '707.88'
+            return {'output':[dict(sample,bstp_nmix_prpr=price)]}
+        with patch('kis_activity_ui.request',side_effect=response) as req, \
+                patch('dashboard_quality.saved',return_value={'2026-12-11':{'KOSPI':[5064.32],'KOSDAQ':[707.88]}}), \
+                patch('kis_activity_ui.datetime',wraps=datetime) as clock:
+            clock.now.return_value=NOW
             a=AppTest.from_string(src)
             a.run()
             req.assert_not_called()
             a.secrets['kis']={'app_key':'test-k', 'app_secret':'sample-private-string','public_quotes':True}
             a.run()
             self.assertFalse(a.exception)
-            self.assertTrue(a.metric)
+            self.assertEqual(len(a.metric),6)
             self.assertNotIn('sample-private-string',str(a.main))
             a.run()
             self.assertEqual(req.call_count,2)
