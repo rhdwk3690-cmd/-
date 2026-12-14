@@ -195,7 +195,9 @@ class Activity(unittest.TestCase):
         self.assertEqual((len(rows),day),(2,'2026-12-11'))
         self.assertEqual(api.call_args_list[1].args[-1],'N')
         self.assertEqual(api.call_args_list[0].args[1]['FID_BLNG_CLS_CODE'],'3')
+        self.assertEqual(len(ranked([dict(row,mksc_shrn_iscd='00088K'),dict(mksc_shrn_iscd='')])),1)
         with self.assertRaises(ValueError): ranked([row,row])
+        with self.assertRaises(ValueError): ranked([dict(row,mksc_shrn_iscd='00088&')])
         with self.assertRaises(k.QuoteError): ranked([dict(row,acml_tr_pbmn='100')])
     def test_expanded_ranking(self):
         from scripts.kis_activity import expanded_rank,ranked

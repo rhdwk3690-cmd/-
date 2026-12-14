@@ -98,8 +98,12 @@ def ranked(items):
     out=[]
     seen=set()
     for r in items:
+        if not isinstance(r,dict):raise ValueError('row')
         code=str(r['mksc_shrn_iscd']).strip()
-        if not re.fullmatch('[0-9]{4}[0-9A-Z][0-9]',code) or code in seen:raise ValueError('ticker')
+        # Some thin price buckets end with empty slots instead of fewer rows.
+        if not code and all(str(r.get(x,'')).strip() in ('','0') for x in
+                            ('hts_kor_isnm','stck_prpr','acml_tr_pbmn','acml_vol')):continue
+        if not re.fullmatch('[0-9]{4}[0-9A-Z]{2}',code) or code in seen:raise ValueError('ticker')
         name=str(r['hts_kor_isnm']).strip()
         if not name or name[0] in '=+-@' or len(name)>70:raise ValueError('name')
         price=amount(r['stck_prpr'])
@@ -134,7 +138,7 @@ def fetch(call,kind,symbol,now,reference):
         raw=call(kind,{'FID_INPUT_DATE_1':''})
         return balances(raw['output'],today,reference),None
     if kind=='stock':
-        if not re.fullmatch('[0-9]{4}[0-9A-Z][0-9]',symbol):raise ValueError('code')
+        if not re.fullmatch('[0-9]{4}[0-9A-Z]{2}',symbol):raise ValueError('code')
         raw=call(kind,dict(FID_COND_MRKT_DIV_CODE='J',FID_INPUT_ISCD=symbol))
         return flows(raw['output'],today),None
     if kind!='rank':raise ValueError('unsupported')
@@ -184,10 +188,15 @@ def expanded_rank(call,initial,day,now):
         if monotonic()-start>48:raise QuoteError('순위 확장 시간 초과')
         params=rank_params()
         params.update(FID_INPUT_PRICE_1=str(lo) if lo else '',FID_INPUT_PRICE_2=str(hi) if hi else '')
-        items=call('rank',params)['output']
-        if not isinstance(items,list) or not items:raise QuoteError('가격대별 순위 응답 부족')
-        rows=ranked(items)
-        if len(rows)!=len(items) or any(r['가격(원)']<lo or (hi and r['가격(원)']>hi) for r in rows):
+        label=f'{lo:,}원 이상'
+        try:
+            items=call('rank',params)['output']
+            if not isinstance(items,list) or not items:raise QuoteError('가격대별 순위 응답 부족')
+            rows=ranked(items)
+        except (KeyError,TypeError,ValueError) as exc:
+            reason={'ticker':'종목코드','name':'종목명','amount':'거래 수치','row':'행'}.get(str(exc),'필드')
+            raise QuoteError(f'{label} 구간 · {reason} 확인 대기') from None
+        if any(r['가격(원)']<lo or (hi and r['가격(원)']>hi) for r in rows):
             raise QuoteError('가격대별 순위 범위 확인 대기')
         buckets[lo,hi]=rows
     for lo,hi in zip(bounds,bounds[1:]):
