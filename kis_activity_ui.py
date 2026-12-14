@@ -97,13 +97,23 @@ def funds():
         with st.expander('예탁금·신용융자 내역 · 억원'):
             table(rows,'kis_funds','증시 자금')
 
-@st.cache_data(ttl=900,max_entries=3,show_spinner='장 마감 순위 확인 중 · 가격대별 거래대금을 대조합니다.')
+@st.cache_data(ttl=65,max_entries=3,show_spinner='장 마감 순위 확인 중 · 가격대별 거래대금을 대조합니다.')
 def _expand(version,day,rows,_cfg):
     from scripts.kis_activity import expanded_rank
     def call(*args):
         return request(_feed(version),_cfg[0],_cfg[1],*args)
+    book,lock=_book(version)
+    with lock:
+        cached=book.get(('verified',day))
+        if cached and cached[0][:30]==rows and monotonic()<cached[1]:
+            return cached[0],''
     try:
-        return expanded_rank(call,rows,day,datetime.now(KST)),''
+        verified=expanded_rank(call,rows,day,datetime.now(KST))
+        with lock:
+            for old in [k for k in book if k[0]=='verified']:
+                book.pop(old)
+            book['verified',day]=verified,monotonic()+3600,''
+        return verified,''
     except QuoteError as exc:
         return rows,str(exc)
     except Exception:

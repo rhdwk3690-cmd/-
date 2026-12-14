@@ -124,16 +124,17 @@ class Feed:
         self.problem = ''
         self.next_read = 0
 
-    def _request(self, url, **kwargs):
+    def _request(self, url, *, retry=True, **kwargs):
         auth = url == HOST + '/oauth2/tokenP'
         # Index and activity requests share a single lock and pacing clock.
         if not auth:
             gap = self.next_read-monotonic()
             if gap>0: sleep(gap)
-            self.next_read = monotonic()+.68
+            self.next_read = monotonic()+1.1
         try:
             r = requests.request('POST' if auth else 'GET', url, **kwargs,
                                  timeout=(3, 5), allow_redirects=False)
+            self.next_read = monotonic()+1.1
             body = r.json()
             if not isinstance(body, dict):
                 raise ValueError
@@ -142,6 +143,9 @@ class Feed:
                     body['_more']=r.headers.get('tr_cont','')
                 return body
             code = body.get('msg_cd') or body.get('error_code')
+            if not auth and retry and code == 'EGW00201':
+                self.next_read = monotonic()+2.5
+                return self._request(url,retry=False,**kwargs)
             if code in ('EGW00133', 'EGW00201'):
                 raise QuoteError('한투 호출 제한 · 1분 후 재시도')
             if r.status_code == 401 or code in ('EGW00123', 'EGW00121'):

@@ -181,7 +181,7 @@ def expanded_rank(call,initial,day,now):
     buckets={}
     start=monotonic()
     def bucket(lo,hi):
-        if monotonic()-start>30:raise QuoteError('순위 확장 시간 초과')
+        if monotonic()-start>48:raise QuoteError('순위 확장 시간 초과')
         params=rank_params()
         params.update(FID_INPUT_PRICE_1=str(lo) if lo else '',FID_INPUT_PRICE_2=str(hi) if hi else '')
         items=call('rank',params)['output']

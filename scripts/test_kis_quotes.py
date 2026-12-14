@@ -46,6 +46,16 @@ class Quotes(unittest.TestCase):
             self.assertEqual([c.kwargs['params']['FID_INPUT_ISCD'] for c in http.call_args_list[1:]],
                              ['0001','1001']*2)
 
+    def test_pacing_and_one_rate_retry(self):
+        rate=reply({'msg_cd':'EGW00201'},500)
+        f=k.Feed()
+        url=k.QUOTES+'inquire-index-price'
+        with patch.object(k,'sleep') as sleep,patch.object(k.requests,'request',side_effect=[rate,reply(D),rate,rate]) as http:
+            self.assertEqual(f._request(url),D)
+            self.assertGreater(sleep.call_args.args[0],2.)
+            with self.assertRaises(k.QuoteError):f._request(url)
+            self.assertEqual(http.call_count,4)
+
     def test_bad_input(self):
         for key, val in [('acml_vol','-1'),('bstp_nmix_prpr','NaN'),
                         ('bstp_nmix_prdy_ctrt','inf'),('down_issu_cnt','-1')]:
@@ -110,7 +120,7 @@ class Quotes(unittest.TestCase):
                 self.assertFalse(blocked.exception)
                 http.assert_not_called()
             for _ in range(2):
-                app=AppTest.from_string(src)
+                app=AppTest.from_string(src,default_timeout=8)
                 app.secrets['kis']=dict(creds,public_quotes=True)
                 app.run()
                 self.assertFalse(app.exception)
@@ -123,7 +133,7 @@ class Quotes(unittest.TestCase):
 
     def test_private_view(self):
         src="from kis_ui import render\nrender()"
-        app=AppTest.from_string(src)
+        app=AppTest.from_string(src,default_timeout=8)
         cfg=dict(app_key='test-k',app_secret='test-s',view_password='sample-passphrase-1234')
         with patch.object(k.Feed,'get',return_value=(k.Snapshot((k.parse_index(ROW),)*2,datetime.now(k.KST),CAL),'')) as get:
             app.run()
