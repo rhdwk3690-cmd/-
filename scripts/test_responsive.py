@@ -86,6 +86,13 @@ try:
                 assert block['x']>=0 and block['x']+block['width']<=width+1
                 assert not page.locator('[data-testid="stException"]').count()
                 print('PASS defense layout',width,flush=True)
+                if width==1440:
+                    page.get_by_role('link',name='전략 연구실',exact=True).first.click()
+                    page.get_by_text('변동성·현금 비중',exact=True).last.click()
+                    page.get_by_text('계좌 방어에서 내 비중으로 비교하기',exact=True).first.wait_for()
+                    page.get_by_text('반등 참여율',exact=True).first.wait_for()
+                    assert not page.locator('[data-testid="stException"]').count()
+                    print('PASS defense research route',flush=True)
             page.close()
         # Real upload and navigation in a fresh local browser session.
         import json

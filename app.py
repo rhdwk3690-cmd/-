@@ -44,7 +44,13 @@ def individual():
 def research():
     """Read-only value x trend experimental results; legacy Fear & Greed disabled."""
     try:
-        tab=st.radio('연구 선택',['TOP200 모의투자','기존 H1·H2 실험'],horizontal=True,key='research_tab',label_visibility='collapsed')
+        tab=st.radio('연구 선택',['TOP200 모의투자','변동성·현금 비중','기존 H1·H2 실험'],horizontal=True,key='research_tab',label_visibility='collapsed')
+        if tab=='변동성·현금 비중':
+            from vol_cash_ui import render as study
+            st.caption('연구용 예시 · 삼성전자, SK하이닉스, 삼성전기, 두산을 25%씩 보유하고 현금과 차입 없이 시작합니다.')
+            st.page_link(pages[7],label='계좌 방어에서 내 비중으로 비교하기',icon=':material/shield:')
+            study({code+'.KS':.25 for code in ('005930','000660','009150','000150')},0)
+            return
         if tab=='TOP200 모의투자':
             from backtest_ui import render
         else:
