@@ -116,7 +116,10 @@ if __name__ == '__main__':
     else:
         status = collect(DATA, now)
         message = f'{now:%Y-%m-%d %H:%M} KST · 목표일 {day} · {status} · 저장 지수 {max(read(DATA, INDEX))}'
-        print(message)
+        ready = complete(DATA, day)
+        print(message if ready else '::warning title=KRX 마감 미반영::'+message)
+        if not ready:
+            message = '**미반영** · '+message+' · 이전 거래일 검증은 목표일 갱신과 별도입니다.'
         if os.getenv('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
                 print(message, file=out)

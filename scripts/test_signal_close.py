@@ -58,6 +58,13 @@ class CloseTest(unittest.TestCase):
         self.top.assert_not_called()
         self.assertEqual(self.snapshot(),before)
 
+    def test_pending_does_not_verify_a_previous_day(self):
+        with patch.object(c,'DATA',self.root),patch.object(c,'target_day',return_value=self.day),patch('builtins.print') as msg:
+            compare_published_close()
+            self.assertIn('미반영',msg.call_args.args[0])
+            self.fetch.assert_not_called()
+            self.top.assert_not_called()
+
     def test_wrong_date_and_rollback(self):
         self.top.return_value=dict(self.rank,date=max(self.hist))
         before=self.snapshot()
@@ -113,6 +120,10 @@ def compare_published_close():
     from pulse import breadth
     hist, width = c.read(c.DATA,c.INDEX), c.read(c.DATA,c.WIDTH)
     day = max(hist.keys() & width.keys())
+    target = c.target_day(datetime.now(c.KST))
+    if day != target or not c.complete(c.DATA,target):
+        print(f'::warning::목표일 {target} 마감 분석 미반영 · 마지막 공통 자료 {day}')
+        return
     if fetch(day) != hist[day] or breadth(day) != width[day]:
         raise ValueError(f'{day} saved market data differs from live KRX response')
     rank = c.official_rank(day,datetime.now(c.KST))
