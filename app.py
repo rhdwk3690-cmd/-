@@ -184,7 +184,8 @@ def signal_stamp():
     root = Path(__file__).with_name('data')
     try:
         return tuple((root/(key+'.json')).stat().st_mtime_ns for key in
-                     ('krx_indices','pulse_breadth','kr_flow','kr_market_regime_journal'))
+                     ('krx_indices','pulse_breadth','kr_flow','kr_market_regime_journal',
+                      'kr_top_technicals','kr_rotation'))
     except OSError:
         return None
 
@@ -299,6 +300,8 @@ def market_signal():
         if not quote_config:
             render_kis()
         if not preview_day:render_watch(quality_reports)
+        from downturn_ui import render as render_downturn
+        render_downturn(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])
         with overview:
             if len(states) == 2 and len({s['date'] for s in states.values()})==1:

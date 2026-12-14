@@ -1,5 +1,9 @@
 from datetime import date,datetime,timedelta
 from unittest import TestCase,main
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.downturn import inspect
 from market_watch import evaluate
 from night_quote import KST,parse,status
 
@@ -47,6 +51,56 @@ class Watch(TestCase):
         self.assertEqual(self.run_watch()['level'],'관찰')
         self.today+=timedelta(days=5)
         with self.assertRaises(ValueError):self.run_watch()
+
+class Downturn(TestCase):
+    def setUp(self):
+        self.today=date(2026,12,11)
+        calendar=[self.today-timedelta(days=n) for n in range(310)]
+        self.days=[d.isoformat() for d in calendar if d.weekday()<5][:205][::-1]
+        self.anchor=self.days[-1]
+        self.prices={d:{'KOSPI':[100,90,100]} for d in self.days}
+        self.width={d:{'KOSPI':[200,200,0,10,100]} for d in self.days[-25:]}
+        self.qa=dict(status='verified',dd_count=1,date=self.anchor,ftd=self.days[-2])
+        self.part=dict(above=180,prior=220,valid=400,active=500)
+        self.tech=dict(source='KRX Open API',days=self.days[-90:],date=self.anchor,
+                       breadth50={'KOSPI':self.part})
+
+    def read(self):
+        return inspect('KOSPI',self.prices,self.width,self.qa,self.anchor,self.today,self.tech)
+
+    def test_high_with_narrow_participation(self):
+        self.prices[self.anchor]['KOSPI'][0]=101
+        self.width[self.anchor]['KOSPI'][:2]=[100,300]
+        r=self.read()
+        self.assertTrue(r['high'] and r['divergence'])
+        self.assertEqual(r['part']['change'],-10)
+        self.assertFalse(r['rebound'])
+        self.part['above']=240
+        self.assertFalse(self.read()['divergence'])
+        self.width[self.anchor]['KOSPI'][:2]=[300,100]
+        self.assertTrue(self.read()['rebound'])
+        self.qa['ftd']=self.days[-21]
+        self.assertFalse(self.read()['rebound'])
+
+    def test_volume_uses_previous_20_only(self):
+        self.prices[self.anchor]['KOSPI']=[97,90,150]
+        self.width[self.anchor]['KOSPI'][:2]=[80,320]
+        self.assertTrue(self.read()['panic'])
+        self.assertLess(self.read()['gap'],0)
+        self.prices[self.anchor]['KOSPI'][2]=149
+        self.assertFalse(self.read()['panic'])
+
+    def test_stale_or_sparse_cross_section(self):
+        self.part['active']=600
+        self.assertIsNone(self.read()['part'])
+        self.part['active']=500
+        self.tech['date']=self.days[-2]
+        r=self.read()
+        self.assertIsNone(r['part'])
+        self.assertIsNone(r['rebound'])
+        self.assertIsNone(r['old'])
+        self.qa['status']='withheld'
+        with self.assertRaises(ValueError):self.read()
 
 class Night(TestCase):
     header='출처,시장구분,상품명,결제월,체결시각,체결가,기준가격\n'

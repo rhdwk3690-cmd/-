@@ -181,6 +181,9 @@
 .regime-stats b {display:block;font-size:1.2rem;margin-top:3px}
 section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px 18px;border-radius:12px;font-size:.85rem;color:var(--sub)}
 .watch strong {color:var(--ink);font-size:.98rem}
+.watch.downturn {font-variant-numeric:tabular-nums;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.watch.downturn strong {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
+.watch.downturn div:first-of-type {color:var(--ink)}
 .watch b {font-size:.9rem;padding:2px 8px;color:var(--signal,var(--mint));background:var(--wash,#123637);border-radius:5px}
 .risk-flags {display:flex;flex-wrap:wrap;gap:4px 15px;font-size:.86rem;margin:10px 0}
 .risk-flags .hit {color:#ffbc86;font-weight:660}

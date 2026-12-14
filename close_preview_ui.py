@@ -120,6 +120,7 @@ def render(snapshot,engine):
         for col,name,(s,a) in zip(st.columns(2),('코스피','코스닥'),cards):
             col.metric(name,f"{s['close']:,.2f}",f"{s['pct']:+.2f}%",delta_color='inverse')
             col.caption(f"추세 {sum(s['flags'])}/4 · 20일선 {s['ma20']:,.1f} · 200일선 {s['ma200']:,.1f}")
+            col.caption(f"200일선 대비 {100*(s['close']/s['ma200']-1):+.1f}% · 잠정")
             if a.get('status')=='verified':
                 col.caption(f"잠정 DD {a['dd_count']}회 · FTD {a.get('ftd') or '없음'}")
                 col.caption(a['basis']+' · 독립 검산 일치')

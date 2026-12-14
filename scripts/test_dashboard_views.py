@@ -27,6 +27,15 @@ if __name__=='__main__':
     yf.download=prices
     app=test('home',AppTest.from_file(str(Path.cwd()/'app.py'),default_timeout=60))
     assert any('급락 위험 점검' in s.value for s in app.subheader)
+    assert any('하락 전환 점검' in s.value for s in app.subheader)
+    assert any('하락 전환 점검 CSV' in s.proto.label for s in app.get('download_button'))
+    if any(b.key=='turn_KOSPI' for b in app.button):
+        app.button(key='turn_KOSPI').click()
+        test('downturn to leaders',app)
+        assert app.radio(key='rotation_market').value=='KOSPI'
+        assert app.radio(key='rotation_filter').value=='전체'
+        app.button(key='miner_signal_back').click()
+        test('return to market conditions',app)
     assert any('위험 조건 CSV' in s.proto.label for s in app.get('download_button'))
     print('HOME', [w.value for w in app.warning],flush=True)
     app.button(key='miner_card_sector_BASKET').click()
