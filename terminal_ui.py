@@ -109,34 +109,3 @@ def price_gauge(score,zone,fulfilled):
     <div><b>가격 추세　{zone}</b><div>이동평균 조건 {fulfilled}/8 충족</div></div>
     <div class="desk-track"><i style="left:{max(1,min(99,score))}%"></i>{segments}</div>
     <div class="desk-score"><b>{score}</b> / 100</div></section>""")
-
-
-def signal_stamp():
-    root = Path(__file__).with_name('data')
-    try:
-        return tuple((root/(key+'.json')).stat().st_mtime_ns for key in
-                     ('krx_indices','pulse_breadth','kr_flow','kr_market_regime_journal'))
-    except OSError:
-        return None
-
-
-@st.fragment(run_every=60)
-def close_status(stamp):
-    """Only watch the deployed files. No market API calls from viewers."""
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-    from dashboard_quality import saved
-    if st.session_state.get('portal_snapshot'):
-        return
-    current = signal_stamp()
-    if current and current != stamp:
-        st.rerun()
-    now = datetime.now(ZoneInfo('Asia/Seoul'))
-    days = (max(saved('krx_indices'),default=None),max(saved('pulse_breadth'),default=None),
-            saved('kr_flow').get('date'))
-    if not all(days) or len(set(days)) != 1:
-        st.caption('자료 갱신 대기 · 지수, 시장 폭, TOP 200의 기준일을 확인 중입니다.')
-    elif now.weekday() < 5 and (now.hour, now.minute) >= (15,35) and days[0] < now.date().isoformat():
-        st.caption(f'KRX {days[0]} 기준 · 오늘 마감 자료 대기 중 (휴장일 포함) · 새 자료 자동 반영')
-    else:
-        st.caption(f'KRX {days[0]} 기준 · 평일 15시 35분부터 마감 자료 확인 · 새 자료 자동 반영')

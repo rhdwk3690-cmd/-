@@ -179,8 +179,40 @@ def ftd_candidate(df):
     return latest if (n - df.index.get_loc(latest) - 1) <= 25 else None
 
 
+def signal_stamp():
+    from pathlib import Path
+    root = Path(__file__).with_name('data')
+    try:
+        return tuple((root/(key+'.json')).stat().st_mtime_ns for key in
+                     ('krx_indices','pulse_breadth','kr_flow','kr_market_regime_journal'))
+    except OSError:
+        return None
+
+
+@st.fragment(run_every=60)
+def close_status(stamp):
+    """Only watch the deployed files. No market API calls from viewers."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from dashboard_quality import saved
+    if st.session_state.get('portal_snapshot'):
+        return
+    current = signal_stamp()
+    if current and current != stamp:
+        st.rerun()
+    now = datetime.now(ZoneInfo('Asia/Seoul'))
+    days = (max(saved('krx_indices'),default=None),max(saved('pulse_breadth'),default=None),
+            saved('kr_flow').get('date'))
+    if not all(days) or len(set(days)) != 1:
+        st.caption('자료 갱신 대기 · 지수, 시장 폭, TOP 200의 기준일을 확인 중입니다.')
+    elif now.weekday() < 5 and (now.hour, now.minute) >= (15,35) and days[0] < now.date().isoformat():
+        st.caption(f'KRX {days[0]} 기준 · 오늘 마감 자료 대기 중 (휴장일 포함) · 새 자료 자동 반영')
+    else:
+        st.caption(f'KRX {days[0]} 기준 · 평일 15시 35분부터 마감 자료 확인 · 새 자료 자동 반영')
+
+
 def market_signal():
-    close_stamp = desk.signal_stamp()
+    close_stamp = signal_stamp()
     if 'miner_signal_view' not in st.session_state:
         st.session_state.miner_signal_view = '종합'
     view = st.session_state.miner_signal_view
@@ -227,7 +259,7 @@ def market_signal():
         tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
-        desk.close_status(close_stamp)
+        close_status(close_stamp)
         from market_watch_ui import render as render_watch
         render_watch(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])

@@ -9,3 +9,6 @@ matplotlib>=3.7
 pyarrow>=16
 # FreeSIS verification shares the Streamlit resource cache across dashboard views.
 # Session-scoped night quotes and daily market diagnostics use native Streamlit fragments.
+
+# Explicit HTTP dependency for KRX and FreeSIS data clients.
+requests>=2.31,<3
