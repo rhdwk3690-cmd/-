@@ -16,7 +16,7 @@ def render_journal_history():
     st.markdown('#### 📚 시장 환경 일별 판정·사후 성과 추적')
     st.caption('날짜별 시장 환경 판정은 실제 관측한 당시에만 고정합니다. 이후 5·20·60거래일이 지나야 해당 지수의 종가 수익률과 종가 기준 MDD가 확정됩니다.')
     if not FILE.exists():
-        st.info('아직 시장 환경 일별 저장 기록이 없습니다. 18:35 통합수집 실행 후 기록이 생깁니다.')
+        st.info('아직 시장 환경 일별 저장 기록이 없습니다. 장 마감 후 KRX 지수와 시장 폭이 검증되면 기록이 생깁니다.')
         return
     try:
         j=json.loads(FILE.read_text(encoding='utf-8'))
@@ -37,9 +37,11 @@ def render_journal_history():
         return
     valid=[r for r in records if r['code']!='withheld']
     st.caption(f'기록 {len(records)}개 날짜 · 유효 판정 {len(valid)}개 · 판정 보류 {len(records)-len(valid)}개 · 최종 업데이트 {j.get("updated_at_kst","-")}')
+    if any(r.get('source')!='KRX Open API' for r in records):
+        st.caption('이전 자료로 기록한 판정과 종가는 당시 값으로 유지합니다. 자료 출처가 바뀐 구간의 수익률은 KRX 종가만 사용한 결과와 다를 수 있습니다.')
     summary=[]
     for r in reversed(records):
-        item={'판정일':r['date'],'관측시각':r.get('observed_at_kst'),
+        item={'판정일':r['date'],'출처':r.get('source','이전 자료'),'관측시각':r.get('observed_at_kst'),
               '환경':LABELS[r['code']],'이유':'; '.join(r.get('reasons',[]))[:170]}
         for h in HORIZONS:
             outcome=r['forward'][str(h)]

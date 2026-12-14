@@ -180,7 +180,7 @@ def record_journal(existing, *, incoming_prices, signal, observed_at, through):
         records.append(row)
     result = {
         'schema': SCHEMA, 'status': 'observational_unbacktested',
-        'source': 'Yahoo Finance verified daily index closes; live Npay-index-volume QA; dated maedong breadth',
+        'source': 'KRX Open API for new observations; legacy Yahoo, Npay and maedong history retained',
         'rule_scope': 'daily point-in-time labels; no retroactive label backfill',
         'outcome_scope': 'close-to-close uninvested index returns and close-based peak-to-trough MDD',
         'horizons_trading_sessions': list(HORIZONS),

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths: ['.github/workflows/collect_kofia_liquidity.yml', 'scripts/collect_kofia_liquidity.py', 'scripts/kofia_daily.py', 'scripts/test_kofia_liquidity.py']
   schedule:
+    # Preserve both early liquidity checks independently of KRX availability.
+    - cron: '45 6 * * 1-5'
+    - cron: '20 7 * * 1-5'
     - cron: '45 10 * * 1-5'
     # One additional pre-open check at 07:20 KST, Mon through Fri.
     - cron: '20 22 * * 0-4'

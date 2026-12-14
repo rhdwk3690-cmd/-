@@ -180,6 +180,7 @@ def ftd_candidate(df):
 
 
 def market_signal():
+    close_stamp = desk.signal_stamp()
     if 'miner_signal_view' not in st.session_state:
         st.session_state.miner_signal_view = '종합'
     view = st.session_state.miner_signal_view
@@ -226,6 +227,7 @@ def market_signal():
         tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+        desk.close_status(close_stamp)
         from market_watch_ui import render as render_watch
         render_watch(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])

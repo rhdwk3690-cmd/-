@@ -1,6 +1,6 @@
 """As-observed market-environment daily journal; supplemental EOD stage.
 
-Loads SAME Yahoo close and date-matched Npay index volume as the Streamlit app.
+Uses the same saved KRX index and breadth data as the Streamlit app.
 Executes the EXACT current `oneil_market_state` and DD helper definitions taken
 from app.py (without importing/rendering app.py), then market_signal_qa independent
 replay and `market_regime.classify_environment`. Never fabricate earlier labels.
@@ -8,7 +8,6 @@ replay and `market_regime.classify_environment`. Never fabricate earlier labels.
 from __future__ import annotations
 import ast
 import json
-import math
 import os
 from pathlib import Path
 import sys
@@ -19,45 +18,19 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 OUT=ROOT/'data'/'kr_market_regime_journal.json'
 KST=ZoneInfo('Asia/Seoul')
-TICKERS={'KOSPI':'^KS11','KOSDAQ':'^KQ11'}
-
-
-def load_index(ticker):
-    import pandas as pd
-    import yfinance as yf
-    raw=yf.download(ticker,period='3y',interval='1d',auto_adjust=False,
-                    progress=False,threads=False)
-    if raw is None or raw.empty:
-        raise ValueError(f'{ticker}: no Yahoo index bars')
-    if isinstance(raw.columns,pd.MultiIndex):
-        raw.columns=raw.columns.get_level_values(0)
-    if not {'Close','Low','Volume'}.issubset(raw.columns):
-        raise ValueError(f'{ticker}: missing Close/Low/Volume')
-    frame=raw.copy()
-    frame.index=pd.DatetimeIndex(frame.index).tz_localize(None).normalize()
-    frame=frame[~frame.index.duplicated(keep='last')].sort_index()
-    for col in ('Close','Low','Volume'):
-        frame[col]=pd.to_numeric(frame[col],errors='coerce')
-    frame=frame.dropna(subset=['Close'])
-    frame=frame[frame['Close']>0]
-    if len(frame)<205:
-        raise ValueError(f'{ticker}: less than 205 closing observations')
-    return frame
-
-
-def index_volume(frame, ticker):
+def load_index(hist, name):
     import numpy as np
-    from miner_volume import _miner_naver_volume
-    frame=frame.copy()
-    frame['Volume']=float('nan')
-    matched,source=_miner_naver_volume(ticker,frame)
-    for d,(volume,low) in matched.items():
-        frame.at[d,'Volume']=volume
-        if np.isfinite(low) and low>0:
-            frame.at[d,'Low']=low
-    frame.attrs['index_volume_source']=source
-    frame.attrs['index_volume_matched']=len(matched)
-    print(f'{ticker}: {source}, date/close matched Npay index-volume days={len(matched)}',flush=True)
+    import pandas as pd
+    days=sorted(hist)
+    frame=pd.DataFrame([hist[d][name] for d in days],index=pd.to_datetime(days),
+                       columns=['Close','Low','Volume'])
+    if (len(frame)<205 or not np.isfinite(frame.to_numpy(dtype=float)).all()
+            or (frame<=0).any().any() or (frame.Low>frame.Close).any()
+            or (frame.index.dayofweek>4).any() or (frame.index.to_series().diff().dt.days>12).any()):
+        raise ValueError(f'{name}: invalid KRX index history')
+    for n in (20,50,200):
+        frame[f'MA{n}']=frame.Close.rolling(n).mean()
+    frame.attrs.update(index_volume_source='KRX Open API · '+name,index_volume_matched=len(frame))
     return frame
 
 
@@ -127,13 +100,27 @@ def to_prices(frame):
     return [{'date':d.strftime('%Y-%m-%d'),'close':float(v)} for d,v in frame['Close'].items()]
 
 
-def run():
+def build_journal(hist, breadth, old, now):
+    from dashboard_quality import combined
     from market_regime_journal import record_journal
     from market_regime import classify_environment, RULE_VERSION
     from market_signal_qa import assess_market_signal
-    now=datetime.now(KST)
-    frames={name:index_volume(load_index(ticker),ticker) for name,ticker in TICKERS.items()}
+    if sorted(hist)[-25:] != sorted(breadth)[-25:]:
+        raise ValueError('KRX index and breadth sessions differ')
+    frames={name:load_index(hist,name) for name in ('KOSPI','KOSDAQ')}
     prices={name:to_prices(frame) for name,frame in frames.items()}
+    # Freeze legacy observations, including the final Yahoo snapshot. Only
+    # compare overlapping prices from the same feed for revision detection.
+    if old and old.get('records'):
+        for market, rows in prices.items():
+            legacy=old['index_closes'][market]
+            first=next((r['date'] for r in old['records'] if r.get('source')=='KRX Open API'),None)
+            if first:
+                prices[market]=[r for r in rows if r['date']>=first]
+            elif legacy:
+                prices[market]=[r for r in rows if r['date']>legacy[-1]['date']]
+            if not prices[market]:
+                raise ValueError('No new KRX session since legacy observations')
     dates={name:frame.index[-1].strftime('%Y-%m-%d') for name,frame in frames.items()}
     signal=None
     if len(set(dates.values()))!=1:
@@ -145,10 +132,7 @@ def run():
                 for name,frame in frames.items()}
         qa={name:assess_market_signal(frame,engine,now=now)
             for name,frame in frames.items()}
-        try:
-            adr=json.loads((ROOT/'data'/'kr_market_adr20.json').read_text(encoding='utf-8'))
-        except (OSError,ValueError,TypeError):
-            adr=None
+        adr=combined(breadth)
         result=classify_environment(states,qa,adr,today=now.date())
         signal={
             'date':day,'code':result['code'],'environment':result['status'],
@@ -163,14 +147,22 @@ def run():
                   for name in frames},
             'source_date_verified':dates,
         }
-        print(f'NEW OBSERVED LABEL {day}: {signal["code"]} / {signal["environment"]}',flush=True)
         if result['code']=='withheld':
-            print('Classification withheld: '+'; '.join(result['reasons']),flush=True)
-    old=None
-    if OUT.exists():
-        old=json.loads(OUT.read_text(encoding='utf-8'))
-    current=record_journal(old,incoming_prices=prices,signal=signal,
-                           observed_at=now.isoformat(),through=now.date())
+            raise ValueError('Classification withheld: '+'; '.join(result['reasons']))
+        signal['source']='KRX Open API'
+    return record_journal(old,incoming_prices=prices,signal=signal,
+                          observed_at=now.isoformat(),through=now.date())
+
+
+def run():
+    def read(filename):
+        return json.loads((OUT.parent/filename).read_text(encoding='utf-8'))
+    hist=read('krx_indices.json')
+    top=read('kr_flow.json')
+    if top.get('date')!=max(hist) or top.get('status')!='verified':
+        raise ValueError('TOP200 and index dates not verified')
+    old=read(OUT.name) if OUT.exists() else None
+    current=build_journal(hist,read('pulse_breadth.json'),old,datetime.now(KST))
     if current==old:
         print('JOURNAL UNCHANGED — no new signal or matured outcome',flush=True)
         return current
