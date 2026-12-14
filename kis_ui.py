@@ -1,0 +1,117 @@
+"""The public page never accepts brokerage credentials or fetches anonymous quotes."""
+from datetime import datetime
+from hashlib import sha256
+from time import monotonic
+
+import streamlit as st
+
+from scripts.kis_quotes import Access, Feed, KST, market_window, provisional_adr
+
+
+def config():
+    try:
+        section = st.secrets.get('kis', {})
+        values = [section.get(k) for k in ('app_key','app_secret','view_password')]
+        if not all(isinstance(s,str) and s.strip() for s in values):
+            return None
+        key, secret, password = (s.strip() for s in values)
+        if (not key.isascii() or not secret.isascii() or key == secret
+                or any(c.isspace() for c in key+secret) or not 16<=len(password)<=256
+                or password in (key,secret,'새로 만든 16자 이상의 전용 비밀번호')):
+            return None
+        version = sha256(repr(values).encode()).hexdigest()
+        return key, secret, password, version
+    except Exception:
+        return None
+
+
+@st.cache_resource(show_spinner=False)
+def _access():
+    return Access()
+
+
+@st.cache_resource(show_spinner=False, max_entries=1)
+def _feed(version):
+    return Feed()
+
+
+def granted(cfg):
+    return bool(cfg and st.session_state.get('_kis_version') == cfg[-1]
+                and monotonic() < st.session_state.get('_kis_until',0))
+
+
+def lock():
+    st.session_state.pop('_kis_version', None)
+    st.session_state.pop('_kis_until', None)
+
+
+def render():
+    cfg = config()
+    if granted(cfg):
+        live()
+        return
+    lock()
+    with st.expander('한투 장중 시세 · 개인 전용'):
+        if not cfg:
+            st.caption('연결 대기 · 앱 관리자의 Secrets에서 한투 실전 키와 16자 이상의 전용 비밀번호를 설정하세요. 이 화면에는 API 키를 입력하지 마세요.')
+            return
+        with st.form('kis_owner',clear_on_submit=True):
+            st.caption('시세 조회 전용 · 최대 8시간 유지 · 한투 로그인 비밀번호나 API 키를 입력하지 마세요.')
+            pw = st.text_input('시세 전용 비밀번호',type='password',max_chars=256)
+            if st.form_submit_button('한투 시세 열기'):
+                problem = _access().verify(pw,cfg[2])
+                if problem:
+                    st.warning(problem)
+                else:
+                    st.session_state['_kis_first'] = True
+                    st.session_state['_kis_version'] = cfg[-1]
+                    st.session_state['_kis_until'] = monotonic()+8*3600
+                    st.rerun()
+
+
+@st.fragment(run_every=5)
+def live():
+    cfg = config()
+    if not granted(cfg):
+        lock()
+        st.rerun()
+        return
+    with st.container(border=True):
+        with st.container(horizontal=True,vertical_alignment='center'):
+            st.markdown('**한투 장중 시세**')
+            refresh = st.button('다시 조회',key='kis_refresh')
+            if st.button('잠금',key='kis_lock'):
+                lock()
+                st.rerun()
+                return
+        refresh = st.session_state.pop('_kis_first',False) or refresh
+        snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1],refresh)
+        if issue or not snap:
+            st.warning(issue or '시세 확인 중')
+            return
+        now = datetime.now(KST)
+        today = now.date().isoformat()
+        day = snap.sessions[-1] if snap.sessions else None
+        active = market_window(now)
+        if active and (now-snap.received).total_seconds()>20:
+            st.caption('장중 조회 재개 대기 · 다음 조회에서 갱신합니다.')
+            return
+        mode = '장중 5초 간격 조회' if active else '정규장 시간 외 · 수동 조회'
+        st.caption(f'{mode} · {snap.received:%m/%d %H:%M:%S} 조회 (한국시간)')
+        if day != today:
+            st.info('오늘 거래일 확인 대기 · 최근 응답만 표시하며 장중 신호는 보류합니다.')
+        for col, label, q in zip(st.columns(2),('코스피','코스닥'),snap.indices):
+            with col:
+                st.metric(label, f'{q.price:,.2f}', f'{q.change:+.2f}%', delta_color='inverse')
+                st.caption(f'상승 {q.up:,} · 보합 {q.flat:,} · 하락 {q.down:,}')
+                if active and day == today and q.divergence:
+                    st.warning('지수 상승에도 하락 종목이 더 많아요.')
+        if day == today and not st.session_state.get('portal_snapshot'):
+            from dashboard_quality import saved
+            adr = provisional_adr(snap, saved('pulse_breadth'))
+            if adr is not None:
+                st.markdown(f'**ADR20 추정 {adr:.1f}%**')
+                st.caption('직전 19거래일 KRX 집계에 오늘 한투 등락 종목 수를 더했습니다. 종목 범위가 달라 마감값과 차이가 날 수 있습니다.')
+            else:
+                st.caption('ADR20 추정 보류 · 직전 19거래일 자료와 집계 범위를 확인 중입니다.')
+        st.caption('한투 조회값은 KRX 마감 판정과 추천 현금 비중에 반영하지 않습니다.')

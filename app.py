@@ -260,6 +260,8 @@ def market_signal():
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
         close_status(close_stamp)
+        from kis_ui import render as render_kis
+        render_kis()
         from market_watch_ui import render as render_watch
         render_watch(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, review/dashboard-dec12, review/scan-dec12, review/ui-dec13, research/market-internals-202612, research/sector-flow-202612, review/account-defense-dec14, research/vol-cash-dec14]
-    paths: ['scripts/vol_cash.py','scripts/test_vol_cash.py','scripts/defense.py','scripts/test_defense.py','scripts/sector_metrics.py','scripts/test_sectors.py','scripts/leader_rotation.py','scripts/test_rotation.py','scripts/market_watch.py','scripts/night_quote.py','scripts/test_market_watch.py','market_signal_qa.py','kofia_runtime.py','krx_inbox.py','scripts/test_krx_inbox.py','krx_market_csv.py','krx_csv_flow.py','scripts/krx_technicals.py','scripts/test_technicals.py','scripts/test_responsive.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','terminal.css','*_ui.py','flow_pages.py','miner_volume.py']
+    paths: ['scripts/kis_quotes.py','scripts/test_kis_quotes.py','scripts/vol_cash.py','scripts/test_vol_cash.py','scripts/defense.py','scripts/test_defense.py','scripts/sector_metrics.py','scripts/test_sectors.py','scripts/leader_rotation.py','scripts/test_rotation.py','scripts/market_watch.py','scripts/night_quote.py','scripts/test_market_watch.py','market_signal_qa.py','kofia_runtime.py','krx_inbox.py','scripts/test_krx_inbox.py','krx_market_csv.py','krx_csv_flow.py','scripts/krx_technicals.py','scripts/test_technicals.py','scripts/test_responsive.py','app.py','dashboard_quality.py','scripts/test_dashboard_views.py','.github/workflows/dashboard_views.yml','pages/*.py','terminal.css','*_ui.py','flow_pages.py','miner_volume.py']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q -r requirements.txt
+      - run: python scripts/test_kis_quotes.py
       - run: python scripts/test_vol_cash.py
       - run: python scripts/test_defense.py
       - run: python scripts/test_sectors.py
