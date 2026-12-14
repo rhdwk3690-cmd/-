@@ -7,6 +7,7 @@ on:
       - .github/workflows/collect_kr_close_fast.yml
       - scripts/collect_signal_close.py
       - scripts/test_signal_close.py
+      - tests/test_market_regime.py
       - scripts/collect_market_regime_journal.py
   schedule:
     # KST weekdays. GitHub may delay runs. Recheck the previous session at
@@ -43,7 +44,9 @@ jobs:
         run: python -m pip install -q requests pandas numpy 'streamlit>=1.52,<2'
       - name: Replay a close offline
         if: github.event_name != 'schedule'
-        run: python scripts/test_signal_close.py
+        run: |
+          python scripts/test_signal_close.py
+          python -m unittest discover -s tests -p 'test_market_regime*.py'
       - name: Confirm existing snapshot
         if: steps.dates.outputs.skip == 'true'
         run: echo "KRX 지수·시장 폭·TOP200·관찰일지 반영 완료. 중복 수집 생략." >> "$GITHUB_STEP_SUMMARY"
@@ -65,3 +68,8 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Compare the last available close against live KRX without writing files
+        if: github.event_name == 'push'
+        env:
+          KRX_API_KEY: ${{ secrets.KRX_API_KEY }}
+        run: python scripts/test_signal_close.py --compare-published

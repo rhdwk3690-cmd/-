@@ -80,6 +80,21 @@ class CloseTest(unittest.TestCase):
         self.fetch.assert_not_called()
         self.assertEqual(before,self.snapshot())
 
+    def test_freeze_legacy_and_detect_subsequent_revision(self):
+        from market_regime_journal import JournalError
+        prior=max(self.hist)
+        old_prices={m:[dict(date=prior,close=1.0)] for m in ('KOSPI','KOSDAQ')}
+        old_label=dict(date=prior,code='watch',observed_at_kst=prior+'T17:00:00+09:00')
+        self.save(c.LOG,dict(schema=SCHEMA, index_closes=old_prices,records=[old_label]))
+        c.collect(self.root,self.now)
+        j=c.read(self.root,c.LOG)
+        self.assertEqual(j['index_closes']['KOSPI'][0]['close'],1.0)
+        self.assertEqual([r['date'] for r in j['records']],[prior,self.day])
+        j['index_closes']['KOSPI'][-1]['close']=1.0
+        with self.assertRaises(JournalError):
+            collect_market_regime_journal.build_journal(
+                c.read(self.root,c.INDEX),c.read(self.root,c.WIDTH),j,self.now)
+
     def test_existing_rank_and_journal_validation(self):
         self.save(c.RANK,dict(self.rank,unified={'existing':True}))
         before=self.snapshot()
@@ -92,5 +107,26 @@ class CloseTest(unittest.TestCase):
         self.assertTrue(c.read(self.root,c.RANK)['unified']['existing'])
 
 
+def compare_published_close():
+    # Read-only integration check. Never archive a historical signal.
+    from krx_indices import fetch
+    from pulse import breadth
+    hist, width = c.read(c.DATA,c.INDEX), c.read(c.DATA,c.WIDTH)
+    day = max(hist.keys() & width.keys())
+    if fetch(day) != hist[day] or breadth(day) != width[day]:
+        raise ValueError(f'{day} saved market data differs from live KRX response')
+    rank = c.official_rank(day,datetime.now(c.KST))
+    saved = c.read(c.DATA,c.RANK)
+    if not c.rank_ok(rank,day):
+        raise ValueError('KRX TOP200 unavailable')
+    if c.rank_ok(saved,day) and rank['top200'] != saved['top200']:
+        raise ValueError('KRX TOP200 changed')
+    print(f'{day} · KRX 지수 2개, 시장 폭 2개, 거래대금 상위 200개 실조회 검증 완료')
+
+
 if __name__ == '__main__':
-    unittest.main()
+    import sys
+    if '--compare-published' in sys.argv:
+        compare_published_close()
+    else:
+        unittest.main()

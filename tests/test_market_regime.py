@@ -10,7 +10,7 @@ from market_regime import verified_adr20, classify_environment
 
 TODAY=date(2026,11,1)
 DAY=date(2026,10,30)
-SOURCE='maedong.kr public market breadth (KOSPI+KOSDAQ combined)'
+SOURCE='KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목'
 
 def adr(up=1200, down=1000):
     dates=[]
@@ -39,6 +39,10 @@ class TestMarketRegime(unittest.TestCase):
         a,e=verified_adr20(adr(),as_of=DAY)
         self.assertFalse(e)
         self.assertEqual(a['value'],120)
+    def test_reject_legacy_source(self):
+        x=adr()
+        x['source']='maedong.kr public market breadth (KOSPI+KOSDAQ combined)'
+        self.assertIsNone(verified_adr20(x,as_of=DAY)[0])
     def test_reject_forged_adr(self):
         x=adr();x['adr20']['value_pct']=99
         a,e=verified_adr20(x,as_of=DAY)

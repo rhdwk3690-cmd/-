@@ -18,6 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 OUT=ROOT/'data'/'kr_market_regime_journal.json'
 KST=ZoneInfo('Asia/Seoul')
+
 def load_index(hist, name):
     import numpy as np
     import pandas as pd
@@ -133,6 +134,10 @@ def build_journal(hist, breadth, old, now):
         qa={name:assess_market_signal(frame,engine,now=now)
             for name,frame in frames.items()}
         adr=combined(breadth)
+        if any(not 1400<=r['universe_total']<=5000 for r in adr['history']):
+            raise ValueError('KRX stock coverage outside dashboard limits')
+        if (frames['KOSPI'].index[-20:].to_series().diff().dt.days>8).any():
+            raise ValueError('KRX ADR20 calendar gap')
         result=classify_environment(states,qa,adr,today=now.date())
         signal={
             'date':day,'code':result['code'],'environment':result['status'],
