@@ -7,12 +7,12 @@ runOnSave = false
 [theme]
 base = "dark"
 primaryColor = "#66e0ca"
-backgroundColor = "#09111d"
-secondaryBackgroundColor = "#142335"
-textColor = "#eff4fb"
+backgroundColor = "#09131f"
+secondaryBackgroundColor = "#13263a"
+textColor = "#f1f6fb"
 font = "sans serif"
 
 [theme.sidebar]
-backgroundColor = "#0d1826"
+backgroundColor = "#0b1724"
 secondaryBackgroundColor = "#15293a"
-textColor = "#eff4fb"
+textColor = "#f1f6fb"

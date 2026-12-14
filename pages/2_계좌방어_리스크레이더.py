@@ -111,7 +111,8 @@ for key in keep:
 if 'guard_positions' not in st.session_state:
     st.session_state['guard_initial']=st.session_state.get('guard_table',DEFAULT)
 
-with st.expander('보유 종목과 비중 입력', expanded=True):
+summary_slot=st.empty()
+with st.expander('보유 종목과 비중 입력', expanded=False):
     st.caption('네 종목과 25%씩은 예시입니다. 주식과 현금의 합계를 총자산 기준 100%로 입력하세요. 현금은 현금 또는 CASH를 입력하세요.')
     portfolio = st.data_editor(
         st.session_state['guard_initial'], num_rows='dynamic', width='stretch', hide_index=True,
@@ -163,10 +164,11 @@ try:
         st.stop()
     total = float(df['비중(%)'].sum())
     if not np.isclose(total, 100, atol=1e-7, rtol=0):
+        action='추가' if total<100 else '차감'
+        summary_slot.warning(f'비중 합계 {total:.2f}% · {abs(100-total):.2f}%p {action} 필요')
         st.error(f'비중 합계가 {total:.2f}%입니다. 100%로 맞춰 주세요. 현금은 현금 또는 CASH로 입력할 수 있습니다.')
         st.stop()
-    if portfolio.equals(DEFAULT):
-        st.info('예시 포트폴리오 계산 중 · 실제 보유 종목과 비중으로 바꾸면 결과가 달라집니다.')
+    is_example=portfolio.equals(DEFAULT)
     st.caption('인식 종목 · ' + ' · '.join(f'{row["종목"]} → {row["티커"]}' for _, row in df.iterrows()))
     tickers = [t for t in df['티커'] if t != 'CASH']
     weights = df.set_index('티커')['비중(%)'].div(total)
@@ -182,7 +184,7 @@ try:
             snapshot=history(weights.to_dict())
         except (KeyError,TypeError,ValueError,IndexError,AttributeError) as why:
             reason=str(why) if isinstance(why,ValueError) else '자료 확인 필요'
-    equity,loan,warning_limit,cap=control(weights.to_dict(),display,snapshot)
+    equity,loan,warning_limit,cap=control(weights.to_dict(),display,snapshot,summary_slot,is_example)
     if not tickers:
         st.info('현금 100% 구성입니다. 주식 가격 하락에 따른 손실은 0원입니다.')
         st.stop()

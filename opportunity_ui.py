@@ -130,9 +130,8 @@ def render():
         return
     status=data['실적 자료']
     st.caption(f"비교 분기 {data.attrs['target_period']} · 확인 {status.eq('확인').sum()}개 · 일부 {status.eq('일부').sum()}개 · 미확인 {status.eq('미확인').sum()}개")
-    st.caption('실적 조건은 기준일까지 공시된 같은 분기의 수치만 사용합니다. 비교에 필요한 값이 없으면 제외합니다.')
     st.caption(f'{day} 종가 · 추세 계산 가능 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
-    filters=st.container(border=True)
+    filters=st.expander('실적·추세 조건 설정',expanded=False)
     a,b=filters.columns([2,1])
     mode=a.selectbox('실적 조건',GROWTH,key='scan_mode')
     market=b.selectbox('대상 시장',['전체','KOSPI','KOSDAQ'],key='scan_market')
@@ -149,6 +148,7 @@ def render():
     if active:filters.caption('적용 중 · '+' · '.join(active))
     out,counts=evaluate(data,mode,horizon,cutoff,cap,dual=dual,absolute=positive,margin=margin)
     filters.button('필터 초기화',key='scan_reset',icon=':material/restart_alt:',on_click=reset_filters)
+    st.caption(f"적용 중 · {market} / {mode} / {horizon} / ADX ≥ {cutoff}"+(f' / ATR ≤ {cap:g}%' if cap else '')+(' / '+' · '.join(active) if active else ''))
     st.subheader('조건별 통과 종목')
     for col,title,v in zip(st.columns(4),['실적','시장 대비 우위','DI·ADX','최종 조건'],[counts[0],counts[2],counts[4],counts[5]]):
         col.metric(title,f'{v}개')
@@ -170,6 +170,7 @@ def render():
     st.caption(f'표시 {len(view)}개 · {horizon} 높은 순 · 미충족은 처음 걸린 조건을 표시합니다.')
     if view.empty:
         st.info('일치하는 종목이 없습니다. 전체 판정에서 제외 이유를 확인할 수 있습니다.')
+        st.button('조건과 검색어 초기화',on_click=reset_filters,key='scan_empty_reset')
         return
     cols=['종목명','종목코드','판정',horizon,'+DI','-DI','ADX',VOL,'ATR(원)','종가(원)','공시분기',*FIN]
     view=view[cols+[k for k in view.columns if k not in cols]]

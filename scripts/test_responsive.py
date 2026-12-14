@@ -47,10 +47,16 @@ try:
                 for link in dock.get_by_role('link').all():
                     box=link.bounding_box()
                     assert box['height']>=42 and box['x']+box['width']<=width+1,box
-            if width in (390,1440):
+            if width in (320,390,1440):
                 from pathlib import Path
                 Path('captures').mkdir(exist_ok=True)
                 page.screenshot(path=f'captures/home{width}.png')
+            if width==360:
+                page.mouse.move(140,500)
+                page.mouse.wheel(0,580)
+                page.wait_for_timeout(350)
+                print('navigation after scrolling',dock.bounding_box(),flush=True)
+                page.mouse.wheel(0,-650)
             if width==390 and page.locator('.desk-index').count()==2 and page.locator('.desk-spark').count()==2:
                 page.locator('.st-key-quick_view_0 button').click()
                 page.get_by_text('업종별 증감',exact=True).first.wait_for()
@@ -60,7 +66,7 @@ try:
                 # The collapsed sidebar stays in the DOM outside the phone viewport.
                 page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='종목 발굴').first.click()
                 page.locator('.desk-title').filter(has_text='종목 발굴').wait_for()
-                page.locator('.st-key-scan_reset, [data-testid="stAlert"]').first.wait_for()
+                page.locator('.st-key-scan_query, [data-testid="stAlert"]').first.wait_for()
                 if page.locator('.st-key-scan_jump').count():
                     page.locator('.st-key-scan_jump button').click()
                     page.locator('.desk-title').filter(has_text='종목분석').wait_for()
@@ -86,6 +92,24 @@ try:
                     assert page.locator('.st-key-rotation_filter').bounding_box()['width']<=width
                     print('PASS rotation layout',width,flush=True)
                 assert not page.locator('[data-testid="stException"]').count()
+            if width==360:
+                dock.get_by_role('link',name='순위',exact=True).click()
+                search=page.locator('.st-key-miner_top200_search input')
+                search.fill('005930')
+                search.press('Enter')
+                detail=page.locator('.st-key-rank_open button')
+                detail.wait_for()
+                page.screenshot(path='captures/rank360.png')
+                detail.click()
+                page.locator('.desk-title').filter(has_text='종목분석').wait_for()
+                page.locator('.st-key-miner_study_stock').filter(has_text='005930').wait_for()
+                dock.get_by_role('link',name='순위',exact=True).click()
+                detail.wait_for()
+                assert search.input_value()=='005930'
+                page.locator('.st-key-top_reset button').click()
+                detail.wait_for(state='detached')
+                assert not search.input_value()
+                print('PASS ranking, stock analysis and return',flush=True)
             if width in (320,1440):
                 if width==320:
                     dock.get_by_role('link',name='방어',exact=True).click()
@@ -93,6 +117,7 @@ try:
                     page.get_by_role('link',name='계좌 방어',exact=True).first.click()
                 page.get_by_text('추천 현금 비중',exact=True).first.wait_for()
                 page.get_by_text('시가·장중·종가 전체 CSV',exact=True).first.wait_for()
+                page.screenshot(path=f'captures/guard{width}.png')
                 page.get_by_text('변동성 백테스트 · 계좌 방어와 반등 비교',exact=True).last.click()
                 page.get_by_text('반등 참여율',exact=True).first.wait_for()
                 assert page.locator('.st-key-vol_focus').last.bounding_box()['width']<=width

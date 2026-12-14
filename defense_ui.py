@@ -15,7 +15,7 @@ def download(frame,label,filename):
                        'text/csv',on_click='ignore',width='stretch')
 
 
-def control(weights,names,snapshot):
+def control(weights,names,snapshot,summary_slot,is_example):
     st.subheader('손실 한도 점검')
     a,b=st.columns(2)
     eq=a.number_input('현재 순자산(만원)',min_value=1.,value=1000.,step=100.,key='guard_equity',
@@ -77,8 +77,17 @@ def control(weights,names,snapshot):
         if (datetime.now(ZoneInfo('Asia/Seoul')).date()-opening.index[-1].date()).days>4:
             st.warning('KRX 기준일이 4일 넘게 지났습니다. 과거 자료는 현금 비중 계산에서 제외했습니다.')
             worst=None
-    if stocks:
-        cash_panel(weights,eq+loan,sim['loss'],cap,worst)
+    from terminal_ui import strip
+    target=cash_panel(weights,eq+loan,sim['loss'],cap,worst) if stocks else None
+    gap_active=bool(stocks and worst and st.session_state.get('guard_use_gap'))
+    evaluated=max(sim['loss'],worst[1]) if gap_active else sim['loss']
+    title='예시 계좌 · 종목과 금액을 수정하세요' if is_example else '입력 계좌 · 수동 계산'
+    title+=' · 과거 갭 포함' if gap_active else ''
+    title+=' / '+('경고선 도달' if evaluated>=cap-1e-9 else '가정 손실 한도 이내')
+    summary_slot.html(strip([('가정 손실',money(evaluated)),('허용 손실',money(cap)),
+                             ('현재 현금',f"{weights.get('CASH',0):.1%}"),
+                             ('시나리오 기준 현금',f'{target:.1%}' if target is not None else '보류')],
+                            title,'alert' if evaluated>=cap-1e-9 else 'ready'))
     if sim['rows']:
         top=sim['rows'][0]
         st.subheader('종목별 손실 기여도')
@@ -160,6 +169,7 @@ def cash_panel(weights,gross,loss,cap,worst):
             frame=pd.DataFrame(cases).round(4)
             st.dataframe(frame,hide_index=True,width='stretch')
             download(frame,'현금 비중별 비교 CSV','cash_scenarios.csv')
+        return target
 
 
 def history(weights):

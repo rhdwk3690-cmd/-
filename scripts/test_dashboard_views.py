@@ -136,17 +136,26 @@ if __name__=='__main__':
             assert any(m.value=='미확인' for m in a.metric)
             a.selectbox(key='earnings_screen').select('매출·영업이익 동반 증가')
             test('earnings',a)
-            assert 0<len(a.dataframe[-1].value)<200
+            assert any(0<len(d.value)<200 and '순위' in d.value.columns for d in a.dataframe)
             for name in ['실적','수급','전체 열']:
                 a.radio(key='top_columns').set_value(name)
                 test('TOP200 '+name,a)
-            assert '수급강도(%)' in a.dataframe[-1].value.columns
+            assert any('수급강도(%)' in d.value.columns for d in a.dataframe)
+            a.button(key='top_reset').click()
+            test('ranking reset',a)
+            assert a.selectbox(key='earnings_screen').value=='전체'
+            a.text_input(key='miner_top200_search').set_value('005930')
+            test('ranking lookup',a)
+            assert '삼성전자' in a.button(key='rank_open').label
         if module=='pulse_ui' and a.metric:
             whole=a.metric[1].value
             a.text_input[0].set_value('반도체')
             test('ETF search',a)
             assert a.metric[1].value!=whole
             assert all('반도체' in x for x in a.dataframe[0].value['ETF'])
+            a.button(key='etf_reset').click()
+            test('ETF reset',a)
+            assert a.metric[1].value==whole
     screen=test('candidates',AppTest.from_string('from opportunity_ui import render\nrender()',default_timeout=45))
     if screen.metric:
         assert len(screen.metric)==4

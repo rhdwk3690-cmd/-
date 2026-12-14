@@ -68,8 +68,22 @@ def render():
             st.session_state['miner_study_stock']=match
         else:
             st.warning('선택한 종목이 현재 TOP200에 없습니다. 목록에서 다시 선택하세요.')
-    name = st.selectbox('거래대금 TOP200 종목 검색', list(options), key='miner_study_stock')
-    row = options[name]
+    history_codes=st.session_state.get('desk_recent_stocks',[])
+    labels={v['ticker']:k for k,v in options.items()}
+    if 'miner_study_stock' not in st.session_state and history_codes and history_codes[0] in labels:
+        st.session_state['miner_study_stock']=labels[history_codes[0]]
+    name=st.selectbox('거래대금 TOP200 종목 검색',list(options),key='miner_study_stock')
+    row=options[name]
+    prior=[k for k in history_codes if k in labels and k!=row['ticker']][:4]
+    st.session_state['desk_recent_stocks']=[row['ticker']]+prior
+    def reopen(label):
+        st.session_state['miner_study_stock']=label
+    if prior:
+        with st.container(horizontal=True,key='desk_recent',vertical_alignment='center',gap='small'):
+            st.caption('최근 본 종목')
+            for key in prior:
+                st.button(options[labels[key]]['name'],key='revisit_'+key,on_click=reopen,args=(labels[key],))
+
     code, market = row['ticker'], row['market']
     benchmark = '^KS11' if market=='KOSPI' else '^KQ11'
     symbol = code+('.KS' if market=='KOSPI' else '.KQ')

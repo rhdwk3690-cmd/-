@@ -221,6 +221,9 @@
   .stApp [data-testid="stMainBlockContainer"]{padding:3.65rem 12px 5rem}
   .stApp .st-key-desk_nav{box-shadow:0 7px 12px -10px #010813;padding:0;margin-bottom:-3px}
   .stApp .st-key-desk_head{padding:6px 0;border-bottom:none}
+  .stApp .st-key-desk_head .st-key-desk_health button{padding-inline:9px}
+  .stApp .st-key-desk_head .st-key-desk_menu button{padding-inline:10px;min-width:0}
+  .stApp .st-key-miner_signal_refresh button{min-width:40px}
   .stApp h1.desk-title{font-size:1.21rem;white-space:nowrap}
   .st-key-desk_dock{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px!important;border-bottom:1px solid #314558;padding:0 0 7px}
   .st-key-desk_dock a{min-height:44px!important;display:flex;align-items:center;justify-content:center;gap:4px!important;padding:6px 1px!important;border-radius:8px!important;background:#132235!important}
@@ -274,6 +277,9 @@
 }
 @media(max-width:380px){
   .st-key-desk_dock a [data-testid="stIconMaterial"]{display:none}
+  .stApp .st-key-desk_head .st-key-desk_health button{padding-inline:6px}
+  .stApp .st-key-desk_head .st-key-desk_menu button{padding-inline:6px}
+  .stApp .st-key-desk_head .st-key-desk_menu{width:54px!important}
   .desk-index,.watch{padding:10px}
   .desk-trend,.desk-foot span,.desk-delta{font-size:.73rem}
   .stApp .st-key-desk_shortcuts button p{font-size:.76rem}
@@ -281,3 +287,17 @@
   .strip-grid b{font-size:.87rem}
 }
 @media(prefers-reduced-motion:reduce){.stApp *{transition:none!important;scroll-behavior:auto!important}}
+.stApp :is(.st-key-top_lookup,.st-key-etf_lookup){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+:is(.st-key-top_lookup,.st-key-etf_lookup)>div{min-width:0!important}
+.stApp :is(.st-key-top_lookup,.st-key-etf_lookup) button{min-height:42px}
+.stApp :is(.st-key-top_lookup,.st-key-etf_lookup) input{min-height:42px}
+.stApp :is(.st-key-rank_open,.st-key-scan_jump) button{background:#16453f;border-color:#43786f;color:#a4f5e1}
+.stApp .st-key-desk_recent button{background:#102639;border-radius:24px;padding:4px 14px}
+.stApp .st-key-desk_recent button p{color:#c1e5fa;font-size:.88rem}
+.st-key-desk_recent>div:first-child{flex:0 1 auto!important}
+@media(max-width:560px){
+ .desk-strip:has(header) .strip-grid>div{align-items:start;flex-direction:column}
+ .desk-strip header{font-size:.77rem}
+ .stApp [data-testid="stRadio"] [role="radiogroup"] label{padding:5px 7px}
+ .stApp [data-testid="stRadio"] [role="radiogroup"] label p{font-size:.82rem}
+}

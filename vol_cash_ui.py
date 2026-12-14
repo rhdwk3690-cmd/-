@@ -38,7 +38,9 @@ def render(weights,loan):
         b.metric('반등 참여율',f'{sel.capture:.1%}' if n else '표본 없음')
         c.metric('반등폭 80% 미달',f'{int(sel.under)} / {n}회' if n else '표본 없음')
         st.write(f'**{focus}** · 보유 대비 누적수익률 차이 **{100*(sel.total-hold.total):+.2f}%p** · 평균 현금 **{sel.avg:.1%}**')
-        st.write(f'같은 평균 현금을 고정했을 때보다 최대 낙폭이 {abs(100*(sel.mdd-match.mdd)):.2f}%p '+('작았습니다.' if sel.mdd>match.mdd else '컸습니다.' if sel.mdd<match.mdd else '차이로 같았습니다.'))
+        diff=100*(sel.mdd-match.mdd)
+        st.write('같은 평균 현금을 고정했을 때와 최대 낙폭이 같았습니다.' if abs(diff)<.005 else
+                 f'평균 현금 고정 대비 최대 낙폭이 {abs(diff):.2f}%p '+('작았습니다.' if diff>0 else '컸습니다.'))
         if n:
             st.caption(f'반등 구간 중 수익률이 0% 이하였던 경우 {int(sel.miss)}회 · 반등 참여율은 해당 구간 수익률 합계를 보유 전략의 반등 수익률 합계로 나눈 값입니다.')
     st.caption('보유 전략이 하루 3% 이상 하락한 날부터 이후 5거래일을 묶습니다. 이 기간이 끝날 때까지 다음 급락은 따로 세지 않습니다. 급락일 종가 대비 5거래일 후 3% 이상 오르면 반등으로 셉니다.')
@@ -49,7 +51,8 @@ def render(weights,loan):
     report.columns=['수익률(%)','최대 낙폭(%)','평균 현금(%)','반등 참여율(%)','80% 미달(회)','반등 중 비수익(회)',
                     '하루 3% 이상 손실(일)','최악 하루(%)','최악 시가(%)','연환산 변동성(%)','누적 매매금액 비율(%)']
     report=report.rename_axis('전략').reset_index()
-    st.dataframe(report,hide_index=True,width='stretch')
+    st.dataframe(report,hide_index=True,width='stretch',
+                 column_config={'전략':st.column_config.TextColumn('전략',pinned=True,width=126)})
     st.caption('¹ 평균 현금 고정은 선택한 방식의 사후 평균 현금으로 매일 시가에 맞춘 비교용 기준입니다. 사전에 알 수 없는 값입니다.')
     plot=st.radio('비교 그래프',['누적 수익률','고점 대비 낙폭','시가 조절 후 현금'],horizontal=True,key='vol_chart')
     field={'누적 수익률':'nav','고점 대비 낙폭':'dd','시가 조절 후 현금':'cash'}[plot]

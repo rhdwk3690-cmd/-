@@ -1,4 +1,4 @@
-# Terminal UI uses Streamlit horizontal containers, dialogs and native page links.
+# Streamlit UI uses horizontal containers, native page links, dialogs and single-row selection in TOP 200.
 streamlit>=1.52,<2
 pandas>=2.0
 numpy>=1.24

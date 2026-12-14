@@ -121,8 +121,12 @@ def show_etf():
         return
     all_rows=daily(h)
     f,t='순설정 추정(억)','거래대금(억)'
-    q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500').strip()
-    exclude=st.checkbox('레버리지·인버스 제외',help='이름에 레버리지 또는 인버스가 들어간 ETF를 제외합니다.')
+    def reset_etfs():
+        st.session_state.update(etf_term='',etf_exclude=False,etf_order='순설정')
+    with st.container(horizontal=True,vertical_alignment='bottom',key='etf_lookup'):
+        q=st.text_input('ETF 이름 또는 코드 검색',placeholder='반도체, 069500',key='etf_term').strip()
+        st.button('초기화',icon=':material/restart_alt:',key='etf_reset',on_click=reset_etfs)
+    exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude',help='이름에 레버리지 또는 인버스가 들어간 ETF를 제외합니다.')
     latest=all_rows[all_rows['기준일']==day].copy()
     if exclude:
         latest=latest[~latest['ETF'].str.contains('레버리지|인버스|leverage|inverse',case=False)]
@@ -142,7 +146,8 @@ def show_etf():
     a.metric('순설정 추정',f'{total:+,.0f}억' if pd.notna(total) else '산출 대기')
     b.metric('장내 거래대금',f'{latest[t].sum():,.0f}억')
     c.metric('순설정 / 순환매 ETF',f'{(latest[f]>0).sum()} / {(latest[f]<0).sum()}')
-    st.caption('1차 시장은 상장좌수 증감 × 당일 NAV로 추정합니다. 신규 상장·NAV 누락·급변은 제외하며 분할이나 상장 반영 시차로 실제 설정액과 다를 수 있습니다. 2차 시장 거래대금에는 매도와 매수가 함께 있어 방향을 알 수 없습니다.')
+    with st.expander('순설정과 장내 거래대금 읽는 법'):
+        st.caption('1차 시장은 상장좌수 증감 × 당일 NAV로 추정합니다. 신규 상장·NAV 누락·급변은 제외하며 분할이나 상장 반영 시차로 실제 설정액과 다를 수 있습니다. 2차 시장 거래대금에는 매도와 매수가 함께 있어 방향을 알 수 없습니다.')
     g=sub.groupby('기준일')[[f,t]].sum(min_count=1)
     fig=go.Figure()
     fig.add_bar(x=g.index,y=g[f],name=f,marker_color=['#d97706' if v>=0 else '#3288cc' for v in g[f]])
@@ -171,9 +176,11 @@ def show_etf():
             y.metric('거래대금 변화 · 5일 / 20일 − 1',f'{100*(short[t]/avg[t]-1):+.1f}%')
     else:
         st.caption(f'5일·20일 비교에 필요한 자료 {len(g)}/20일')
-    order=st.radio('순위',['순설정','순환매','거래대금','5일 누적','20일 누적'],horizontal=True)
+    order=st.radio('순위',['순설정','순환매','거래대금','5일 누적','20일 누적'],horizontal=True,key='etf_order')
     sort_col={'거래대금':t,'5일 누적':'5일 누적 순설정(억)','20일 누적':'20일 누적 순설정(억)'}.get(order,f)
     now=now.sort_values(sort_col,ascending=order=='순환매',na_position='last')
-    st.dataframe(now.round(2),hide_index=True,use_container_width=True)
+    leading=['ETF',sort_col]+[k for k in (f,t,'코드') if k!=sort_col]
+    st.dataframe(now[leading+[k for k in now if k not in leading]].round(2),hide_index=True,width='stretch',
+                 column_config={'ETF':st.column_config.TextColumn('ETF',width=138,pinned=True)})
     download(now,'etf_rank','기준일 순위 CSV')
     download(sub,'etf_history','기간 전체 CSV')

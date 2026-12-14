@@ -339,7 +339,7 @@ if page == 'home':
 
                 if st.button(
                     label,
-                    key=f'overview_tile_{i}',
+                    key=f"overview_tile_{'up' if ok and change>0 else 'down' if ok and change<0 else 'flat'}_{i}",
                     disabled=not ok,
                     use_container_width=True
                 ):
