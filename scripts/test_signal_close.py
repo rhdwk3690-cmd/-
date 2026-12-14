@@ -59,9 +59,11 @@ class CloseTest(unittest.TestCase):
         self.assertEqual(self.snapshot(),before)
 
     def test_pending_does_not_verify_a_previous_day(self):
-        with patch.object(c,'DATA',self.root),patch.object(c,'target_day',return_value=self.day),patch('builtins.print') as msg:
+        with patch.object(c,'DATA',self.root),patch.object(c,'target_day',return_value=self.day),patch('builtins.print') as msg,patch('pulse.get',side_effect=lambda api,d: [] if d==self.day else [{}]) as probe:
             compare_published_close()
             self.assertIn('미반영',msg.call_args.args[0])
+            self.assertEqual(probe.call_count,10)
+            self.assertEqual({x.args[1] for x in probe.call_args_list},{max(self.hist),self.day})
             self.fetch.assert_not_called()
             self.top.assert_not_called()
 
@@ -122,6 +124,16 @@ def compare_published_close():
     day = max(hist.keys() & width.keys())
     target = c.target_day(datetime.now(c.KST))
     if day != target or not c.complete(c.DATA,target):
+        # A valid empty OutBlock does not tell us if the key still works.
+        # Check each subscription against a known session, never publish it.
+        from pulse import get
+        endpoints = ('idx/kospi_dd_trd','idx/kosdaq_dd_trd','sto/stk_bydd_trd',
+                     'sto/ksq_bydd_trd','etp/etf_bydd_trd')
+        for stamp in dict.fromkeys((day,target)):
+            counts = {api:len(get(api,stamp)) for api in endpoints}
+            print(f'KRX 응답 건수 {stamp} {counts}',flush=True)
+            if stamp != target and not any(counts.values()):
+                raise ValueError('기존 거래일도 전부 빈 응답 · KRX 서비스와 인증 상태 점검 필요')
         print(f'::warning::목표일 {target} 마감 분석 미반영 · 마지막 공통 자료 {day}')
         return
     if fetch(day) != hist[day] or breadth(day) != width[day]:
