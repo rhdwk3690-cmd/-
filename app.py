@@ -26,6 +26,13 @@ def etfs():
     from pulse_ui import show_etf
     show_etf()
 
+def top200():
+    from flow_pages import top200 as listing
+    selected=listing()
+    if selected:
+        st.session_state['study_request']=selected
+        st.switch_page(pages[6])
+
 def candidates():
     from opportunity_ui import render
     code=render()
@@ -189,6 +196,8 @@ def market_signal():
             st.rerun()
         st.caption('상세 분석 · KRX 지수 일봉 · 연구용 자체 계산')
 
+    if view!='종합':
+        desk.shortcuts(view)
     if st.session_state.pop('refresh_indices',False):
         from dashboard_quality import _load
         _load.clear()
@@ -226,6 +235,7 @@ def market_signal():
         tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
                for m in SIGNAL_TICKERS]
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+        desk.shortcuts(view)
         from market_watch_ui import render as render_watch
         render_watch(quality_reports)
         if len(states) == 2 and len({s['date'] for s in states.values()})==1:
@@ -761,7 +771,7 @@ load_signal_data, signal_volume_ok, oneil_market_state = install_market_volume(
     load_signal_data, oneil_market_state
 )
 
-from flow_pages import cashflow as cashflow, top200 as top200
+from flow_pages import cashflow as cashflow
 
 pages=[
     st.Page(market_signal,title='시장 신호',icon=':material/monitoring:',default=True),
@@ -782,5 +792,12 @@ _sync_portal()
 from dashboard_quality import saved as _saved
 from krx_connect_ui import sync as _sync
 _sync(_saved('kr_flow'))
+# Returning to either landing page should not reopen a stale detail screen.
+if st.session_state.get('desk_last_page')!=nav.title:
+    if nav.title=='시장 신호':
+        st.session_state['miner_signal_view']='종합'
+    if nav.title=='종합 상황판':
+        st.session_state['miner_overview_page']='home'
+    st.session_state['desk_last_page']=nav.title
 desk.header(nav,groups)
 nav.run()

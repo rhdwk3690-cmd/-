@@ -63,7 +63,14 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
         states, quality_reports, read_adr()[0],
         today=datetime.now(KST).date())
     label=result['status']
-    with st.expander(f"시장 환경　**{label}**　·　판정 근거 보기",expanded=False):
+    from terminal_ui import strip
+    if result['code']!='withheld':
+        tone={'defensive':'alert','conditional':'watching','expansion':'ready'}.get(result['code'],'')
+        dd=result['dd_counts']
+        st.html(strip([('시장 환경',label),('전체 ADR20',f"{result['adr20']['value']:.1f}%"),
+                       ('유효 DD',f"{dd['KOSPI']} / {dd['KOSDAQ']}회"),('이평선 조건',f"{result['price_flags']} / 8")],
+                      tone=tone))
+    with st.expander('시장 환경 판정 보류 · 사유 확인' if result['code']=='withheld' else '시장 환경 판정 근거 · DD는 코스피 / 코스닥 순',expanded=False):
         if result['code'] == 'withheld':
             st.warning('독립 검증이 통과되지 않아 시장 환경 판정을 보류합니다.')
             for why in result.get('reasons', []):

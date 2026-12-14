@@ -37,10 +37,25 @@ try:
                 print('cards',width,a,b,flush=True)
                 curves=page.locator('.mini-plot i:nth-child(2)').evaluate_all('(els)=>els.map(el=>getComputedStyle(el).clipPath)')
                 assert len(curves)==2 and all(v.startswith('polygon') for v in curves)
-                assert (a['y']==b['y'])==(width>768)
+                assert a["y"]==b["y"]
                 assert b['x']+b['width']<=width
                 assert a['y']<350
+            dock=page.locator('.st-key-desk_dock')
+            assert dock.is_visible()==(width<769)
+            if width<769:
+                assert dock.get_by_role('link').count()==5
+                for link in dock.get_by_role('link').all():
+                    box=link.bounding_box()
+                    assert box['height']>=42 and box['x']+box['width']<=width+1,box
+            if width in (390,1440):
+                from pathlib import Path
+                Path('captures').mkdir(exist_ok=True)
+                page.screenshot(path=f'captures/home{width}.png')
             if width==390 and page.locator('.desk-index').count()==2 and page.locator('.desk-spark').count()==2:
+                page.locator('.st-key-quick_view_0 button').click()
+                page.get_by_text('업종별 증감',exact=True).first.wait_for()
+                page.locator('.st-key-quick_view_1 button').click()
+                page.get_by_text('주도주 교체 · 상세 분석',exact=True).first.wait_for()
                 page.locator('.st-key-desk_menu button').click()
                 # The collapsed sidebar stays in the DOM outside the phone viewport.
                 page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='종목 발굴').first.click()
@@ -73,8 +88,7 @@ try:
                 assert not page.locator('[data-testid="stException"]').count()
             if width in (320,1440):
                 if width==320:
-                    page.locator('.st-key-desk_menu button').click()
-                    page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='계좌 방어').first.click()
+                    dock.get_by_role('link',name='방어',exact=True).click()
                 else:
                     page.get_by_role('link',name='계좌 방어',exact=True).first.click()
                 page.get_by_text('추천 현금 비중',exact=True).first.wait_for()
