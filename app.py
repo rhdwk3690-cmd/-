@@ -201,7 +201,9 @@ def close_status(stamp):
     from scripts.kis_quotes import market_window
     clock = datetime.now(ZoneInfo('Asia/Seoul'))
     target = target_day(clock)
-    state=(target,market_window(clock))
+    # Retry late, dated broker bars while the official close is still pending.
+    lagging = max(saved('krx_indices'),default='') < target
+    state=(target,market_window(clock),int(clock.timestamp()//600) if lagging else 0)
     if st.session_state.get('_market_clock',state)!=state:
         st.session_state['_market_clock']=state
         st.rerun()

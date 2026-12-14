@@ -233,6 +233,18 @@ class Activity(unittest.TestCase):
         with self.assertRaises(k.QuoteError):extend(base,data,CAL[-1])
         with self.assertRaises(k.QuoteError):extend(base,{'KOSDAQ':data['KOSDAQ'][:-1]},CAL[-1])
 
+    def test_bounded_index_history(self):
+        from close_preview_ui import read_bars
+        def bars(kind,params):
+            self.assertEqual(kind,'indexbars')
+            end=datetime.strptime(params['FID_INPUT_DATE_2'],'%Y%m%d').date()
+            days=[end-timedelta(days=i) for i in range(48)]
+            return {'output2':[dict(stck_bsop_date=d.strftime('%Y%m%d')) for d in days if d.weekday()<5][:30]}
+        call=Mock(side_effect=bars)
+        result=read_bars(call,CAL[-1],'1001')
+        self.assertEqual(len({r['stck_bsop_date'] for r in result}),90)
+        self.assertEqual(call.call_count,3)
+
     def test_native_volume_requires_contiguous_dates(self):
         from close_preview_ui import native_series
         days=sorted((NOW.date()-timedelta(days=i)).isoformat() for i in range(135) if (NOW.date()-timedelta(days=i)).weekday()<5)
@@ -241,7 +253,7 @@ class Activity(unittest.TestCase):
         self.assertEqual(native_series(hist,raw,days[-1],'KOSDAQ').iloc[-1].Volume,102)
         self.assertIsNone(native_series(hist,raw[-79:],days[-1],'KOSDAQ'))
         self.assertIsNone(native_series(hist,raw[:10]+raw[11:],days[-1],'KOSDAQ'))
-        raw[30]['bstp_nmix_prpr']='711'
+        raw[30]['bstp_nmix_prpr']='730'
         self.assertIsNone(native_series(hist,raw,days[-1],'KOSDAQ'))
 
     def test_supplement_never_modifies_official_balances(self):

@@ -38,16 +38,29 @@ def extend(history, raw, day):
         raise QuoteError('장기 마감 공백 · KRX 원본 확인 필요')
     return {**history,**{d:{m:bars[m][d] for m in bars} for d in additions}}
 
-@st.cache_data(ttl=300,max_entries=4,show_spinner=False)
-def daily(version,day,_cfg):
-    result={}
-    for name,code in [('KOSPI','0001'),('KOSDAQ','1001')]:
+def read_bars(call,day,code):
+    """Walk back by the oldest actual date if the server limits a chart page."""
+    cursor=date.fromisoformat(day)
+    out=[]
+    for page in range(4):
         params=dict(FID_COND_MRKT_DIV_CODE='U',FID_INPUT_ISCD=code,FID_PERIOD_DIV_CODE='D',
-                    FID_INPUT_DATE_1=(date.fromisoformat(day)-timedelta(days=139)).strftime('%Y%m%d'),
-                    FID_INPUT_DATE_2=day.replace('-',''))
-        body=request(_feed(version),_cfg[0],_cfg[1],'indexbars',params)
-        result[name]=body['output2']
-    return result
+                    FID_INPUT_DATE_1=(cursor-timedelta(days=150)).strftime('%Y%m%d'),
+                    FID_INPUT_DATE_2=cursor.strftime('%Y%m%d'))
+        try:
+            rows=list(dated(call('indexbars',params)['output2'],cursor))
+        except (QuoteError,KeyError,TypeError,ValueError):
+            if page:break
+            raise
+        if not rows:break
+        out.extend(r for d,r in rows)
+        if len(out)>=90:break
+        cursor=date.fromisoformat(min(d for d,r in rows))-timedelta(days=1)
+    return out
+
+@st.cache_data(ttl=600,max_entries=4,show_spinner=False)
+def daily(version,day,_cfg):
+    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
+    return {m:read_bars(call,day,c) for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]}
 
 def native_series(history,raw,day,market):
     """For volume-sensitive math compare like with like for the entire replay."""
@@ -58,7 +71,10 @@ def native_series(history,raw,day,market):
         series[d]=[c,l,v]
     dates=sorted(series)
     if len(dates)<80 or dates[-1]!=day or sorted(history)[-len(dates):]!=dates:return None
-    if any(abs(series[d][0]-history[d][market][0])>.051 for d in dates):return None
+    # Validate recent closes precisely. Old revisions must not change index identity.
+    for d in dates:
+        tolerance=.051 if d in dates[-6:] else history[d][market][0]*.005
+        if abs(series[d][0]-history[d][market][0])>tolerance:return None
     import pandas as pd
     return pd.DataFrame([series[d] for d in dates],index=pd.to_datetime(dates),columns=['Close','Low','Volume'])
 
@@ -82,7 +98,9 @@ def render(snapshot,engine):
             if len(frame)<205:raise QuoteError('이동평균 이력 부족')
             for n in (20,50,200):frame[f'MA{n}']=frame.Close.rolling(n).mean()
             state=snapshot(frame)
-            audit={}
+            count=len(raw[market])
+            reason=f'한투 일봉 {count}일 · 최소 80일 필요' if count<80 else f'한투 {count}일과 KRX 거래일·종가 대조 대기'
+            audit={'reason':reason}
             check=native_series(merged,raw[market],day,market)
             if check is None and frame.Volume.notna().all():check=frame
             if check is not None:
