@@ -899,7 +899,7 @@ desk.header(nav,groups)
 for _key in ('topmarket','miner_top200_search','miner_top200_class','miner_flow_sort',
              'earnings_screen','top_columns','scan_mode','scan_market','scan_rs','scan_adx',
              'scan_cap','scan_query','scan_view','scan_margin','scan_dual','scan_positive',
-             'scan_columns','etf_query','etf_exclude','etf_exclude_kr','etf_exclude_us','etf_exclude_bond','etf_order'):
+             'scan_columns','etf_query','etf_exclude','etf_exclude_kr','etf_exclude_us','etf_exclude_bond','etf_exclude_misc','etf_order'):
     if _key in st.session_state:
         st.session_state[_key] = st.session_state[_key]
 nav.run()
