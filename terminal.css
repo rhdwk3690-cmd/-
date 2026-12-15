@@ -314,3 +314,9 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 
 /* Top bar hidden: pull content up */
 .stApp .block-container {padding-top:.4rem!important}
+
+/* 시장 신호 정리: 간격·제목 통일 */
+[data-testid="stVerticalBlock"]{gap:.55rem}
+h2,h3{margin:.4rem 0 .2rem}
+[data-testid="stExpander"]{border-radius:14px}
+[data-testid="stTabs"] [role="tab"]{font-weight:700}
