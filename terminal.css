@@ -302,3 +302,6 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
   .stApp [data-testid="stDataFrame"] {font-size:.78rem}
   .desk-index {padding:8px 10px!important}
 }
+
+/* Keep content clear of the fixed bottom dock */
+.stApp .block-container {padding-bottom:150px!important}

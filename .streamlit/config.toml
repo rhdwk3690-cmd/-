@@ -16,3 +16,6 @@ font = "sans serif"
 backgroundColor = "#0d1826"
 secondaryBackgroundColor = "#15293a"
 textColor = "#eff4fb"
+
+[client]
+showSidebarNavigation = false

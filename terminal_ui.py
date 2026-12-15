@@ -35,7 +35,7 @@ def header(page, groups):
         table=None
     # Use Streamlit links to retain the session (filters, in-memory portfolio).
     notes_toggle(st.sidebar, "sidebar")
-    shortcuts = ('시장 신호','종목분석','리포트','계좌 방어','전략 연구실')
+    shortcuts = ('시장 신호','종목 분석','리포트','계좌 방어','전략 연구실')
     links_by_title = {p.title:p for group in groups.values() for p in group}
     with st.container(horizontal=True,key='desk_dock',gap=None):
         for title, short in zip(shortcuts, ('시장','종목','리포트','방어','연구실')):
@@ -69,7 +69,7 @@ def header(page, groups):
         else:
             st.caption('자료 상태 미확인')
     label={'ETF 분석':'ETF','TOP 200':'거래대금 TOP200','계좌 방어':'계좌 방어',
-           '종목 발굴':'종목 발굴','자금 흐름':'거래대금 TOP200','종목분석':'거래대금 TOP200'}.get(page.title)
+           '종목 발굴':'종목 발굴','자금 흐름':'거래대금 TOP200','종목 분석':'거래대금 TOP200'}.get(page.title)
     if label and table is not None:
         for row in table.loc[table['자료']==label].to_dict('records'):
             dot = {'확인': '🟢', '마감 대기': '🟡', '지연': '🔴', '기준일 다름': '🟠'}.get(row['상태'], '⚪')

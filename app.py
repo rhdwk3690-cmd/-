@@ -898,7 +898,7 @@ pages=[
     st.Page(top200,title='TOP 200',icon=':material/leaderboard:'),
     st.Page(candidates,title='종목 발굴',icon=':material/filter_alt:'),
     st.Page(rotation,title='주도주 교체',icon=':material/swap_vert:'),
-    st.Page(individual,title='종목분석',icon=':material/search:'),
+    st.Page(individual,title='종목 분석',icon=':material/search:'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon=':material/shield:'),
     st.Page(research,title='전략 연구실',icon=':material/science:'),
 ]
