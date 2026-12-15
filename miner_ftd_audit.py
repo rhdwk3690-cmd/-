@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 
 FTD_RISE = 0.01  # Match app.py ONEIL_FTD_GAIN; not a universal IBD threshold.
 MIN_VALID_DAYS = 80
@@ -169,7 +170,7 @@ def replay_ftd(frame: pd.DataFrame) -> dict:
 def show_ftd_audit(datasets: dict, live_state_fn) -> None:
     """Add explainable FTD audit to the existing detail page; no engine changes."""
     st.markdown('#### 🔎 랠리 시도·FTD 날짜별 근거 검증')
-    st.caption(
+    note(
         '현재 광부 엔진의 상태 전이 규칙을 같은 원자료로 별도 재계산합니다. '
         '랠리 Day 1 · 기준 저점 유지 · 4일차 이후 · 지수 +1% · 거래량 증가를 확인합니다. '
         'IBD 공식 시장 판정은 아니며, 과거 FTD 이력과 현재 유효 FTD를 구분합니다.'
@@ -221,6 +222,6 @@ def show_ftd_audit(datasets: dict, live_state_fn) -> None:
                     file_name=f'miner_ftd_checks_{name.lower()}.csv', mime='text/csv',
                     key=f'ftd_checks_download_{name}',
                 )
-        st.caption('주의: 조정 진입(50일선 2일 하회)과 FTD 이후 상승 압박·추세 실패는 광부 자체 규칙입니다. '
+        note('주의: 조정 진입(50일선 2일 하회)과 FTD 이후 상승 압박·추세 실패는 광부 자체 규칙입니다. '
                    '현재 엔진의 랠리 저점은 Day 1 당일 저가이며, +1% 기준은 IBD 공개 교육자료 중 하나입니다. '
                    '주도주·시장 폭·정성적 시장 판정은 미반영입니다.')

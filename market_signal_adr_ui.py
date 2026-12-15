@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 
 from dashboard_quality import combined, saved, SOURCE
 
@@ -60,7 +61,7 @@ def show_adr_history(*,compact=False):
         st.markdown('##### 🌐 KOSPI+KOSDAQ 전체시장 ADR20 (일별 자동 저장)')
     if issue:
         st.info('ADR20 저장된 최신 20거래일 검증 자료가 없습니다: '+issue[:145])
-        st.caption('지수와 시장 폭의 거래일이 일치할 때 표시합니다.')
+        note('지수와 시장 폭의 거래일이 일치할 때 표시합니다.')
         return
     latest=d['adr20'];value=latest['value_pct']
     if value<80:
@@ -71,7 +72,7 @@ def show_adr_history(*,compact=False):
         label='상승/하락 종목 수의 균형 부근'
     st.metric('전체시장 ADR20 · 확정 이력',f'{value:.1f}%',help='확정 기록 20거래일 상승 종목 수 합계 / 하락 종목 수 합계 × 100')
     st.caption(f"자료일 {d['latest_date']} · 저장일 {latest['start_date']}~{latest['end_date']} · 상승 누계 {latest['up_sum']:,} / 하락 누계 {latest['down_sum']:,} · {label}")
-    st.caption('KRX 코스피·코스닥 주식 중 거래대금이 있는 종목의 상승·하락 수를 합산해 자체 계산합니다.')
+    note('KRX 코스피·코스닥 주식 중 거래대금이 있는 종목의 상승·하락 수를 합산해 자체 계산합니다.')
     if compact:return
     rows=d['history']
     dates=[];values=[]

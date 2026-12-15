@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 import yfinance as yf
 
 from defense_ui import control, history, historical_prices, gap_table
@@ -209,11 +210,11 @@ try:
         source=st.radio('시세 선택',['KRX','외부 장기 시세'],horizontal=True,key='guard_source')
         if source=='KRX':
             if not snapshot:
-                st.caption('KRX 시가·종가 공통 이력은 거래대금 TOP200과 관심 업종 표본 중심으로 제공합니다.')
+                note('KRX 시가·종가 공통 이력은 거래대금 TOP200과 관심 업종 표본 중심으로 제공합니다.')
                 st.stop()
             benchmark=st.selectbox('비교 지수',['^KS11','^KQ11'],format_func=lambda x:'코스피' if x=='^KS11' else '코스닥',key='guard_bench')
             prices=historical_prices(snapshot,benchmark)
-            st.caption(f'KRX 일별 수익률 기준 · 공통 {len(prices)-1}거래일 · 과거 지표는 차입 효과를 제외한 총자산 기준입니다.')
+            note(f'KRX 일별 수익률 기준 · 공통 {len(prices)-1}거래일 · 과거 지표는 차입 효과를 제외한 총자산 기준입니다.', short=f'KRX · 공통 {len(prices)-1}거래일 · 총자산 기준')
         else:
             st.caption('기존 장기 분석 · Yahoo Finance에 종목 티커와 조회 기간을 전송합니다. 금액과 비중은 전송하지 않습니다. 환율과 시장별 시차는 반영하지 않습니다.')
             a,b=st.columns(2)
@@ -255,14 +256,14 @@ try:
         latest_date = prices.index[-1].date()
         age = (pd.Timestamp.now(tz='Asia/Seoul').date() - latest_date).days
 
-        st.caption('과거 분석은 투자 비중을 매일 동일하게 조정한 가상 기록입니다. 실제 계좌의 고점과 손익은 반영하지 않습니다.')
+        note('과거 분석은 투자 비중을 매일 동일하게 조정한 가상 기록입니다. 실제 계좌의 고점과 손익은 반영하지 않습니다.')
         k = st.columns(5)
         k[0].metric('시세 기준일', str(latest_date))
         k[1].metric('과거 최대 낙폭 (MDD)', f'{mdd:.1%}')
         k[2].metric('연환산 변동성', f'{annual_vol:.1%}')
         k[3].metric('최대 종목 비중', f'{invested.max():.1%}')
         k[4].metric('투자분 HHI', f'{hhi:.3f}')
-        st.caption(f'가상 경로의 최근 낙폭 {drawdown.iloc[-1]:.2%} · 현금 {weights.get("CASH",0):.1%} · 최대 종목은 총자산 기준, HHI는 현금 제외 투자분의 비중 제곱합입니다.')
+        note(f'가상 경로의 최근 낙폭 {drawdown.iloc[-1]:.2%} · 현금 {weights.get("CASH",0):.1%} · 최대 종목은 총자산 기준, HHI는 현금 제외 투자분의 비중 제곱합입니다.', short=f'가상 경로 최근 낙폭 {drawdown.iloc[-1]:.2%} · 현금 {weights.get("CASH",0):.1%}')
         if all(t.endswith(('.KS','.KQ')) for t in tickers):
             from dashboard_quality import portfolio_breadth
             portfolio_breadth(curve)
@@ -326,4 +327,4 @@ except Exception as exc:
     st.error(f'분석 중 오류가 발생했습니다: {exc}')
 
 st.divider()
-st.caption('주의: 고정 비중으로 매일 재조정한 가상 포트폴리오의 과거 분석입니다. 실제 계좌 실현 손익, 세금, 수수료, 환율, 시장충격은 반영하지 않습니다.')
+note('주의: 고정 비중으로 매일 재조정한 가상 포트폴리오의 과거 분석입니다. 실제 계좌 실현 손익, 세금, 수수료, 환율, 시장충격은 반영하지 않습니다.', short='가상 손익 · 비용 제외')

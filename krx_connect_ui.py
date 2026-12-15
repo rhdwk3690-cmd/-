@@ -3,6 +3,7 @@ import csv
 from hashlib import sha256
 import os
 import streamlit as st
+from dashboard_notes import note
 from krx_inbox import ROLES, MARKETS, UNITS, compile_files, suggest, read_private_delivery
 
 def sync(rank):
@@ -42,7 +43,7 @@ def connections(rank):
     if os.getenv('KRX_PRIVATE_DELIVERY')=='enabled':
         st.caption('KRX 전용 수신 폴더 · '+st.session_state.get('krx_delivery_status','확인 대기'))
     else:
-        st.caption('현재 KRX 일별 시세 API에는 투자자별 금액이 없습니다. 원본 CSV를 한 번에 선택하면 이 세션의 관련 화면에 적용됩니다.')
+        note('현재 KRX 일별 시세 API에는 투자자별 금액이 없습니다. 원본 CSV를 한 번에 선택하면 이 세션의 관련 화면에 적용됩니다.')
     with st.expander('KRX 원본 한 번에 연결 · 최대 6개'):
         st.caption('현물은 코스피·코스닥, 선물은 파생상품 → 거래실적 → 투자자별 거래실적에서 코스피200 선물을 선택하세요. 기간 합계 표를 사용합니다.')
         st.caption('종목별은 전체 시장 외국인·기관합계 두 파일이 필요합니다. 개인은 선택입니다. 모든 종목 파일은 원 단위로 내려받으세요.')

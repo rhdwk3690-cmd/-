@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 
 DATA = Path(__file__).resolve().parent / 'data' / 'kr_dart_quarters.json'
 
@@ -93,7 +94,7 @@ def render_stock_quarter(code):
         {'항목':'영업이익률','전년 동기 YoY':pct(row.get('margin_yoy_pp'),'%p'),'직전 분기 QoQ':pct(row.get('margin_qoq_pp'),'%p')},
     ])
     st.dataframe(comparison,hide_index=True,use_container_width=True)
-    st.caption('실적 상태: '+classification(row)+' · 숫자는 해당 분기 3개월 실적 기준. 분기 수치는 공시 후 갱신됩니다.')
+    note('실적 상태: '+classification(row)+' · 숫자는 해당 분기 3개월 실적 기준. 분기 수치는 공시 후 갱신됩니다.', short='실적 상태 · '+classification(row))
     if row.get('dart_link'):
         st.link_button('📄 DART 공시 원문 확인',row['dart_link'])
-    st.caption('요약 숫자는 현재 OpenDART API 기준이라 과거 정정이 반영됐을 수 있습니다. 이는 백테스트 당시 정보(point-in-time)가 아닙니다. Q4는 연간−3분기 누적으로 계산하며, 조회 불가 값은 미확인 처리합니다. 계절성이 있는 기업은 QoQ만으로 성장성을 판정하지 않습니다.')
+    note('요약 숫자는 현재 OpenDART API 기준이라 과거 정정이 반영됐을 수 있습니다. 이는 백테스트 당시 정보(point-in-time)가 아닙니다. Q4는 연간−3분기 누적으로 계산하며, 조회 불가 값은 미확인 처리합니다. 계절성이 있는 기업은 QoQ만으로 성장성을 판정하지 않습니다.')

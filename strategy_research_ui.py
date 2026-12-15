@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 
 H1_URL = 'https://github.com/rhdwk3690-cmd/-/actions/runs/41295046516'
 H2_URL = 'https://github.com/rhdwk3690-cmd/-/actions/runs/41411600077'
@@ -42,8 +43,8 @@ COLUMNS = ['기간','거래일','실험군','발생 신호','평가 완료','평
 
 
 def render():
-    st.caption('가치 × 추세 · H1/H2 과거 실험 · 실전 매수 신호 아님 · 2026-11-02 확인 결과')
-    st.info('H1: 건전한 조정 후 돌파 / H2-A: 분기 매출 YoY 10% 이상 / H2-B: 영업이익률 YoY +2%p 이상 / H2-C: 두 조건 동시 충족')
+    note('가치 × 추세 · H1/H2 과거 실험 · 실전 매수 신호 아님 · 2026-11-02 확인 결과', short='가치 × 추세 · 과거 실험 · 2026-11-02')
+    note('H1: 건전한 조정 후 돌파 / H2-A: 분기 매출 YoY 10% 이상 / H2-B: 영업이익률 YoY +2%p 이상 / H2-C: 두 조건 동시 충족')
 
     data = pd.DataFrame(RESULTS, columns=COLUMNS)
     period = st.selectbox('실험 기간', ['2025~2026','2022~2024'], key='miner_research_period')
@@ -58,7 +59,7 @@ def render():
     view['기준 대비 평균(%p)']=(view['평균 순수익률(%)']-baseline['평균 순수익률(%)']).round(3)
     view['기준 대비 중앙값(%p)']=(view['중앙값(%)']-baseline['중앙값(%)']).round(3)
     view['미평가 건수']=view['발생 신호']-view['평가 완료']
-    st.caption('차이는 선택한 기간의 H1 재무확인 그룹 대비입니다. 미평가 건수는 수익률 집계에서 제외됩니다.')
+    note('차이는 선택한 기간의 H1 재무확인 그룹 대비입니다. 미평가 건수는 수익률 집계에서 제외됩니다.')
     chart = view.loc[view['실험군'].isin(['H1 재무확인','H2-A 매출성장','H2-B 이익률개선','H2-C 동시충족']),
                      ['실험군','평균 순수익률(%)']].set_index('실험군')
     st.markdown('#### 진입 후 평균 수익률 비교')

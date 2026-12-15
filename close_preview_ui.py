@@ -2,6 +2,7 @@
 from datetime import datetime,timedelta,date
 from math import isfinite
 import streamlit as st
+from dashboard_notes import note
 from scripts.kis_activity import request,dated,amount
 from scripts.kis_quotes import KST,QuoteError
 from scripts.collect_signal_close import target_day
@@ -171,7 +172,7 @@ def risk_preview(cfg,day,merged,raw,cards):
     env=classify_environment(states,audits,adr,today=today,preview=True)
     if env['code']!='withheld':
         st.markdown(f"**시장 환경 · {env['status']}　|　ADR20 {env['adr20']['value']:.2f}%**")
-        st.caption('직전 19거래일 KRX와 한투 등락 종목 수를 합산했습니다. 집계 범위에 따라 확정값과 차이가 날 수 있습니다.')
+        note('직전 19거래일 KRX와 한투 등락 종목 수를 합산했습니다. 집계 범위에 따라 확정값과 차이가 날 수 있습니다.')
     else:
         st.caption('시장 환경 · '+(f"ADR20 {adr['adr20']['value_pct']:.2f}% · DD·FTD 검산 대기" if adr else '두 시장 등락 종목 수 확인 전까지 ADR20·종합판정 보류'))
     st.markdown(f'**급락 위험 점검 · {day} 잠정**')
@@ -199,4 +200,4 @@ def risk_preview(cfg,day,merged,raw,cards):
             df=pd.DataFrame(detail)
             st.dataframe(df,hide_index=True,width='stretch')
             st.download_button('잠정 위험 조건 CSV',df.to_csv(index=False).encode('utf-8-sig'),f'kis_watch_{day}.csv','text/csv',key='kis_watch_csv',on_click='ignore')
-    st.caption('KRX 확정 자료가 들어오면 자동으로 전환됩니다. 잠정값은 판정 이력과 추천 현금 비중에 반영하지 않습니다.')
+    note('KRX 확정 자료가 들어오면 자동으로 전환됩니다. 잠정값은 판정 이력과 추천 현금 비중에 반영하지 않습니다.')

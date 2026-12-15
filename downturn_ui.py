@@ -2,6 +2,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import streamlit as st
+from dashboard_notes import note
 import pandas as pd
 from dashboard_quality import saved
 from scripts.downturn import inspect
@@ -47,7 +48,7 @@ def render(audits):
     rotation,_=snapshot()
     today=datetime.now(ZoneInfo('Asia/Seoul')).date()
     st.subheader('하락 전환 점검',anchor=False)
-    st.caption(f'KRX {day or "확인 대기"} 종가 · 5거래일 전과 비교 · 현금 비중과 위험 점수에는 반영하지 않습니다.')
+    note(f'KRX {day or "확인 대기"} 종가 · 5거래일 전과 비교 · 현금 비중과 위험 점수에는 반영하지 않습니다.', short=f'KRX {day or "확인 대기"} 종가 · 5거래일 전 대비')
     cards=[]
     details=[]
     for market,name in NAMES.items():
@@ -62,9 +63,9 @@ def render(audits):
         details.extend(dict(기준일=day,시장=name,항목=k,결과=v,근거=w) for k,v,w in rows)
         tone='shock' if x['panic'] else 'check' if x['gap']<0 or x['divergence'] else 'observe'
         headline=rows[0][1]
-        note=rows[1][1] if x['divergence'] else rows[2][1]
+        summary=rows[1][1] if x['divergence'] else rows[2][1]
         cards.append(f'<section class="watch {tone} downturn"><strong>{name}　<b>{headline}</b></strong>'
-                     f'<div>{note}</div><div>{rows[3][1]}</div>'
+                     f'<div>{summary}</div><div>{rows[3][1]}</div>'
                      f'<div>{rows[4][1]} · 반등 {rows[5][1]}</div></section>')
     st.html('<div class="desk-pair">'+''.join(cards)+'</div>')
     if not details:return

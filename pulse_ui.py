@@ -5,6 +5,7 @@ from datetime import datetime, date
 from zoneinfo import ZoneInfo
 
 import streamlit as st
+from dashboard_notes import note
 import pandas as pd
 import plotly.graph_objects as go
 
@@ -89,7 +90,7 @@ def show_risk(datasets):
                 st.line_chart(df[['ADR20']].dropna())
                 st.line_chart(df[['상위10 비중(%)','상승 비중(%)']])
                 download(df.rename_axis('기준일').reset_index(),market+'_breadth')
-    st.caption('지수가 오르고 ADR20이 하락하면 시장 폭 약화, 상위 10종목 거래대금 비중도 오르면 쏠림 경고입니다. ADR20은 20일 상승 종목 수 합계 ÷ 하락 종목 수 합계 × 100입니다. 지수는 KRX 종가를 사용합니다.')
+    note('지수가 오르고 ADR20이 하락하면 시장 폭 약화, 상위 10종목 거래대금 비중도 오르면 쏠림 경고입니다. ADR20은 20일 상승 종목 수 합계 ÷ 하락 종목 수 합계 × 100입니다. 지수는 KRX 종가를 사용합니다.')
 
 def daily(h):
     days=sorted(h)
@@ -106,7 +107,7 @@ def daily(h):
 
 
 def show_etf():
-    st.caption('상장좌수로 추정한 순설정과 장내 거래대금을 비교합니다.')
+    note('상장좌수로 추정한 순설정과 장내 거래대금을 비교합니다.')
     h=read('etf')
     if len(h)<2:
         st.info('KRX ETF 자료가 2거래일 이상 필요합니다.')
@@ -135,14 +136,14 @@ def show_etf():
     now=latest.copy()
     st.subheader(f'검색 결과 {len(now):,}개' if q or exclude else '전체 ETF')
     if q or exclude:
-        st.caption('요약·차트·다운로드 모두 현재 선택한 코드 기준입니다.')
+        note('요약·차트·다운로드 모두 현재 선택한 코드 기준입니다.')
     st.caption(f'KRX · {day} · 직전 자료일 {latest.iloc[0]["비교일"]} · 좌수 비교 가능 {latest[f].count():,}/{len(latest):,}개')
     a,b,c=st.columns(3)
     total=latest[f].sum(min_count=1)
     a.metric('순설정 추정',f'{total:+,.0f}억' if pd.notna(total) else '산출 대기')
     b.metric('장내 거래대금',f'{latest[t].sum():,.0f}억')
     c.metric('순설정 / 순환매 ETF',f'{(latest[f]>0).sum()} / {(latest[f]<0).sum()}')
-    st.caption('1차 시장은 상장좌수 증감 × 당일 NAV로 추정합니다. 신규 상장·NAV 누락·급변은 제외하며 분할이나 상장 반영 시차로 실제 설정액과 다를 수 있습니다. 2차 시장 거래대금에는 매도와 매수가 함께 있어 방향을 알 수 없습니다.')
+    note('1차 시장은 상장좌수 증감 × 당일 NAV로 추정합니다. 신규 상장·NAV 누락·급변은 제외하며 분할이나 상장 반영 시차로 실제 설정액과 다를 수 있습니다. 2차 시장 거래대금에는 매도와 매수가 함께 있어 방향을 알 수 없습니다.')
     g=sub.groupby('기준일')[[f,t]].sum(min_count=1)
     fig=go.Figure()
     fig.add_bar(x=g.index,y=g[f],name=f,marker_color=['#d97706' if v>=0 else '#3288cc' for v in g[f]])
@@ -156,7 +157,7 @@ def show_etf():
     for n in (5,20):
         sums=sub[sub['기준일'].isin(dates[-n:])].groupby('코드')[f].sum(min_count=n)
         now[f'{n}일 누적 순설정(억)']=now['코드'].map(sums)
-    st.caption('개별 ETF의 5일·20일 누적은 기간 내 자료가 모두 있는 경우만 표시합니다. 미확인 값은 합계에서 제외됩니다.')
+    note('개별 ETF의 5일·20일 누적은 기간 내 자료가 모두 있는 경우만 표시합니다. 미확인 값은 합계에서 제외됩니다.')
     from dashboard_quality import saved
     complete=calendar[-21:]==sorted(h)[-21:]
     if not complete:

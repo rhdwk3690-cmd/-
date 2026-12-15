@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 
 from stock_analysis_ui import dmi_snapshot, history
 
@@ -136,7 +137,7 @@ def analyze_pair(symbol: str, stock: pd.DataFrame, benchmark: pd.DataFrame, adx_
 def render_candidates() -> None:
     st.divider()
     st.markdown('### 🧭 여러 종목 비교 | RS · DI/ADX · ATR')
-    st.caption(
+    note(
         '종목명으로 검색하고 RS·DI/ADX·ATR을 비교합니다. '
         '종목명 검색은 저장된 TOP200 목록 기준이며, 목록 외 종목도 .KS/.KQ 종목코드로 조회할 수 있습니다.'
     )
@@ -151,7 +152,7 @@ def render_candidates() -> None:
         cutoff = st.slider('ADX 최소 기준', min_value=15, max_value=35,
                            value=20, step=1, key='miner_trend_compare_adx')
         submitted = st.form_submit_button('🔎 비교표 계산')
-    st.caption(f'종목명 조회 목록: TOP200 · 기준일 {name_date}. 주가·지표는 Yahoo 최신 공통 거래일 기준입니다.')
+    note(f'종목명 조회 목록: TOP200 · 기준일 {name_date}. 주가·지표는 Yahoo 최신 공통 거래일 기준입니다.', short=f'TOP 200 · 기준일 {name_date}')
     if submitted:
         try:
             selected = resolve_symbols(raw, by_symbol, by_code, by_name)
@@ -161,7 +162,7 @@ def render_candidates() -> None:
         st.session_state['miner_trend_compare_request_v2'] = (selected, cutoff)
     request = st.session_state.get('miner_trend_compare_request_v2')
     if request is None:
-        st.info('종목명을 입력하고 비교표 계산을 누르면 조회합니다. 페이지 진입 시 대량 요청하지 않습니다.')
+        note('종목명을 입력하고 비교표 계산을 누르면 조회합니다. 페이지 진입 시 대량 요청하지 않습니다.')
         return
     chosen, cutoff = request
     output, failures = [], []
@@ -196,11 +197,11 @@ def render_candidates() -> None:
         all_dates = sorted(set(frame['기준일'].tolist()))
         if len(all_dates) > 1:
             st.warning('종목별 최종 공통 거래일이 다릅니다. 기준일 열을 비교해 주세요.')
-        st.caption(
+        note(
             '3/3 = +DI>-DI, ADX가 설정 기준 이상, 60일 RS가 양수. '
             '수익성은 검증되지 않았으며 실적·밸류에이션 심사는 포함하지 않습니다.'
         )
-        st.caption(
+        note(
             '2ATR 거리 = 현재 일봉 ATR의 두 배를 주가 대비 표시한 참고치. '
             '예시 비중은 계좌 손실 허용 1%, 2ATR 손절을 가정한 단순 산식(최대 100%). '
             '갭하락·비용·포지션 상관관계는 반영하지 않습니다.'
@@ -209,4 +210,4 @@ def render_candidates() -> None:
         with st.expander(f'수집 실패 / 데이터 부족 {len(failures)}건'):
             for msg in failures:
                 st.warning(msg)
-    st.caption('Yahoo Finance 수정 일봉 · 15분 캐시 · 지연 가능. 기준일이 다른 시세를 합쳐 현재 신호로 표시하지 않습니다.')
+    note('Yahoo Finance 수정 일봉 · 15분 캐시 · 지연 가능. 기준일이 다른 시세를 합쳐 현재 신호로 표시하지 않습니다.', short='Yahoo Finance · 지연 가능')

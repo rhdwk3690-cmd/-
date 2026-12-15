@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 
 DD_FALL = -0.002
 DD_LIFETIME = 25
@@ -73,7 +74,7 @@ def calculate_dd_audit(frame: pd.DataFrame, lookback: int = 60) -> pd.DataFrame:
 def show_dd_audit(datasets: dict, live_dd_days=None) -> None:
     """시장 신호 DD 상세 화면에 검증 가능한 날짜별 감사표 표시."""
     st.markdown('#### 🔎 DD 발생일·거래량·소멸 근거표')
-    st.caption(
+    note(
         '지수 -0.2% 이하 하락 및 전일보다 거래량 증가를 DD 후보로 표시. '
         '최근 25거래일에서 해당 DD 종가 대비 5% 상승한 건을 제외합니다. '
         '이 표는 현재 연결된 네이버 지수 거래량의 내부 계산 감사이며 '
@@ -111,9 +112,10 @@ def show_dd_audit(datasets: dict, live_dd_days=None) -> None:
         )
         source = str(frame.attrs.get('index_volume_source', '출처 확인 필요'))
         match = frame.attrs.get('index_volume_matched', '미확인')
-        st.caption(
+        note(
             f'자료 기준일 {frame.index[-1]:%Y-%m-%d} · 거래량 출처: {source} '
             f'· 야후 종가와 매칭된 거래일: {match}개 · '
             '같은 날짜와 종가 일치만 확인한 자료입니다. '
-            'KRX 독립 검증 전에는 IBD 공식 신호로 표현하지 않습니다.'
+            'KRX 독립 검증 전에는 IBD 공식 신호로 표현하지 않습니다.',
+            short=f'{frame.index[-1]:%Y-%m-%d} · {source} · 종가 일치 {match}개',
         )

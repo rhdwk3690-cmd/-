@@ -5,6 +5,7 @@ import os
 import pandas as pd
 import numpy as np
 import streamlit as st
+from dashboard_notes import note, show_notes
 import plotly.graph_objects as go
 
 st.set_page_config(page_title='광부 투자터미널', page_icon='⛏️', layout='wide', initial_sidebar_state='auto')
@@ -39,7 +40,7 @@ def individual():
         render()
     except Exception as exc:
         st.error(f'종목분석 화면 오류: {type(exc).__name__}: {str(exc)[:150]}')
-        st.caption('종합 상황판 및 수급 메뉴는 영향을 받지 않습니다.')
+        note('종합 상황판 및 수급 메뉴는 영향을 받지 않습니다.')
 
 def research():
     """Read-only value x trend experimental results; legacy Fear & Greed disabled."""
@@ -47,7 +48,7 @@ def research():
         tab=st.radio('연구 선택',['TOP200 모의투자','변동성·현금 비중','기존 H1·H2 실험'],horizontal=True,key='research_tab',label_visibility='collapsed')
         if tab=='변동성·현금 비중':
             from vol_cash_ui import render as study
-            st.caption('연구용 예시 · 삼성전자, SK하이닉스, 삼성전기, 두산을 25%씩 보유하고 현금과 차입 없이 시작합니다.')
+            note('연구용 예시 · 삼성전자, SK하이닉스, 삼성전기, 두산을 25%씩 보유하고 현금과 차입 없이 시작합니다.', short='모의투자 · 삼성전자·SK하이닉스·삼성전기·두산 각 25%')
             st.page_link(pages[7],label='계좌 방어에서 내 비중으로 비교하기',icon=':material/shield:')
             study({code+'.KS':.25 for code in ('005930','000660','009150','000150')},0)
             return
@@ -229,7 +230,7 @@ def market_signal():
         if st.button('←  시장 신호 종합으로 돌아가기', key='miner_signal_back'):
             st.session_state.miner_signal_view = '종합'
             st.rerun()
-        st.caption('상세 분석 · KRX 지수 일봉 · 연구용 자체 계산')
+        note('상세 분석 · KRX 지수 일봉 · 연구용 자체 계산')
 
     if st.session_state.pop('refresh_indices',False):
         from dashboard_quality import _load
@@ -279,7 +280,7 @@ def market_signal():
                     if close_day < expected:
                         st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
         if preview_day:
-            st.caption(f'{preview_day} 한투 잠정 분석을 먼저 표시합니다. 아래 상세 지표와 이력은 KRX {close_day} 기준입니다.')
+            note(f'{preview_day} 한투 잠정 분석을 먼저 표시합니다. 아래 상세 지표와 이력은 KRX {close_day} 기준입니다.', short=f'한투 {preview_day} 잠정 · KRX {close_day} 확정')
         from market_watch_ui import render as render_watch
         archive=st.expander(f'KRX 마감 분석 · {close_day} 확정 자료') if preview_day else st.container()
         with archive:
@@ -310,7 +311,7 @@ def market_signal():
                 zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
                         '중립' if score <= 60 else '양호' if score <= 80 else '강세')
                 desk.price_gauge(score,zone,fulfilled)
-                st.caption('가격 추세는 두 지수의 이동평균 조건만 반영합니다. 시장 환경 판정에는 DD·FTD와 ADR20도 사용합니다.')
+                note('가격 추세는 두 지수의 이동평균 조건만 반영합니다. 시장 환경 판정에는 DD·FTD와 ADR20도 사용합니다.')
             else:
                 st.info('두 시장에 같은 기준일의 지수 종가가 있어야 가격 추세를 표시합니다.')
 
@@ -353,7 +354,10 @@ def market_signal():
                 left, right = st.columns(2, gap='small')
                 for col, (id_, title, description) in zip((left, right), cards[i:i+2]):
                     with col:
-                        if st.button(f'**{title}　↗**  \n{description}',
+                        label = f'**{title}　↗**'
+                        if id_ in ('시장 체력','매도 압력','반등 확인') or show_notes():
+                            label += f'  \n{description}'
+                        if st.button(label,
                                      key=f'miner_card_{i}_{id_}', use_container_width=True):
                             st.session_state.miner_signal_view = id_
                             st.rerun()
@@ -361,7 +365,7 @@ def market_signal():
             rotation_buttons()
             from sector_ui import buttons as sector_buttons
             sector_buttons()
-            st.caption('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
+            note('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
         with sources:
             try:
                 from market_signal_summary import render_market_signal_integrity
@@ -382,7 +386,7 @@ def market_signal():
         show_rotation()
         return
     if view == '시장 체력':
-        st.caption('현재 연결된 값은 지수 가격 기반입니다. 시장 전체 종목 폭 지표와 다릅니다.')
+        note('현재 연결된 값은 지수 가격 기반입니다. 시장 전체 종목 폭 지표와 다릅니다.')
         fields = [('return20','최근 20거래일','%'),('return60','최근 60거래일','%'),
                   ('drawdown52','252거래일 최고 종가 대비','%'),('rsi','RSI (14일)','')]
         for name in SIGNAL_TICKERS:
@@ -403,7 +407,7 @@ def market_signal():
 
 
     elif view == '매도 압력':
-        st.caption('유효 DD: 지수 -0.2% 이하 하락 + 거래량 증가. 최근 25거래일 내 발생하되 이후 종가 5% 회복 시 제외하는 자체 기준입니다.')
+        note('유효 DD: 지수 -0.2% 이하 하락 + 거래량 증가. 최근 25거래일 내 발생하되 이후 종가 5% 회복 시 제외하는 자체 기준입니다.')
         verified_datasets = {}
         for name, df in datasets.items():
             q = quality_reports.get(name, {})
@@ -414,16 +418,16 @@ def market_signal():
             dates = q['dd_dates']
             st.metric(f'{name} · 검증된 유효 DD (25거래일)', f'{q["dd_count"]}회')
             st.write('발생일: ' + (', '.join(dates) if dates else '없음'))
-        st.info('자체 지수 가격·거래량 규칙을 독립 검산한 결과입니다. 공식 IBD DD 및 기관 순매도 금액과 다릅니다.')
+        note('자체 지수 가격·거래량 규칙을 독립 검산한 결과입니다. 공식 IBD DD 및 기관 순매도 금액과 다릅니다.')
 
         from miner_dd_audit import show_dd_audit
         if verified_datasets:
             show_dd_audit(verified_datasets, dd_days)
         else:
-            st.caption('독립검산에 통과한 지수만 발생·소멸 근거표를 표시합니다.')
+            note('독립검산에 통과한 지수만 발생·소멸 근거표를 표시합니다.')
 
     elif view == '반등 확인':
-        st.caption('FTD: 조정 후 Day 1부터 4거래일째 이후 지수 1% 이상 상승과 거래량 증가를 확인하는 광부 자체 유효 신호입니다.')
+        note('FTD: 조정 후 Day 1부터 4거래일째 이후 지수 1% 이상 상승과 거래량 증가를 확인하는 광부 자체 유효 신호입니다.')
         verified_datasets = {}
         for name, df in datasets.items():
             q = quality_reports.get(name, {})
@@ -435,13 +439,13 @@ def market_signal():
                 st.info(f'{name}: 현재 유효 FTD 없음 (독립검산 완료)')
             else:
                 st.success(f'{name}: 검증된 현재 유효 FTD 발생일 {q["ftd"]}')
-        st.info('공식 William O’Neil / IBD 신호가 아니며 추세 반전이나 투자 수익을 보장하지 않습니다.')
+        note('공식 William O’Neil / IBD 신호가 아니며 추세 반전이나 투자 수익을 보장하지 않습니다.')
 
         from miner_ftd_audit import show_ftd_audit
         if verified_datasets:
             show_ftd_audit(verified_datasets, oneil_market_state)
         else:
-            st.caption('독립검산에 통과한 지수만 FTD 근거표를 표시합니다.')
+            note('독립검산에 통과한 지수만 FTD 근거표를 표시합니다.')
 
     elif view == '추세 차트':
         name = st.radio('지수 선택', list(SIGNAL_TICKERS), horizontal=True, key='miner_v31_chart_name')
@@ -481,8 +485,8 @@ def market_signal():
         if st.session_state.get('krx_import'):
             show_flow_signals()
         else:
-            st.caption('시장 전체 거래실적과 TOP200 종목별 순매수는 별도로 불러올 수 있습니다.')
-        st.info('장중 잠정 수급은 보류 중입니다. 일별 확정/게시 데이터와 장중 추정치를 섞지 않습니다.')
+            note('시장 전체 거래실적과 TOP200 종목별 순매수는 별도로 불러올 수 있습니다.')
+        note('장중 잠정 수급은 보류 중입니다. 일별 확정/게시 데이터와 장중 추정치를 섞지 않습니다.', short='장중 잠정 수급 보류')
 
     with st.expander('🔎 신호 계산 근거 · 한계'):
         st.markdown('''**단기 신호**: 종가 > MA20, MA20 > MA50 (2개 중 0/1/2 충족 = 경계/중립/양호).  

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 import streamlit.components.v1 as components
 import yfinance as yf
 from scripts.snapshot_panel import show_cloud_snapshot
@@ -290,10 +291,11 @@ if page == 'home':
         load.clear()
         st.rerun()
 
-    st.caption(
+    note(
         '국내 지수는 한투 당일 시세 우선 · 그 외 Yahoo Finance 일봉 · '
         '각 시장의 기준일이 다를 수 있으며 '
-        '실시간 확정 시세가 아닙니다'
+        '실시간 확정 시세가 아닙니다',
+        short='시장별 기준일 상이 · 지연 가능',
     )
 
     region=st.radio('시세 범위',['전체','국내·반도체','해외 지수·선물','환율·금리·원자재'],
@@ -362,7 +364,7 @@ if page == 'home':
     from night_ui import render as render_night
     render_night()
 
-    st.caption(
+    note(
         '미국 10년물(^TNX)은 Yahoo 원표기값입니다. '
         '선물 연속 시세는 만기 교체에 따른 '
         '불연속이 생길 수 있습니다.'
@@ -415,7 +417,7 @@ if page == 'home':
                 ):
                     navigate(target)
 
-    st.caption(
+    note(
         '시장 신호·자금 흐름·TOP200은 '
         '전체 메뉴에서 확인합니다.'
     )
@@ -637,7 +639,7 @@ else:
                 f'ETF 조회 실패: {exc}'
             )
 
-        st.info(
+        note(
             '국내 ETF의 상장좌수·NAV 기반 순설정 추정과 거래대금 비교는 사이드바의 ETF 분석에서 확인하세요.'
         )
 
@@ -817,7 +819,8 @@ else:
         show_cloud_snapshot()
 
 
-st.caption(
+note(
     'Yahoo Finance · '
-    '지연 시세 및 자료 오류 가능 · 투자 참고용'
+    '지연 시세 및 자료 오류 가능 · 투자 참고용',
+    short='Yahoo Finance · 지연 가능',
 )

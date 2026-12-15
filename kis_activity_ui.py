@@ -4,6 +4,7 @@ from datetime import datetime
 from time import monotonic
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 from scripts.kis_activity import fetch,request,MARKETS,GROUPS
 from scripts.kis_quotes import KST,QuoteError,market_window
 from kis_ui import config,granted,_feed
@@ -76,7 +77,7 @@ def flows(code=None):
                 col.metric(k,format(top[k],'+,.2f' if code else '+,.1f'))
             history.extend([dict(시장=name,**r) if not code else r for r in rows])
         if history:
-            st.caption('한투 일별 게시값 · 당일 집계 전에는 직전 자료 표시 · KRX 수급 파일과 별도')
+            note('한투 일별 게시값 · 당일 집계 전에는 직전 자료 표시 · KRX 수급 파일과 별도')
             with st.expander('일별 순매수 내역 · 억원'):
                 table(sorted(history,key=lambda x:x['기준일'],reverse=True),
                       'kis_net_'+(code or 'market'),'순매수 내역')
@@ -99,7 +100,7 @@ def funds():
         for col,k in zip(st.columns(2),('예탁금','신용융자')):
             delta=f"{rows[0][k]-rows[1][k]:+,.1f}" if len(rows)>1 else None
             col.metric(k,f"{rows[0][k]:,.1f}",delta,delta_color='off')
-        st.caption(f"신용융자 / 예탁금 {100*rows[0]['신용융자']/rows[0]['예탁금']:.2f}% · 직전 게시일 대비 · 지수와 발표 시점이 다릅니다.")
+        note(f"신용융자 / 예탁금 {100*rows[0]['신용융자']/rows[0]['예탁금']:.2f}% · 직전 게시일 대비 · 지수와 발표 시점이 다릅니다.", short=f"신용융자 / 예탁금 {100*rows[0]['신용융자']/rows[0]['예탁금']:.2f}% · 직전 게시일 대비")
         with st.expander('예탁금·신용융자 내역 · 억원'):
             table(rows,'kis_funds','증시 자금')
 
@@ -137,7 +138,7 @@ def ranking():
     if day and not value[1] and len(rows)==30 and not market_window(now) and not market_window(stamp):
         rows,issue=_expand(cfg[-1],day,rows,cfg)
         if issue:st.caption(issue)
-        elif len(rows)==200:st.caption('장 마감 후 가격대별 합산 · 전체 상위 30개와 200위 경계 대조')
+        elif len(rows)==200:note('장 마감 후 가격대별 합산 · 전체 상위 30개와 200위 경계 대조')
     st.markdown(f'**한투 거래대금 상위 {len(rows)}개**')
     status=f'1위 일봉 대조 {day}' if day else '기준일 미확인 · 조회 시각과 거래일은 다를 수 있습니다'
     st.caption(f'{status} · {stamp:%m/%d %H:%M} 조회 · KRX 시장 · ETF·ETN 제외 요청')

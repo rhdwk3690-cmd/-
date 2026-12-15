@@ -2,6 +2,7 @@
 from datetime import datetime
 import os
 import streamlit as st
+from dashboard_notes import note
 from scripts.data_portal import Client,HISTORY,KST,PortalError,refresh,SOURCE
 
 def enabled():
@@ -44,7 +45,7 @@ def technical_panel():
     from scripts.data_portal import bars,technicals
     from dashboard_quality import saved
     if saved('kr_top_technicals').get('date')==snapshot['kr_flow']['date']:return
-    st.caption('포털에서 90거래일을 조회합니다. 첫 실행은 하루에 여러 페이지씩 요청하므로 시간이 걸립니다.')
+    note('포털에서 90거래일을 조회합니다. 첫 실행은 하루에 여러 페이지씩 요청하므로 시간이 걸립니다.')
     if not st.button('포털에서 90일 추세 계산'):return
     bar=st.progress(0)
     try:

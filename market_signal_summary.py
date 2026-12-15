@@ -10,6 +10,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import streamlit as st
+from dashboard_notes import note
 
 ROOT=Path(__file__).resolve().parent
 KST=ZoneInfo('Asia/Seoul')
@@ -44,7 +45,7 @@ def show_price(datasets,states,oneil_market_state):
         st.warning('코스피·코스닥의 자료 날짜가 서로 다릅니다.');return
     score=sum(sum(bool(flag) for flag in s['flags']) for s in states.values())
     st.metric('이동평균 기반 추세 조건',f'{score} / 8')
-    st.caption(f'{next(iter(days))} 기준 · 기존 지수 추세 게이지. 예탁금·신용잔고·ADR 점수를 섞지 않음')
+    note(f'{next(iter(days))} 기준 · 기존 지수 추세 게이지. 예탁금·신용잔고·ADR 점수를 섞지 않음', short=f'{next(iter(days))} 기준')
     from market_signal_qa import assess_market_signal
     for name in ('KOSPI','KOSDAQ'):
         if name not in datasets: continue
@@ -54,7 +55,7 @@ def show_price(datasets,states,oneil_market_state):
             continue
         ftd_text=audit['ftd'] or '현재 유효 없음'
         st.caption(f'{name}: 검증된 유효 DD {audit["dd_count"]}회 · FTD {ftd_text} · 상태 {audit["market_status"]} · 거래량 연속 80일 검증')
-    st.caption('DD·FTD는 광부 자체 지수 가격·거래량 규칙. KRX 지수 일별 자료를 자체 분석하며 KRX·IBD 공식 신호가 아닙니다.')
+    note('DD·FTD는 광부 자체 지수 가격·거래량 규칙. KRX 지수 일별 자료를 자체 분석하며 KRX·IBD 공식 신호가 아닙니다.')
 
 def show_official_liquidity():
     st.markdown('**💰 증시 자금 · 예탁금·신용융자**')
@@ -75,7 +76,7 @@ def show_official_liquidity():
     b.metric('신용융자',f'{c:.2f}조')
     z.metric('신용/예탁',f'{100*c/d:.2f}%')
     from kofia_runtime import source_label
-    st.caption(f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원 단위 · 지수 가격 자료일과 다를 수 있음")
+    note(f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원 단위 · 지수 가격 자료일과 다를 수 있음", short=f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원")
     def osc(k):
         if len(h)<20:return None
         x=sum(r[k] for r in h[-5:])/5
@@ -89,13 +90,13 @@ def show_flows():
     from krx_market_ui import show_market_values
     if show_market_values(saved('kr_flow').get('date')):return
     st.markdown('**🏦 전체 현물·선물 외국인 수급**')
-    st.info('자금 흐름에서 KRX 현물·선물 거래실적을 불러오면 이곳에도 표시됩니다.')
+    note('자금 흐름에서 KRX 현물·선물 거래실적을 불러오면 이곳에도 표시됩니다.')
 
 
 def render_market_signal_integrity(states,datasets,oneil_market_state):
     st.divider()
     st.markdown('### 🔎 시장신호 근거판 | 증시 자금·ADR·DD·FTD')
-    st.caption('여러 날짜·범위의 공개 원자료를 별도 표시합니다. 확인되지 않은 종합 매수·매도 점수는 만들지 않습니다.')
+    note('여러 날짜·범위의 공개 원자료를 별도 표시합니다. 확인되지 않은 종합 매수·매도 점수는 만들지 않습니다.')
     left,right=st.columns(2)
     with left:
         show_price(datasets,states,oneil_market_state)
@@ -108,4 +109,4 @@ def render_market_signal_integrity(states,datasets,oneil_market_state):
     render_quality_detail(datasets, oneil_market_state)
     from market_regime_ui import render_market_environment
     render_market_environment(states, datasets, oneil_market_state)
-    st.caption('시장 추세 게이지는 기존 8개 가격 조건만 반영. ADR20·금투협 자금·DD·FTD·현물/선물 수급은 독립 근거이며 종합 점수화는 별도 백테스트 이후 검토합니다.')
+    note('시장 추세 게이지는 기존 8개 가격 조건만 반영. ADR20·금투협 자금·DD·FTD·현물/선물 수급은 독립 근거이며 종합 점수화는 별도 백테스트 이후 검토합니다.')

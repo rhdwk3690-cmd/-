@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 
 ROOT=Path(__file__).resolve().parent
 KOFIA=ROOT/'data'/'kr_kofia_liquidity.json'
@@ -82,7 +83,7 @@ def render_kofia_liquidity():
     val,issue=read_official()
     if issue:
         st.warning(issue)
-        st.info('공식 신용융자잔고가 확보되지 않으면 네이버 수치로 대체하지 않습니다. 금투협 원자료 확인 후 다시 시도해 주세요.')
+        note('공식 신용융자잔고가 확보되지 않으면 네이버 수치로 대체하지 않습니다. 금투협 원자료 확인 후 다시 시도해 주세요.')
         return
     obj,h=val
     df=make_frame(h)
@@ -93,7 +94,7 @@ def render_kofia_liquidity():
     st.caption(f'자료일 **{day}** · {len(df)}거래일 · {kofia_runtime.source_label(obj)} · 수집 {checked} KST')
     if obj is st.session_state.get('freesis_local'):
         st.caption('현재 세션에 직접 불러온 금투협 표 · 자동 수신 자료와 별도 보관')
-    st.caption('투자자예탁금은 장내파생상품 거래예수금을 제외합니다. 신용융자는 유가증권시장과 코스닥시장의 합계입니다.')
+    note('투자자예탁금은 장내파생상품 거래예수금을 제외합니다. 신용융자는 유가증권시장과 코스닥시장의 합계입니다.')
     if lag<0:
         st.warning('잔고 기준일이 미래여서 표시를 보류합니다.')
         return
@@ -117,7 +118,7 @@ def render_kofia_liquidity():
     x.metric('예탁금 5일/20일 평균 괴리','자료 부족' if pd.isna(dep_osc) else f'{dep_osc:+.2f}%')
     y.metric('신용융자 5일/20일 평균 괴리','자료 부족' if pd.isna(cred_osc) else f'{cred_osc:+.2f}%')
     z.metric('신용/예탁 비율 60일 위치','자료 부족' if pos is None else f'{pos:.1f}/100')
-    st.caption('오실레이터=(최근 5거래일 평균/최근 20거래일 평균-1)×100. 60일 위치는 기간 내 최저 0, 최고 100. 매매 신호 또는 권장 주식비중이 아닙니다.')
+    note('오실레이터=(최근 5거래일 평균/최근 20거래일 평균-1)×100. 60일 위치는 기간 내 최저 0, 최고 100. 매매 신호 또는 권장 주식비중이 아닙니다.')
 
     view=df.tail(120)
     fig=go.Figure()

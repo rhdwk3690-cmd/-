@@ -18,6 +18,7 @@ import re
 import pandas as pd
 import requests
 import streamlit as st
+from dashboard_notes import note
 import plotly.graph_objects as go
 
 AIK = "https://aikstockdata.com/data/public"
@@ -205,12 +206,12 @@ def load_ma_breadth():
 
 def show_ma_breadth():
     st.markdown("#### 📈 코스피·코스닥 MA20·MA50·MA200 상회 비율")
-    st.caption("전체 종목 확정 종가 이력을 기준으로 계산합니다. TOP 200 표본이 아닙니다. "
+    note("전체 종목 확정 종가 이력을 기준으로 계산합니다. TOP 200 표본이 아닙니다. "
                "과거 시세는 수정주가가 아니며, 이력 부족 종목은 별도 집계합니다.")
     if st.button("📊 전체 종목 이동평균 상회 비율 계산", key="miner_ma_breadth_run"):
         st.session_state["miner_ma_breadth_open"] = True
     if not st.session_state.get("miner_ma_breadth_open", False):
-        st.info("무료 전 종목 과거 시세 데이터를 읽는 작업이므로 버튼을 눌러 계산합니다.")
+        note("무료 전 종목 과거 시세 데이터를 읽는 작업이므로 버튼을 눌러 계산합니다.")
         return
     try:
         with st.spinner("전체 종목 20·50·200거래일 가격 이력과 누락 여부를 확인하는 중..."):
@@ -242,7 +243,7 @@ def show_ma_breadth():
         st.download_button("📥 MA20·50·200 전체시장 근거 요약 CSV",
                            table.to_csv(index=False).encode("utf-8-sig"),
                            "miner_ma_breadth.csv", mime="text/csv", key="miner_ma_csv")
-        st.caption("자료: 한국주식데이터(aikstockdata.com), 금융위원회 공공데이터포털, "
+        note("자료: 한국주식데이터(aikstockdata.com), 금융위원회 공공데이터포털, "
                    "Hugging Face 공개 과거 종가 스냅샷. 비영리 개인 연구용. "
                    "상장폐지 종목 미포함(생존 편향), 분할 미조정, 집계 가능 종목 기준 비율. "
                    "과거 기준 데이터와 최근 30일 아카이브 연결이 끊기면 계산을 중지합니다.")

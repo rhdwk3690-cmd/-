@@ -4,6 +4,7 @@ from hashlib import sha256
 from time import monotonic
 
 import streamlit as st
+from dashboard_notes import note
 
 from scripts.kis_quotes import Access, Feed, KST, market_window, provisional_adr
 
@@ -153,10 +154,10 @@ def live():
             adr = provisional_adr(snap, saved('pulse_breadth'))
             if adr is not None:
                 st.markdown(f'**ADR20 추정 {adr:.1f}%**')
-                st.caption('직전 19거래일 KRX 집계에 오늘 한투 등락 종목 수를 더했습니다. 종목 범위가 달라 마감값과 차이가 날 수 있습니다.')
+                note('직전 19거래일 KRX 집계에 오늘 한투 등락 종목 수를 더했습니다. 종목 범위가 달라 마감값과 차이가 날 수 있습니다.')
             else:
                 st.caption('ADR20 추정 보류 · 직전 19거래일 자료와 집계 범위를 확인 중입니다.')
         if trend:
-            st.caption('잠정 추세는 직전 KRX 종가 이력에 한투 지수를 더해 계산합니다. DD·FTD와 추천 현금 비중은 KRX 확정값을 유지합니다.')
+            note('잠정 추세는 직전 KRX 종가 이력에 한투 지수를 더해 계산합니다. DD·FTD와 추천 현금 비중은 KRX 확정값을 유지합니다.')
         else:
-            st.caption('한투 조회값은 KRX 마감 판정과 추천 현금 비중에 반영하지 않습니다.')
+            note('한투 조회값은 KRX 마감 판정과 추천 현금 비중에 반영하지 않습니다.')

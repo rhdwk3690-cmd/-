@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from math import isfinite
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 from dashboard_quality import saved
 
 NAMES={'KOSPI':'코스피','KOSDAQ':'코스닥'}
@@ -95,9 +96,9 @@ def render():
         a,b=st.columns(2)
         a.metric(f"기존 주도주 {r['covered']}개",f"{r['old_pp']:+.2f}%p")
         b.metric(f"교체 후보 {r['qualified']}개",f"{r['new_pp']:+.2f}%p")
-        st.caption('직전 5거래일 대비 최근 5거래일 · 거래대금 비중만으로 실제 자금 이동이나 순매수를 확인할 수 없어요.')
+        note('직전 5거래일 대비 최근 5거래일 · 거래대금 비중만으로 실제 자금 이동이나 순매수를 확인할 수 없어요.')
     st.subheader('종목별 변화')
-    st.caption('교체 후보는 새로 진입한 종목 중 5일 수익률이 양수이고 지수보다 높으며 거래대금도 증가한 종목입니다.')
+    note('교체 후보는 새로 진입한 종목 중 5일 수익률이 양수이고 지수보다 높으며 거래대금도 증가한 종목입니다.')
     df=details(data,m)
     selection=st.radio('구분',['교체 후보','기타 진입','잔류','이탈','전체'],horizontal=True,key='rotation_filter')
     query=st.text_input('종목명 또는 코드',key='rotation_query',placeholder='선택한 구분에서 검색').strip()
@@ -115,7 +116,7 @@ def render():
                          '지수 5일(%)':v['index5']} for d,v in sorted(history.items())]).set_index('기준일')
     st.subheader('최근 20거래일')
     mode=st.radio('추이 보기',['종목 수','거래대금 비중 변화','날짜별 표'],horizontal=True,key='rotation_mode')
-    st.caption('날짜마다 5거래일 전의 주도주를 새로 선정해 비교합니다.')
+    note('날짜마다 5거래일 전의 주도주를 새로 선정해 비교합니다.')
     if mode=='날짜별 표':
         st.dataframe(trend.iloc[::-1].round(2),width='stretch')
     else:

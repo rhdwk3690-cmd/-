@@ -3,6 +3,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 from dashboard_quality import saved
 from scripts.defense import THEME,limits,stress,replay
 
@@ -29,7 +30,7 @@ def control(weights,names,snapshot):
     dd=c.number_input('고점 대비 경고선(%)',min_value=.1,max_value=100.,value=15.,step=1.,key='guard_dd')
     limit=limits(eq,peak,daily,dd)
     cap=limit['budget']
-    st.caption('금액은 만원 단위입니다. 하루 경고선과 고점 대비 경고선 중 먼저 닿는 금액을 적용합니다. 초기 금액과 경고선은 계산 예시입니다.')
+    note('금액은 만원 단위입니다. 하루 경고선과 고점 대비 경고선 중 먼저 닿는 금액을 적용합니다. 초기 금액과 경고선은 계산 예시입니다.')
     if not peak:
         st.caption('고점 미입력 · 하루 손실 경고선만 적용 중')
     elif limit['remaining']<=0:
@@ -45,7 +46,7 @@ def control(weights,names,snapshot):
         st.subheader('갭 하락과 장중 추가 하락')
         chosen=st.multiselect('별도 시가 하락률을 적용할 종목',stocks,default=semi,
                               format_func=lambda t:names[t],key='guard_focus')
-        st.caption('처음에는 관심 업종의 반도체 대표주만 선택합니다. 연관 종목을 직접 추가하거나 선택을 해제할 수 있습니다.')
+        note('처음에는 관심 업종의 반도체 대표주만 선택합니다. 연관 종목을 직접 추가하거나 선택을 해제할 수 있습니다.')
         a,b,c=st.columns(3)
         gap=a.slider('그 외 주식 시가 하락(%)',0,40,3,key='guard_gap')
         sector=b.slider('선택 종목 시가 하락(%)',0,40,7,key='guard_semi',disabled=not chosen)
@@ -70,7 +71,7 @@ def control(weights,names,snapshot):
         c.metric('추가 하락 포함 손실',money(sim['loss']))
         status='경고선 초과액' if left<0 else '남은 여력'
         st.write(f"**{status} {money(abs(left))}**　·　하락 후 순자산 {money(sim['net'])} ({-sim['loss']/eq:.2%})")
-        st.caption(f"장중 추가 손실 {money(sim['extra'])} · 시가 하락 후 남은 주식 평가액에 추가 하락률을 적용합니다. 현금은 그대로 유지합니다.")
+        note(f"장중 추가 손실 {money(sim['extra'])} · 시가 하락 후 남은 주식 평가액에 추가 하락률을 적용합니다. 현금은 그대로 유지합니다.", short=f"장중 추가 손실 {money(sim['extra'])}")
     worst=None
     if snapshot:
         opening,_=paths(snapshot,weights)
@@ -119,7 +120,7 @@ def sector_context():
         if max(series)!=max(calendar) or (today-datetime.fromisoformat(max(series)).date()).days>4:
             raise ValueError()
         row=next(x for x in compare(series,5)['rows'] if x['업종']=='반도체')
-        st.caption(f"KRX {max(series)} · 반도체 표본 전체의 최근 5거래일 거래대금 비중 변화 {row['비중 변화(%p)']:+.2f}%p · 일평균 {row['일평균 증감(억원)']:+,.0f}억원. 순매수와 급락 예측에는 쓰지 않습니다.")
+        note(f"KRX {max(series)} · 반도체 표본 전체의 최근 5거래일 거래대금 비중 변화 {row['비중 변화(%p)']:+.2f}%p · 일평균 {row['일평균 증감(억원)']:+,.0f}억원. 순매수와 급락 예측에는 쓰지 않습니다.", short=f"KRX {max(series)} · 반도체 5일 비중 {row['비중 변화(%p)']:+.2f}%p · 일평균 {row['일평균 증감(억원)']:+,.0f}억원")
     except (ValueError,KeyError,StopIteration,TypeError,ArithmeticError):
         st.caption('반도체 거래대금 비교 보류 · 기준일이나 표본 확인 필요')
 
@@ -129,14 +130,14 @@ def cash_panel(weights,gross,loss,cap,worst):
     cash=weights.get('CASH',0.)
     with st.container(border=True,key='guard_cash_box'):
         st.subheader('추천 현금 비중')
-        st.caption('손실 한도·하락률의 초기값은 예시입니다.')
+        note('손실 한도·하락률의 초기값은 예시입니다.')
         if worst:
             day,gap=worst
             st.caption(f'과거 최대 시가 손실 {money(gap)} · {day}')
             strict=st.toggle('과거 최대 갭 하락도 함께 적용',value=False,key='guard_use_gap')
             if strict:
                 loss=max(loss,gap)
-                st.caption('입력한 시나리오와 과거 시가 손실 중 더 큰 값 하나를 적용합니다.')
+                note('입력한 시나리오와 과거 시가 손실 중 더 큰 값 하나를 적용합니다.')
         else:
             st.caption('비교 가능한 과거 갭 하락 자료가 없어 입력 시나리오만 반영합니다.')
         plan=cash_floor(gross,cash,loss,cap)
@@ -150,12 +151,12 @@ def cash_panel(weights,gross,loss,cap,worst):
         a.metric('현재 현금',f'{cash:.1%}')
         b.metric('시나리오 기준 추천',f'{target:.1%}')
         c.metric('추가 현금 환산액',money(extra))
-        st.caption('경고선을 지키기 위한 가정별 계산입니다. 실제 손실은 한도를 넘을 수 있습니다.')
+        note('경고선을 지키기 위한 가정별 계산입니다. 실제 손실은 한도를 넘을 수 있습니다.')
         if extra>1e-8:
             st.write(f"현금 **+{(target-cash)*100:.1f}%p** 가정 시 손실 **{money(loss)} → {money(plan['after'])}**")
         else:
             st.write(f"현금 비중 유지 시 가정 손실 **{money(loss)}** · 설정한 한도 이내")
-        st.caption(f"총자산 기준 · 한도 충족에 필요한 최소 현금 {plan['floor']:.1%} · 추천 비중은 현재 현금보다 낮추지 않습니다.")
+        note(f"총자산 기준 · 한도 충족에 필요한 최소 현금 {plan['floor']:.1%} · 추천 비중은 현재 현금보다 낮추지 않습니다.", short=f"총자산 기준 최소 현금 {plan['floor']:.1%}")
         with st.expander('현금 비중별 손실 비교와 계산식'):
             st.write('주식별 비율을 유지하며 주식 일부를 현금으로 바꾸고, 차입금과 총자산은 고정합니다. 필요한 최소 현금 비중은 1 − 현재 주식 비중 × 허용 손실 ÷ 가정 손실입니다. 0% 이상으로 제한하고 0.1%p 단위로 올립니다.')
             st.caption('입력한 가정의 손실 한도만 반영합니다. 세금·거래비용·체결 지연과 더 큰 급락은 반영하지 않아 실제 손실을 보장하지 않습니다. 차입이 있으면 담보 조건은 별도 확인이 필요합니다.')
@@ -207,13 +208,13 @@ def gap_table(snapshot,weights,eq,loan,cap):
     daily.index=daily.index.strftime('%Y-%m-%d')
     daily=daily.sort_values('시가(%)')
     st.subheader('갭 하락과 장중 변동 기록')
-    st.caption(f"KRX {min(daily.index)} ~ {max(daily.index)} · 최근 공통 {len(daily)}거래일 · 해당 일 전일 종가에 현재 비중과 차입금을 적용한 가상 손익")
+    note(f"KRX {min(daily.index)} ~ {max(daily.index)} · 최근 공통 {len(daily)}거래일 · 해당 일 전일 종가에 현재 비중과 차입금을 적용한 가상 손익", short=f'KRX {min(daily.index)} ~ {max(daily.index)} · 공통 {len(daily)}거래일 · 가상 손익')
     if len(daily)<len(saved('kr_defense')['history']):
         st.caption('거래 공백·신규 상장·기준가 변경 등으로 모든 종목이 연속된 구간만 사용했습니다.')
     if cap:
         early=daily['시가 손익(만원)']<=-cap+1e-9
         late=daily['종가 손익(만원)']<=-cap+1e-9
         st.write(f"시가부터 한도 도달 **{early.sum()}일** · 그중 종가에 한도 안으로 회복 **{(early & ~late).sum()}일** · 시가는 한도 이내였으나 종가에 도달 **{(~early & late).sum()}일**")
-    st.caption('시가와 종가는 전일 종가 기준입니다. 장중 기여는 두 수익률의 차이이며 장중 최저가나 경보 발생 시점은 알 수 없습니다.')
+    note('시가와 종가는 전일 종가 기준입니다. 장중 기여는 두 수익률의 차이이며 장중 최저가나 경보 발생 시점은 알 수 없습니다.')
     st.dataframe(daily.head(5).round(2).reset_index(),hide_index=True,width='stretch')
     download(daily.round(5).reset_index(),'시가·장중·종가 전체 CSV','account_gap_history.csv')

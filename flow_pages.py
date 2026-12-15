@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 
 from flow_signals import merge_history, rolling_strength, summarize_snapshot, valid_history
 
@@ -220,7 +221,7 @@ def show_flow_signals(meta=None, market='ALL'):
     cols[1].metric('기관 순매수', _as_100m(m['institution_net_krw']))
     cols[2].metric('합산 수급강도', f'{m["joint_strength_pct"]:+.2f}%')
     cols[3].metric('동반 매수 / 매도', f'{m["both_buy_count"]} / {m["both_sell_count"]}종목')
-    st.caption('강도 = 확인 종목들의 순매수 합계 ÷ 동일 종목들의 거래대금 합계 × 100. 확산도 = (외국인·기관 동반 순매수 수 − 동반 순매도 수) ÷ 수급 확인 종목 수 × 100.')
+    note('강도 = 확인 종목들의 순매수 합계 ÷ 동일 종목들의 거래대금 합계 × 100. 확산도 = (외국인·기관 동반 순매수 수 − 동반 순매도 수) ÷ 수급 확인 종목 수 × 100.')
 
     fig = go.Figure()
     fig.add_bar(x=['외국인', '기관', '합산'], y=[m['foreign_strength_pct'], m['institution_strength_pct'], m['joint_strength_pct']],
@@ -242,9 +243,9 @@ def show_flow_signals(meta=None, market='ALL'):
     left.metric('5개 유효일', f'{o5["pct"]:+.2f}%' if o5 else '자료 축적 중')
     right.metric('20개 유효일', f'{o20["pct"]:+.2f}%' if o20 else '자료 축적 중')
     if not o5 or not o20:
-        st.caption(f'유효 거래일 {len(valid)}개. 필요한 관측일이 쌓이지 않으면 계산하지 않습니다. 표본은 날마다 바뀌며 결측일은 보간하지 않습니다.')
+        note(f'유효 거래일 {len(valid)}개. 필요한 관측일이 쌓이지 않으면 계산하지 않습니다. 표본은 날마다 바뀌며 결측일은 보간하지 않습니다.', short=f'유효 거래일 {len(valid)}개')
     else:
-        st.caption(f'5개 − 20개 수급강도 차이: {o5["pct"] - o20["pct"]:+.2f}%p · 매매 신호가 아닌 관찰용 지표')
+        note(f'5개 − 20개 수급강도 차이: {o5["pct"] - o20["pct"]:+.2f}%p · 매매 신호가 아닌 관찰용 지표', short=f'5개 − 20개 수급강도 {o5["pct"] - o20["pct"]:+.2f}%p')
     if len(valid) >= 5:
         dates, v5, v20 = [], [], []
         for n in range(5, len(valid) + 1):
@@ -261,12 +262,12 @@ def show_flow_signals(meta=None, market='ALL'):
         chart.update_layout(height=270, margin=dict(l=10, r=10, t=12, b=10), yaxis_title='합산 수급강도 (%)',
                             paper_bgcolor='#101a28', plot_bgcolor='#101a28', font=dict(color='#e5edf6'))
         st.plotly_chart(chart, use_container_width=True)
-    st.caption('시장 전체 KRX 수급이 아닌 매일 바뀌는 TOP200 종목 표본. 선물 계약과 거래대금은 표본 집계에서 제외합니다.')
+    note('시장 전체 KRX 수급이 아닌 매일 바뀌는 TOP200 종목 표본. 선물 계약과 거래대금은 표본 집계에서 제외합니다.')
 
 
 def cashflow():
     """시장 전체 자금 흐름을 우선 표시하고 TOP200은 표본 비교로만 제공."""
-    st.caption('시장 전체와 TOP200 표본의 집계 범위가 다릅니다. 표본 수급은 KRX CSV 기준입니다.')
+    note('시장 전체와 TOP200 표본의 집계 범위가 다릅니다. 표본 수급은 KRX CSV 기준입니다.')
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
@@ -281,12 +282,12 @@ def cashflow():
         flows()
         funds()
         if not show_market_values(day):
-            st.caption('KRX 원자료로 대조하려면 ‘자료 연결’에서 현물·선물 거래실적을 불러오세요.')
+            note('KRX 원자료로 대조하려면 ‘자료 연결’에서 현물·선물 거래실적을 불러오세요.')
         history=saved('pulse_breadth')
         if history:
             values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
             st.subheader('KRX 주식 거래대금 추이 · 억원')
-            st.caption('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.')
+            note('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.', short='거래 규모만 확인 · 순매수 미확인')
             chart=values.set_index('기준일')
             chart.index=pd.to_datetime(chart.index)
             st.line_chart(chart,color=['#84b5ff','#68e3c6'],height=285)
@@ -294,7 +295,7 @@ def cashflow():
     with inputs:
         csv_panel()
     with sample_view:
-        st.caption('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
+        note('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
         summary, flow, issue = _summary_data()
         if issue:
             st.warning(issue)
@@ -310,7 +311,7 @@ def cashflow():
             selected = {'전체 TOP200': 'ALL', 'KOSPI 표본': 'KOSPI',
                         'KOSDAQ 표본': 'KOSDAQ'}[choice]
             show_flow_signals(market=selected)
-    st.caption('선물 명목금액은 현물 순매수에 합산하지 않습니다.')
+    note('선물 명목금액은 현물 순매수에 합산하지 않습니다.')
 
 
 
@@ -329,7 +330,7 @@ def show_unified_top200():
             return
         source_day = meta.get('date') or '미확인'
         nxt_day = nxt.get('date') or '미확인'
-        st.caption(f'KRX 자료일 {source_day} · NXT 최신 수집일 {nxt_day} · 통합은 동일 거래일 자료만 사용')
+        note(f'KRX 자료일 {source_day} · NXT 최신 수집일 {nxt_day} · 통합은 동일 거래일 자료만 사용', short=f'KRX {source_day} · NXT {nxt_day}')
         if info.get('status') != 'verified_partial_nxt_sessions' or info.get('date') != source_day:
             st.info('통합 거래대금 순위 대기 중: 같은 거래일의 KRX 전 종목 시세와 NXT 기록이 모두 확보되면 자동 계산합니다. 현재 KRX 수급 순위는 아래에서 별도 조회할 수 있습니다.')
             if info.get('reason'):
@@ -370,7 +371,7 @@ def show_unified_top200():
         st.download_button('📥 통합 TOP 200 CSV', df[cols].to_csv(index=False).encode('utf-8-sig'),
                            file_name='miner_combined_top200.csv', mime='text/csv',
                            key='miner_combined_top200_csv')
-        st.caption('순위는 KRX 전체 주식 + NXT 정규·종가매매 거래대금 기준. NXT 대량·바스켓은 아직 제외됩니다. '
+        note('순위는 KRX 전체 주식 + NXT 정규·종가매매 거래대금 기준. NXT 대량·바스켓은 아직 제외됩니다. '
                    '외국인·기관 종목별 순매수는 KRX 자료여서 통합 거래대금으로 나누어 수급강도를 계산하지 않습니다.')
 
 
@@ -465,7 +466,7 @@ def _screen_top():
         c1.metric('현재 필터 종목', f'{len(frame)}개')
         c2.metric('외국인·기관 동반 매수', f'{n_both_buy}개')
         c3.metric('동반 매도', f'{n_both_sell}개')
-        st.caption(f'금액 확인 {n_matched}개 · 수급강도는 개별 종목 순매수 합계 ÷ 해당 종목 거래대금 × 100 (매매 신호 아님)')
+        note(f'금액 확인 {n_matched}개 · 수급강도는 개별 종목 순매수 합계 ÷ 해당 종목 거래대금 × 100 (매매 신호 아님)', short=f'금액 확인 {n_matched}개')
     else:
         st.write(f'검색 결과 **{len(frame)}개**　·　외국인·기관 수급 미확인')
 
@@ -503,4 +504,4 @@ def _screen_top():
                                 'market':'시장','close':st.column_config.NumberColumn('종가',format='localized')})
     st.download_button('필터 결과 전체 열 CSV', frame[cols].to_csv(index=False).encode('utf-8-sig'),
                        'miner_flow_top200.csv', mime='text/csv', key='miner_top200_csv',on_click='ignore')
-    st.caption('표와 다운로드에는 현재 필터를 적용합니다. CSV에는 전체 열을 담습니다.')
+    note('표와 다운로드에는 현재 필터를 적용합니다. CSV에는 전체 열을 담습니다.')

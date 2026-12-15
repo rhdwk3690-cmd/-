@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 from dashboard_quality import saved
 from scripts.sector_metrics import BASKETS,MODES,compare,load_series,members,EOK
 
@@ -82,17 +83,17 @@ def body(mode,n):
     if (datetime.now(ZoneInfo('Asia/Seoul')).date()-datetime.fromisoformat(data['date']).date()).days>5:
         st.warning('기준일이 5일 넘게 지났습니다. 아래는 과거 자료입니다.')
     if mode=='BASKET':
-        st.caption('KRX 종목별 거래대금 · 직접 구성한 15개 관심 업종, 90종목 고정 표본 · 분모는 코스피·코스닥 전체 거래대금')
+        note('KRX 종목별 거래대금 · 직접 구성한 15개 관심 업종, 90종목 고정 표본 · 분모는 코스피·코스닥 전체 거래대금')
     elif mode=='KRX':
-        st.caption('KRX 업종지수 17개 · 코스피와 코스닥 지수 거래대금 합계 대비 · 지수 간 종목이 겹칠 수 있어 비중을 합산하지 않습니다.')
+        note('KRX 업종지수 17개 · 코스피와 코스닥 지수 거래대금 합계 대비 · 지수 간 종목이 겹칠 수 있어 비중을 합산하지 않습니다.')
     else:
-        st.caption(f"{MODES[mode]}지수 21개 · 해당 시장 지수 거래대금 대비 · 제조 등 중복 상위·하위 분류 제외")
+        note(f"{MODES[mode]}지수 21개 · 해당 시장 지수 거래대금 대비 · 제조 등 중복 상위·하위 분류 제외")
     with st.container(border=True):
         c1,c2,c3=st.columns(3)
         c1.metric('시장 일평균',f"{stats['now']/10000:,.2f}조원",f"{stats['change']:+.1f}%")
         c2.metric('금액·비중 동반 증가',f"{sum(r['구분']=='금액·비중 증가' for r in rows)} / {len(rows)}")
         c3.metric('비중만 증가',f"{sum(r['구분']=='비중만 증가' for r in rows)}개")
-        st.caption(f"직전 시장 일평균 {stats['prev']/10000:,.2f}조원 · 거래대금은 매수와 매도가 체결된 금액입니다. 순매수나 업종 사이의 자금 이동은 확인할 수 없습니다.")
+        note(f"직전 시장 일평균 {stats['prev']/10000:,.2f}조원 · 거래대금은 매수와 매도가 체결된 금액입니다. 순매수나 업종 사이의 자금 이동은 확인할 수 없습니다.", short=f"직전 시장 일평균 {stats['prev']/10000:,.2f}조원")
     if mode=='BASKET' and len(rows)<len(BASKETS):
         st.warning('두 기간 중 거래 자료가 빠져 제외한 업종 · '+', '.join(sorted(set(BASKETS)-{r['업종'] for r in rows})))
     st.subheader('업종별 증감')

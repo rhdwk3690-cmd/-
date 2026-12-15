@@ -2,6 +2,7 @@
 import csv
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 from krx_market_csv import ACTORS, MARKETS, UNITS, bundle
 
 
@@ -46,7 +47,7 @@ def show_market_values(day):
             item=rec[actor]
             rows.append({'시장':market,'투자자':actor,'순매수(억원)':item['net']/1e8,'선물 순매수(계약)':item.get('contracts')})
     st.markdown('**투자자별 순매수**')
-    st.caption(f'{day} · KRX CSV · 기타외국인 제외 · 선물 거래대금은 현물에 합산하지 않습니다.')
+    note(f'{day} · KRX CSV · 기타외국인 제외 · 선물 거래대금은 현물에 합산하지 않습니다.', short=f'{day} · KRX CSV · 기타외국인 제외')
     if all(m in markets for m in MARKETS[:2]):
         for c,a in zip(st.columns(3),ACTORS):
             value=sum(markets[m][a]['net'] for m in MARKETS[:2])

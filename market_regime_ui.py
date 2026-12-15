@@ -6,6 +6,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import streamlit as st
+from dashboard_notes import note
 from market_regime import classify_environment, RULE_VERSION
 
 ROOT=Path(__file__).resolve().parent
@@ -104,7 +105,7 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
             _sources_info()
             st.caption(f'판정 버전: {RULE_VERSION} · DD·FTD는 독립검증을 통과한 경우만 사용')
         stamp = result.get('date') or '확인 대기'
-        st.caption(f'가격 기준일 {stamp} · 검증된 원자료만 사용 · 연구용 시장 환경 관찰, 매매 지시 아님')
+        note(f'가격 기준일 {stamp} · 검증된 원자료만 사용 · 연구용 시장 환경 관찰, 매매 지시 아님', short=f'가격 기준일 {stamp}')
 
 
 def render_market_environment(states, datasets, oneil_market_state):

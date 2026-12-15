@@ -2,6 +2,7 @@
 from html import escape
 from pathlib import Path
 import streamlit as st
+from dashboard_notes import notes_toggle
 
 
 def theme():
@@ -33,6 +34,7 @@ def header(page, groups):
     except (TypeError,KeyError,ValueError,AttributeError,OSError):
         table=None
     # Use Streamlit links to retain the session (filters, in-memory portfolio).
+    notes_toggle(st.sidebar, "sidebar")
     shortcuts = ('시장 신호','TOP 200','종목분석','계좌 방어','전략 연구실')
     links_by_title = {p.title:p for group in groups.values() for p in group}
     with st.container(horizontal=True,key='desk_dock',gap=None):
@@ -45,6 +47,7 @@ def header(page, groups):
     with st.container(horizontal=True,vertical_alignment='center',key='desk_head',gap='small'):
         with st.container(key='desk_menu',width='content'):
             with st.popover('메뉴',icon=':material/menu:'):
+                notes_toggle(st, "menu")
                 for group,links in groups.items():
                     st.caption(group)
                     for link in links:
@@ -67,7 +70,7 @@ def header(page, groups):
     if label and table is not None:
         for row in table.loc[table['자료']==label].to_dict('records'):
             if row['상태'] in ('마감 대기','지연','기준일 다름'):
-                st.caption(f"{label} · {row['기준일']} 기준 · {row['상태']} · 최신 지수는 시장 신호에서 확인하세요.")
+                st.caption(f"{label} · {row['기준일']} 기준 · {row['상태']}")
 
 
 def price_gauge(score,zone,fulfilled):

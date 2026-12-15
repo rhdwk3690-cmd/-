@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import os
 import streamlit as st
+from dashboard_notes import note
 from scripts.night_quote import parse,status,KST
 
 def configured():
@@ -20,7 +21,7 @@ def render():
     st.subheader('코스피200 야간선물')
     if not configured():
         st.session_state.pop('night_private',None)
-        st.caption('KRX 실시간 자동 수신 미연결 · 야간 체결 CSV로 확인할 수 있습니다.')
+        note('KRX 실시간 자동 수신 미연결 · 야간 체결 CSV로 확인할 수 있습니다.', short='KRX 실시간 미연결')
 
     @st.fragment(run_every=60 if configured() or st.session_state.get("night_manual") else None)
     def quote():
@@ -34,7 +35,7 @@ def render():
                 st.warning('야간 수신 파일 검증 보류 · 새 가격 미적용')
         rows=current()
         if not rows:
-            st.caption('확인된 야간 체결가 없음 · 일반 거래시간 18:00~다음 날 06:00 KST · 휴장 및 특별 일정 제외')
+            note('확인된 야간 체결가 없음 · 일반 거래시간 18:00~다음 날 06:00 KST · 휴장 및 특별 일정 제외', short='야간 체결가 미확인')
         else:
             item=rows[-1]
             ref=item['reference']

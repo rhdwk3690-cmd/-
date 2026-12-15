@@ -3,6 +3,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 from dashboard_quality import saved
 from scripts.vol_cash import inputs,run,HOLD,FIX,COMBO,MODES,MATCH,WARM
 
@@ -12,7 +13,7 @@ def csv(frame,label,name):
 
 def render(weights,loan):
     st.subheader('변동성에 따른 현금 비중 백테스트')
-    st.caption('연구용 · 현재 구성으로 과거의 급락과 반등을 비교합니다. 계좌 방어의 추천 현금 비중에는 반영하지 않습니다.')
+    note('연구용 · 현재 구성으로 과거의 급락과 반등을 비교합니다. 계좌 방어의 추천 현금 비중에는 반영하지 않습니다.')
     if loan:
         st.warning('이 비교는 차입과 이자를 제외한 총자산 기준입니다. 실제 순자산 손실과 다릅니다.')
     try:
@@ -23,7 +24,7 @@ def render(weights,loan):
         st.info('백테스트 보류 · '+(str(exc) if isinstance(exc,ValueError) else '날짜와 수익률 자료 확인 필요'))
         return
     dates=prep[0]
-    st.caption(f'KRX · {dates[WARM]:%Y-%m-%d} ~ {dates[-1]:%Y-%m-%d} · 평가 {len(dates)-WARM}거래일 · 이전 60일은 지표 계산에만 사용')
+    note(f'KRX · {dates[WARM]:%Y-%m-%d} ~ {dates[-1]:%Y-%m-%d} · 평가 {len(dates)-WARM}거래일 · 이전 60일은 지표 계산에만 사용', short=f'KRX · {dates[WARM]:%Y-%m-%d} ~ {dates[-1]:%Y-%m-%d} · 평가 {len(dates)-WARM}거래일')
     with st.container(border=True):
         focus=st.radio('자세히 볼 조절 방식',MODES,index=2,horizontal=True,key='vol_focus')
         c1,c2=st.columns(2)
@@ -40,8 +41,8 @@ def render(weights,loan):
         st.write(f'**{focus}** · 보유 대비 누적수익률 차이 **{100*(sel.total-hold.total):+.2f}%p** · 평균 현금 **{sel.avg:.1%}**')
         st.write(f'같은 평균 현금을 고정했을 때보다 최대 낙폭이 {abs(100*(sel.mdd-match.mdd)):.2f}%p '+('작았습니다.' if sel.mdd>match.mdd else '컸습니다.' if sel.mdd<match.mdd else '차이로 같았습니다.'))
         if n:
-            st.caption(f'반등 구간 중 수익률이 0% 이하였던 경우 {int(sel.miss)}회 · 반등 참여율은 해당 구간 수익률 합계를 보유 전략의 반등 수익률 합계로 나눈 값입니다.')
-    st.caption('보유 전략이 하루 3% 이상 하락한 날부터 이후 5거래일을 묶습니다. 이 기간이 끝날 때까지 다음 급락은 따로 세지 않습니다. 급락일 종가 대비 5거래일 후 3% 이상 오르면 반등으로 셉니다.')
+            note(f'반등 구간 중 수익률이 0% 이하였던 경우 {int(sel.miss)}회 · 반등 참여율은 해당 구간 수익률 합계를 보유 전략의 반등 수익률 합계로 나눈 값입니다.', short=f'반등 구간 수익률 0% 이하 {int(sel.miss)}회')
+    note('보유 전략이 하루 3% 이상 하락한 날부터 이후 5거래일을 묶습니다. 이 기간이 끝날 때까지 다음 급락은 따로 세지 않습니다. 급락일 종가 대비 5거래일 후 3% 이상 오르면 반등으로 셉니다.')
     report=summary.copy()
     pc=['total','mdd','avg','capture','worst','worst_gap','vol','turn']
     report[pc]=100*report[pc]
@@ -60,7 +61,7 @@ def render(weights,loan):
         chart=chart.sort_index()
     chart.index.name='거래일'
     st.line_chart((100*chart).round(3),height=275,y_label='%',color=['#87acff','#ffcf90','#67e4c3','#d4a5fe'])
-    st.caption('¹ 평균 현금 고정은 선택한 방식의 사후 평균 현금으로 매일 시가에 맞춘 비교용 기준입니다. 사전에 알 수 없는 값입니다.')
+    note('¹ 평균 현금 고정은 선택한 방식의 사후 평균 현금으로 매일 시가에 맞춘 비교용 기준입니다. 사전에 알 수 없는 값입니다.')
     st.dataframe(report,hide_index=True,width='stretch',column_config={'전략':st.column_config.TextColumn('전략',pinned=True)})
     with st.expander('급락일과 반등별 성과'):
         if events.empty:

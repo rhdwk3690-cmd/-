@@ -113,8 +113,9 @@ def assess_market_signal(frame, live_state_fn, *, now=None, preview=False):
 def render_quality_detail(datasets, live_state_fn):
     """Readable, deliberately collapsible independent evidence panel."""
     import streamlit as st
+    from dashboard_notes import note
     with st.expander('🔎 DD·FTD 독립검산 · 거래량 출처·발생/소멸·Day 1',expanded=False):
-        st.caption('최근 연속 80거래일 지수 거래량 확인 · 같은 날짜 지수 종가 대조 · DD 25거래일/5% 소멸 · FTD 4일차 이후 1%/거래량 증가. IBD 공식 판정이 아닌 광부 자체 규칙 검증입니다.')
+        note('최근 연속 80거래일 지수 거래량 확인 · 같은 날짜 지수 종가 대조 · DD 25거래일/5% 소멸 · FTD 4일차 이후 1%/거래량 증가. IBD 공식 판정이 아닌 광부 자체 규칙 검증입니다.')
         for name in ('KOSPI','KOSDAQ'):
             if name not in datasets:
                 st.warning(f'{name}: 지수 자료 없음');continue

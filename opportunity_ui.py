@@ -5,6 +5,7 @@ import math
 
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 
 from dashboard_quality import saved
 
@@ -156,7 +157,7 @@ def render():
         st.subheader('조건별 통과 종목')
         for col,title,v in zip(st.columns(4),['실적','시장 대비 우위','DI·ADX','최종 조건'],[counts[0],counts[2],counts[4],counts[5]]):
             col.metric(title,f'{v}개')
-        st.caption(f'대상 {len(out)}개 중 실적 단계 이후 추세 자료 보류 {counts[0]-counts[1]}개 · +DI > −DI 충족 {counts[3]}개 · 설정값은 연구용이며 매수 신호로 검증되지 않았습니다.')
+        note(f'대상 {len(out)}개 중 실적 단계 이후 추세 자료 보류 {counts[0]-counts[1]}개 · +DI > −DI 충족 {counts[3]}개 · 설정값은 연구용이며 매수 신호로 검증되지 않았습니다.', short=f'대상 {len(out)}개 · 추세 자료 보류 {counts[0]-counts[1]}개 · +DI > −DI 충족 {counts[3]}개')
     with st.expander('판정 기준과 데이터 범위'):
         st.caption('실적 조건은 기준일까지 공시된 같은 분기의 수치만 사용합니다. 비교에 필요한 값이 없으면 제외합니다.')
         st.write('동반 증가는 매출과 영업이익이 전년 동기와 전분기 대비 모두 증가한 경우입니다. 흑자전환은 전분기 기준입니다. 실적 조건 해제 시 미공시 종목도 포함합니다.')
@@ -172,7 +173,7 @@ def render():
     elif display=='조건 충족': view=out[out['판정']=='충족']
     elif display=='추세 보류': view=out[out['추세 자료']!='확인']
     view=view.sort_values([horizon,'거래대금 순위'],ascending=[False,True],na_position='last')
-    st.caption(f'표시 {len(view)}개 · {horizon} 높은 순 · 미충족은 처음 걸린 조건을 표시합니다.')
+    note(f'표시 {len(view)}개 · {horizon} 높은 순 · 미충족은 처음 걸린 조건을 표시합니다.', short=f'표시 {len(view)}개 · {horizon} 높은 순')
     if view.empty:
         st.info('일치하는 종목이 없습니다. 전체 판정에서 제외 이유를 확인할 수 있습니다.')
         return
@@ -213,5 +214,5 @@ def render():
     weight=st.slider('가정할 종목 비중(%)',1,100,10,key='scan_weight')
     loss=min(100.0,mult*row[VOL])
     st.info(f'종가에서 {loss:.2f}% 하락하면 1주당 약 {row["종가(원)"]*loss/100:,.0f}원, 전체 계좌에는 −{loss*weight/100:.2f}% 영향')
-    st.caption('다른 보유 자산의 가격이 그대로인 현금 매수 가정입니다. 손실 한도나 손절 주문이 아니며 실제 손실은 더 클 수 있습니다.')
+    note('다른 보유 자산의 가격이 그대로인 현금 매수 가정입니다. 손실 한도나 손절 주문이 아니며 실제 손실은 더 클 수 있습니다.')
     return row['종목코드']

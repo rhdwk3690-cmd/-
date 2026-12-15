@@ -16,6 +16,7 @@ from io import BytesIO
 import pandas as pd
 import requests
 import streamlit as st
+from dashboard_notes import note
 import plotly.graph_objects as go
 
 KST = ZoneInfo('Asia/Seoul')
@@ -168,7 +169,7 @@ def load_adr20():
 
 def show_market_breadth():
     st.markdown('#### 🌐 전체 시장 폭 · 종목 수 기준')
-    st.caption('지수의 등락률이 아니라 몇 개 종목이 상승했는지를 봅니다. 시장별 등락 종목 수와 통합 ADR20은 같은 KRX 주식 자료를 사용합니다.')
+    note('지수의 등락률이 아니라 몇 개 종목이 상승했는지를 봅니다. 시장별 등락 종목 수와 통합 ADR20은 같은 KRX 주식 자료를 사용합니다.')
     try:
         from dashboard_quality import saved
         h=saved('pulse_breadth')
@@ -194,7 +195,7 @@ def show_market_breadth():
                             paper_bgcolor='#101a28', plot_bgcolor='#101a28',
                             font=dict(color='#dae8f5'), legend=dict(orientation='h',y=1.14))
         st.plotly_chart(chart, use_container_width=True)
-        st.caption('KRX 주식 일별 매매정보 · 거래대금 0인 종목 제외')
+        note('KRX 주식 일별 매매정보 · 거래대금 0인 종목 제외')
         st.download_button('📥 시장별 상승·하락 종목 수 CSV', market.to_csv(index=False).encode('utf-8-sig'),
                            'miner_breadth_daily.csv', mime='text/csv', key='miner_breadth_daily_csv')
     except (requests.RequestException, ValueError, KeyError, pd.errors.ParserError) as exc:
@@ -205,4 +206,4 @@ def show_market_breadth():
     from miner_ma_breadth import show_ma_breadth
     if st.checkbox('이동평균선 위 종목 비중 추가 조회 · 별도 자료',key='extra_ma_breadth'):
         show_ma_breadth()
-    st.caption('ADR20은 현재 주가의 방향을 알려주는 종목 수 비율이며 투자 판단·추세 전환을 보장하지 않습니다. KRX 공식 ADR이 아닌 공개 자료 기반 자체 산출입니다.')
+    note('ADR20은 현재 주가의 방향을 알려주는 종목 수 비율이며 투자 판단·추세 전환을 보장하지 않습니다. KRX 공식 ADR이 아닌 공개 자료 기반 자체 산출입니다.')

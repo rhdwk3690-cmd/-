@@ -29,6 +29,18 @@ if __name__=='__main__':
     assert any('급락 위험 점검' in s.value for s in app.subheader)
     assert not any('새 자료 자동 반영' in s.value or '신용/예탁' in s.value for s in app.caption)
     assert any('하락 전환 점검' in s.value for s in app.subheader)
+    def has_note(prefix):
+        return any(c.value.startswith(prefix) for c in app.caption)
+    assert not has_note('가격과 거래량 기반의 참고 지표')
+    assert any('5거래일 전 대비' in c.value and 'KRX' in c.value for c in app.caption)
+    app.toggle(key='dashboard_notes_menu').set_value(True)
+    test('show notes from mobile menu', app)
+    assert app.toggle(key='dashboard_notes_sidebar').value
+    assert has_note('가격과 거래량 기반의 참고 지표')
+    app.toggle(key='dashboard_notes_sidebar').set_value(False)
+    test('hide notes from sidebar', app)
+    assert not app.toggle(key='dashboard_notes_menu').value
+    assert not has_note('가격과 거래량 기반의 참고 지표')
     assert any('하락 전환 점검 CSV' in s.proto.label for s in app.get('download_button'))
     if any(b.key=='turn_KOSPI' for b in app.button):
         app.button(key='turn_KOSPI').click()
@@ -184,6 +196,8 @@ if __name__=='__main__':
     print('PASS aligned ADR',day,adr['adr20']['value_pct'])
     bt=test('TOP200 portfolio',AppTest.from_string('from backtest_ui import render\nrender()',default_timeout=45))
     assert len(bt.metric)==4
+    assert not any('반복 손절은 같은 종목' in c.value for c in bt.caption)
+    assert any('모의투자' in c.value and '거래일' in c.value for c in bt.caption)
     bt.selectbox(key='bt_case').select('손절 후 5일 대기')
     bt.radio(key='bt_view').set_value('고점 대비 낙폭')
     bt.radio(key='bt_subset').set_value('반복 손절')

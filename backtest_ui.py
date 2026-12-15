@@ -2,6 +2,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from dashboard_notes import note
 from dashboard_quality import saved
 
 
@@ -19,7 +20,7 @@ def render():
     cases=data['portfolios']
     bench=data['benchmarks']
     st.caption(f"모의투자  {days[1]} ~ {days[-1]}   ·   {len(days)-1}거래일   ·   매일 TOP200 재선정   ·   총 {data['universe']:,}종목")
-    st.write('매출과 영업이익이 전년 동기·전분기보다 늘고, 60일 상대수익률이 양수이며 +DI가 −DI보다 높고 ADX가 20 이상인 종목을 추적했습니다.')
+    note('매출과 영업이익이 전년 동기·전분기보다 늘고, 60일 상대수익률이 양수이며 +DI가 −DI보다 높고 ADX가 20 이상인 종목을 추적했습니다.')
     if all(item['ret']<0 for item in cases.values()):
         st.warning('모든 조건에서 손실이 났습니다. 주식 비중이 낮으면 하락장에서 손실이 줄어들 수 있으므로 수익률과 평균 주식 비중을 함께 보세요.')
     chosen=st.selectbox('비교할 매매 조건',list(cases),key='bt_case')
@@ -30,7 +31,7 @@ def render():
     third.metric('ATR 손절',f"{r['stops']}건")
     fourth.metric('반복 손절',f"{r['repeats']}건")
     st.caption(f"총 {r['count']}건 중 손실 {r['losses']}건  ·  손절 후 10거래일 안에 재진입 {r['reentries']}건  ·  평균 주식 비중 {r['exposure']:.1f}%")
-    st.caption('반복 손절은 같은 종목을 손절 후 10거래일 이내에 다시 사고, 그 거래도 ATR 손절로 끝난 경우입니다. 추세 이탈 손실은 별도로 집계합니다.')
+    note('반복 손절은 같은 종목을 손절 후 10거래일 이내에 다시 사고, 그 거래도 ATR 손절로 끝난 경우입니다. 추세 이탈 손실은 별도로 집계합니다.')
     view=st.radio('곡선 선택',['누적 수익률','고점 대비 낙폭'],horizontal=True,key='bt_view',label_visibility='collapsed')
     fig=go.Figure()
     daily=pd.DataFrame({'날짜':days})
@@ -48,7 +49,7 @@ def render():
     fig.update_layout(height=340,margin=dict(l=8,r=12,t=10,b=10),hovermode='x unified',
                       legend=dict(orientation='h',y=-.16),yaxis_ticksuffix='%')
     st.plotly_chart(fig,use_container_width=True,config={'displayModeBar':False})
-    st.caption(f"지수는 {days[0]} 종가 기준 가격수익률입니다. 매매 전략은 현금을 보유할 수 있어 지수와 투자 비중이 다릅니다.")
+    note(f"지수는 {days[0]} 종가 기준 가격수익률입니다. 매매 전략은 현금을 보유할 수 있어 지수와 투자 비중이 다릅니다.", short=f'지수 기준일 {days[0]}')
     download(daily,'일별 수익률·낙폭 CSV','top200_equity')
     st.subheader('조건별 성과')
     summary=pd.DataFrame([{'조건':n,'수익률(%)':v['ret'],'최대낙폭(%)':v['mdd'],
@@ -57,7 +58,7 @@ def render():
                            '재진입':v.get('reentries'),'반복 손절':v.get('repeats')}
                           for n,v in {**cases,**bench}.items()])
     st.dataframe(summary,hide_index=True,use_container_width=True)
-    st.caption('각 행은 기본 전략에서 한 가지 조건만 바꿨습니다. ATR 손절 제외도 추세가 꺾이면 매도합니다. 비용 2배는 매수·매도 각각 0.30%입니다.')
+    note('각 행은 기본 전략에서 한 가지 조건만 바꿨습니다. ATR 손절 제외도 추세가 꺾이면 매도합니다. 비용 2배는 매수·매도 각각 0.30%입니다.')
     download(summary,'성과 비교 CSV','top200_comparison')
     with st.expander('월별 수익률과 매도 사유별 손익'):
         monthly=[]
@@ -69,12 +70,12 @@ def render():
                     row[name+'(%)']=round((item['nav'][i]/item['nav'][start]-1)*100,2)
                 monthly.append(row)
                 start=i
-        st.caption('직전 월말 평가액 대비 수익률입니다. 첫 달과 마지막 달은 검증 기간에 포함된 거래일만 계산했습니다.')
+        note('직전 월말 평가액 대비 수익률입니다. 첫 달과 마지막 달은 검증 기간에 포함된 거래일만 계산했습니다.')
         st.dataframe(pd.DataFrame(monthly),hide_index=True,use_container_width=True)
         grouped=pd.DataFrame(r['trades']).groupby('reason').agg(
             거래=('code','size'),손실=('pnl',lambda x:int((x<0).sum())),순손익=('pnl','sum')).reset_index()
         st.dataframe(grouped.rename(columns={'reason':'매도 사유','순손익':'순손익(원)'}),hide_index=True,use_container_width=True)
-        st.caption('순손익은 매수와 매도 비용을 차감한 모의투자 금액입니다.')
+        note('순손익은 매수와 매도 비용을 차감한 모의투자 금액입니다.')
     st.subheader('매매 기록')
     log=pd.DataFrame(r['trades']).rename(columns={'code':'종목코드','name':'종목명','signal':'신호일','entry':'매수일','exit':'매도일',
         'days':'보유 거래일','buy':'매수가','sell':'매도가','reason':'종료 사유','pnl':'순손익(원)','ret':'수익률(%)',

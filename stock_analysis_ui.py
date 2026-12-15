@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import streamlit as st
+from dashboard_notes import note
 import yfinance as yf
 
 ROOT = Path(__file__).resolve().parent
@@ -134,7 +135,7 @@ def render():
                 dstock = common['stock'].iloc[-1]/common['stock'].iloc[-61]-1
                 dindex = common['index'].iloc[-1]/common['index'].iloc[-61]-1
                 st.metric('60거래일 상대수익률(RS)',f'{(dstock-dindex)*100:+.2f}%p')
-                st.caption('RS = 종목 60거래일 수익률 − 비교지수 60거래일 수익률. DI/ADX와 결합해도 매수 신호로 검증된 것은 아닙니다.')
+                note('RS = 종목 60거래일 수익률 − 비교지수 60거래일 수익률. DI/ADX와 결합해도 매수 신호로 검증된 것은 아닙니다.')
             else:
                 st.info('RS 비교를 위한 공통 거래일이 부족합니다.')
             st.line_chart(stock['Close'].tail(120),height=250)
