@@ -58,10 +58,20 @@ def read_bars(call,day,code):
         cursor=date.fromisoformat(min(d for d,r in rows))-timedelta(days=1)
     return out
 
-@st.cache_data(ttl=600,max_entries=4,show_spinner=False)
-def daily(version,day,_cfg):
-    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
-    return {m:read_bars(call,day,c) for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]}
+def _load_close(feed, key, secret, day, width, listing):
+    # No Streamlit calls in the worker. Reuse the broker's request lock.
+    from scripts.kis_breadth import gather, FAILED, CODES
+    def call(*args):
+        return request(feed,key,secret,*args)
+    try:
+        raw={m:read_bars(call,day,c) for m,c in CODES.items()}
+    except Exception:
+        return None,None
+    try:
+        observations=gather(call,day,raw,width,listing)
+    except FAILED:
+        observations=({m:[None]*5 for m in CODES},{m:'등락 수 대조 대기' for m in CODES})
+    return raw,observations
 
 
 @st.cache_data(ttl=300,max_entries=4,show_spinner=False)
@@ -110,7 +120,17 @@ def render(snapshot,engine,integrated=False):
     cfg=config()
     if not granted(cfg):return
     try:
-        raw=daily(cfg[-1],day,cfg)
+        from close_loader import pending, ready
+        width=saved('pulse_breadth')
+        rank=saved('kr_flow')
+        listing={r['ticker']:r['market'] for r in rank.get('top200',[])}
+        revision=(max(hist),max(width,default=''),rank.get('date'))
+        job=pending(cfg[-1],day,revision,_load_close,(_feed(cfg[-1]),cfg[0],cfg[1],day,width,listing))
+        if not ready(job):
+            return
+        raw,observations=job[0].result()
+        if not raw:
+            raise QuoteError('한투 일봉 수신 대기')
         merged=extend(hist,raw,day)
         cards=[]
         for market in ('KOSPI','KOSDAQ'):
@@ -134,19 +154,12 @@ def render(snapshot,engine,integrated=False):
     except QuoteError as exc:
         st.caption('한투 마감 분석 대기 · '+str(exc))
         return
-    except (ValueError,TypeError,KeyError,IndexError,OverflowError):
-        st.caption('한투 마감 일봉 형식 확인 대기')
+    except Exception:
+        st.caption('한투 마감 자료 확인 대기 · KRX 종가 표시')
         return
+    st.session_state['_preview_observations']=(day,cfg[-1],observations)
+    st.session_state['_preview_counts']=observations[0]
     if integrated:
-        st.session_state.pop('_preview_counts',None)
-        try:
-            from dashboard_quality import saved as _sv
-            _width=_sv('pulse_breadth')
-            _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
-            _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
-            st.session_state['_preview_counts']=_counts
-        except Exception:
-            pass
         return day, cards, cfg, merged, raw
     with st.container(border=True):
         st.markdown(f'**{day} 마감 분석 · 한투 일봉 잠정**')
@@ -161,12 +174,6 @@ def render(snapshot,engine,integrated=False):
             else:col.caption('DD·FTD 보류 · '+(a.get('reason') or '거래량 대조 대기'))
         risk_preview(cfg,day,merged,raw,[(s,a) for s,a,_f in cards])
     return day
-
-@st.cache_data(ttl=600,max_entries=6,show_spinner=False)
-def _observed(version,day,raw,width,listing,_cfg):
-    from scripts.kis_breadth import gather
-    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
-    return gather(call,day,raw,width,listing)
 
 @st.cache_resource(max_entries=2,show_spinner=False)
 def _accepted(version):
@@ -184,17 +191,15 @@ def risk_preview(cfg,day,merged,raw,cards):
     if sorted(merged)[-25:-1]!=sorted(width)[-24:]:
         st.caption('시장 폭과 일봉의 직전 24거래일이 달라 잠정 시장 환경 판정을 보류합니다.')
         return
-    listing={r['ticker']:r['market'] for r in saved('kr_flow').get('top200',[])}
     cache=_accepted(cfg[-1])
     key=(day,tuple((r['bstp_nmix_prpr'],r['acml_vol']) for m in CODES for r in raw[m] if r.get('stck_bsop_date')==day.replace('-','')))
     if key in cache:
         counts,issues=cache[key]
     else:
-        try:
-            counts,issues=_observed(cfg[-1],day,raw,width,listing,cfg)
-        except FAILED:
-            counts={m:[None]*5 for m in CODES}
-            issues={m:'등락 수 대조 대기' for m in CODES}
+        record=st.session_state.get('_preview_observations')
+        if not record or record[:2]!=(day,cfg[-1]):
+            return
+        counts,issues=record[2]
         if all(v[0] is not None for v in counts.values()) and (today.isoformat()>day or datetime.now(KST).hour>=18):
             if len(cache)>8:cache.clear()
             cache[key]=counts,issues

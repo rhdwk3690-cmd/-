@@ -299,6 +299,19 @@ class Activity(unittest.TestCase):
             with self.assertRaises(k.QuoteError):expanded_rank(handler,initial,'2026-12-14',end)
         with self.assertRaises(k.QuoteError):expanded_rank(call,initial,'2026-12-14',NOW)
         with self.assertRaises(k.QuoteError):expanded_rank(call,initial,'2026-12-11',end)
+    def test_slow_close_falls_back_immediately(self):
+        from concurrent.futures import Future
+        from time import monotonic
+        import close_loader
+        future=Future()
+        job=(future,monotonic())
+        with patch.object(close_loader.st,'fragment',lambda **kw: lambda fn:fn), patch.object(close_loader.st,'caption') as status:
+            self.assertFalse(close_loader.ready(job))
+            self.assertIn('KRX',status.call_args.args[0])
+            future.set_result((None,None))
+            self.assertTrue(close_loader.ready(job))
+            self.assertEqual(status.call_count,1)
+
     def test_dated_close_and_independent_volume(self):
         from close_preview_ui import extend
         base={d:{m:[2500,2400,1000000] for m in ('KOSPI','KOSDAQ')} for d in CAL[:-1]}
