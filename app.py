@@ -262,12 +262,6 @@ def market_signal():
             quality_reports[name] = {'status': 'withheld', 'reason': f'독립검산 오류 ({type(exc).__name__})'}
 
     if view == '종합':
-        if len(states) == 2:
-            fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
-            verdict = ('신규 매수 신중 · 현금 비중 유지' if fulfilled <= 2 else
-                       '선별 매수만 · 추격 금지' if fulfilled <= 5 else
-                       '추세 우호 · 눌림목 선별')
-            st.info(f'오늘의 결론 · {verdict} (추세 조건 {fulfilled}/8)')
         from kis_ui import render as render_kis, config as kis_config, granted
         from scripts.kis_quotes import market_window
         from index_cards_ui import live_pair, settled
