@@ -169,18 +169,18 @@ def show_etf():
                        help='S&P500, 나스닥100, 다우존스30, 러셀2000 등 대표지수형을 제외합니다. 업종·배당·커버드콜·혼합형은 유지합니다.')
         bond=st.checkbox('금리·채권 제외',key='etf_exclude_bond',
                          help='금리·채권·국고채·회사채·CD금리·KOFR·머니마켓 등 채권형을 제외합니다.')
-        misc=st.checkbox('대형주·커버드콜·혼합 제외',key='etf_exclude_misc',
+        misc=st.checkbox('대형주·커버드콜·혼합·배당 제외',key='etf_exclude_misc',
                          help='대형주, 커버드콜, 채권혼합 등 혼합형을 제외합니다.')
     filtered=bool(q or exclude or kr or us or bond or misc)
     latest=all_rows[all_rows['기준일']==day].copy()
     if exclude:
         latest=latest[~latest['ETF'].str.contains('레버리지|인버스|leverage|inverse',case=False)]
     if bond:
-        is_bond=latest['ETF'].str.contains('금리|채권|국고|회사채|단기채|중장기|KOFR|머니마켓|MMF',case=False)
+        is_bond=latest['ETF'].str.contains('금리|채권|국고|회사채|금융채|국채|초단기|단기채|중장기|KOFR|머니마켓|MMF',case=False)
         is_mixed=latest['ETF'].str.contains('혼합',case=False)
         latest=latest[~(is_bond & ~is_mixed)]
     if misc:
-        latest=latest[~latest['ETF'].str.contains('대형주|커버드콜|혼합',case=False)]
+        latest=latest[~latest['ETF'].str.contains('대형|커버드콜|혼합|배당|가치주|성장주',case=False)]
     if q:
         latest=latest[latest['ETF'].str.contains(q,case=False,regex=False)|latest['코드'].str.contains(q,case=False,regex=False)]
     if kr or us:
