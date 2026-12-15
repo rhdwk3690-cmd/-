@@ -324,3 +324,8 @@ h2,h3{margin:.4rem 0 .2rem}
 .desk-index .desk-line{padding:.18rem 0}
 .desk-number{font-size:2rem}
 
+
+/* 구성 정리 */
+.desk-index{border-radius:16px;padding:16px}
+.desk-pair{display:grid;gap:12px}
+[data-testid="stTabs"] [role="tablist"]{gap:4px}
