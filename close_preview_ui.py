@@ -172,12 +172,6 @@ def risk_preview(cfg,day,merged,raw,cards):
     adr=adr_preview(merged,series,day)
     states={m:card[0] for m,card in zip(CODES,cards)}
     audits={m:card[1] for m,card in zip(CODES,cards)}
-    env=classify_environment(states,audits,adr,today=today,preview=True)
-    if env['code']!='withheld':
-        st.markdown(f"**시장 환경 · {env['status']}　|　ADR20 {env['adr20']['value']:.2f}%**")
-        note('직전 19거래일 KRX와 한투 등락 종목 수를 합산했습니다. 집계 범위에 따라 확정값과 차이가 날 수 있습니다.')
-    else:
-        st.caption('시장 환경 · '+(f"ADR20 {adr['adr20']['value_pct']:.2f}% · DD·FTD 검산 대기" if adr else '두 시장 등락 종목 수 확인 전까지 ADR20·종합판정 보류'))
     detail=[]
     _lights=[]
     for col,m in zip(st.columns(2),CODES):
