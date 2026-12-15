@@ -315,3 +315,9 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 .stApp [data-testid="stHeader"],
 .stApp header[data-testid="stHeader"] {display:none!important}
 .stApp .block-container {padding-top:1rem!important}
+
+/* Best effort: hide Streamlit Cloud badge */
+.stApp [data-testid="stStatusWidget"],
+.stApp [class*="viewerBadge"],
+.stApp a[href*="streamlit.io/cloud"],
+.stApp [data-testid="stDecoration"] {display:none!important}
