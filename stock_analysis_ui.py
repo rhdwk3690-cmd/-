@@ -91,7 +91,7 @@ def render():
                      if row['name'] in r['제목'] or code in r['제목']]
             if matched:
                 for r in matched[:20]:
-                    st.markdown(f"[{r['제목']}]({r['PDF']})")
+                    st.link_button(r['제목'], r['PDF'], width='stretch')
                     st.caption(f"{r['날짜']} · {r['증권사']} · {r['작성자']}")
             else:
                 st.info('최근 7일 안에 이 종목 리포트가 없습니다.')

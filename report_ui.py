@@ -103,7 +103,7 @@ def _render_broker_reports():
              and (not query or query in r['제목'] or query in r['증권사'])]
     st.caption(f'{len(shown)}건')
     for r in shown[:60]:
-        st.markdown(f"[{r['제목']}]({r['PDF']})")
+        st.link_button(r['제목'], r['PDF'], width='stretch')
         st.caption(f"{r['날짜']} · {r['분류']} · {r['증권사']} · {r['작성자']}")
 
 
