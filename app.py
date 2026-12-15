@@ -312,7 +312,7 @@ def market_signal():
                 p_states={m:c[0] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_frames={m:c[2] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
-                settled(p_states,p_frames,p_audits,tag='한투 잠정',counts=st.session_state.get('_preview_counts'))
+                settled(p_states,p_frames,p_audits,tag='한투 잠정',counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
                 try:
                     with st.container(border=True):
                         risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])

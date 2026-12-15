@@ -14,6 +14,7 @@ ROUTES={
     'indexquote': ('inquire-index-price','FHPUP02100000'),
     'indexcategory': ('inquire-index-category-price','FHPUP02140000'),
     'indexbars': ('inquire-daily-indexchartprice','FHKUP03500100'),
+    'indexminute': ('inquire-time-indexchartprice','FHKUP03500200'),
     'market': ('inquire-investor-daily-by-market','FHPTJ04040000'),
     'funds': ('mktfunds','FHKST649100C0'),
     'stock': ('inquire-investor','FHKST01010900'),

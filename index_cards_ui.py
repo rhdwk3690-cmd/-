@@ -10,9 +10,9 @@ from scripts.kis_quotes import KST, market_window, pending_trend, provisional_ad
 MARKETS = ('KOSPI', 'KOSDAQ')
 
 
-def sparkline(frame, current=None):
-    values=frame['Close'].tail(2).tolist()
-    if len(values)!=2: return ''
+def sparkline(frame, current=None, intraday=None):
+    values=list(intraday) if intraday else frame['Close'].tail(2).tolist()
+    if len(values)<2: return ''
     label='당일 · 가운데=어제 종가'
     description='어제 종가 대비 당일'
     if current is not None:
@@ -20,10 +20,10 @@ def sparkline(frame, current=None):
         label='19일 + 장중'
         description='직전 19거래일 종가와 현재 지수'
     # Center the chart on yesterday's close so today reads above/below it.
-    center=values[-2]
+    center=frame['Close'].iloc[-2] if intraday else values[-2]
     span=max(abs(v-center) for v in values) or 1
     low,high=center-span,center+span
-    points=[(i*100,92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
+    points=[(i*100/(len(values)-1),92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
     upper=','.join(f'{x:.3f}% {y:.3f}%' for x,y in points)
     lower=','.join(f'{x:.3f}% {y+5:.3f}%' for x,y in reversed(points))
     return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="{description}">'
@@ -44,7 +44,7 @@ def signal_footer(audit):
     return f'<div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div>'
 
 
-def index_card(name,s,frame,audit,tag=None,counts=None):
+def index_card(name,s,frame,audit,tag=None,counts=None,intraday=None):
     title={'KOSPI':'코스피','KOSDAQ':'코스닥'}[name]
     if s is None:
         return f'<section class="desk-index"><strong>{title}</strong><p>지수 자료 확인 대기</p></section>'
@@ -54,7 +54,7 @@ def index_card(name,s,frame,audit,tag=None,counts=None):
     <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{tag or format(s['date'],'%Y.%m.%d')}</time></div>
     <div class="desk-line desk-quote {tone}">
     <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
-    {sparkline(frame)}</div>
+    {sparkline(frame,intraday=intraday)}</div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
     {f'<div class="desk-line"><span>상승 <b>{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b>{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
@@ -69,8 +69,8 @@ def current(snap, now):
                 and 0 <= (now-snap.received).total_seconds() <= 20)
 
 
-def settled(states, frames, audits, tag=None, counts=None):
-    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m)) for m in MARKETS]
+def settled(states, frames, audits, tag=None, counts=None, intraday=None):
+    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m),intraday=(intraday or {}).get(m)) for m in MARKETS]
     st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 

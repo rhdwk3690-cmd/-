@@ -63,6 +63,21 @@ def daily(version,day,_cfg):
     def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
     return {m:read_bars(call,day,c) for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]}
 
+
+@st.cache_data(ttl=300,max_entries=4,show_spinner=False)
+def intraday(version,day,_cfg):
+    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
+    out={}
+    for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]:
+        try:
+            rows=call('indexminute',dict(FID_ETC_CLS_CODE='0',FID_COND_MRKT_DIV_CODE='U',
+                FID_INPUT_ISCD=c,FID_INPUT_HOUR_1='153000',FID_PW_DATA_INCU_YN='Y'))['output2']
+            vals=[float(r['bstp_nmix_prpr']) for r in reversed(rows) if r.get('bstp_nmix_prpr')]
+            if len(vals)>10:out[m]=vals
+        except Exception:
+            pass
+    return out
+
 def native_series(history,raw,day,market):
     """For volume-sensitive math compare like with like for the entire replay."""
     series={}
@@ -123,6 +138,7 @@ def render(snapshot,engine,integrated=False):
             _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
             _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
             st.session_state['_preview_counts']=_counts
+            st.session_state['_preview_intraday']=intraday(cfg[-1],day,cfg)
         except Exception:
             pass
         return day, cards, cfg, merged, raw
