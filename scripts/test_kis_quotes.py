@@ -380,5 +380,85 @@ class Activity(unittest.TestCase):
             self.assertEqual(req.call_count,2)
 
 
+class NightTests(unittest.TestCase):
+    def setUp(self):
+        from scripts import kis_night
+        self.n = kis_night
+        self.now = datetime(2026,12,15,1,35,tzinfo=k.KST)
+        self.day = self.n.session_start(self.now)
+        self.body = dict(output1=dict(futs_shrn_iscd='A01703',futs_prdy_clpr='500.00',futs_prpr='501.25'),
+                         output2=[self.bar('253000'),self.bar('235900'),self.bar('153000'),
+                                  self.bar('255000'),self.bar('230000','0')])
+
+    def bar(self,hour,vol='2'):
+        return dict(stck_bsop_date='20261214',stck_cntg_hour=hour,cntg_vol=vol,futs_prpr='501.25')
+
+    def test_night_only(self):
+        query=self.n.params(self.day,self.now)
+        self.assertEqual(query['FID_INPUT_HOUR_1'],'253500')
+        self.assertEqual(query['FID_INPUT_DATE_1'],'20261214')
+        self.assertEqual(query['FID_INPUT_ISCD'],'A01703')
+        self.assertEqual(query['FID_COND_MRKT_DIV_CODE'],'CM')
+        feed=k.Feed()
+        with patch.object(feed,'_auth'), patch.object(feed,'_request',return_value=self.body) as read:
+            feed.token='synthetic'
+            self.n.request(feed,'test','test',query)
+            self.assertEqual(read.call_args.kwargs['headers']['tr_id'],'FHKIF03020200')
+            self.assertTrue(read.call_args.args[0].endswith('/quotations/inquire-time-fuopchartprice'))
+        rows=self.n.bars(self.body,self.day,self.now)
+        self.assertEqual([r['stamp'].strftime('%d %H:%M') for r in rows],['14 23:59','15 01:30'])
+        self.assertEqual(rows[-1]['reference'],500.0)
+        self.body['output1']['futs_shrn_iscd']='A01612'
+        with self.assertRaises(k.QuoteError): self.n.bars(self.body,self.day,self.now)
+
+    def test_closed_and_roll(self):
+        for h in (6,13,17):
+            self.assertEqual(self.n.params(self.day,self.now.replace(hour=h))['FID_INPUT_HOUR_1'],'300000')
+        self.assertEqual(self.n.session_start(NOW).isoformat(),'2026-12-11')
+        self.assertEqual(self.n.front(self.day.replace(day=9)),'202612')
+        self.assertEqual(self.n.front(self.day.replace(day=10)),'202703')
+        self.assertFalse(self.n.bars(self.body,self.day.replace(day=11),self.now))
+        self.body['output2'][0]['futs_prpr']='510.01'
+        with self.assertRaises(ValueError): self.n.bars(self.body,self.day,self.now)
+
+    def test_error_cache_and_recovery(self):
+        book=self.n.NightBook()
+        call=Mock(return_value=self.body)
+        self.assertEqual(len(book.read(call,self.now)[0]),2)
+        book.read(call,self.now)
+        self.assertEqual(call.call_count,1)
+        call.side_effect=ValueError('do-not-display')
+        rows,problem=book.read(call,self.now.replace(hour=12))
+        self.assertTrue(problem)
+        self.assertNotIn('do-not-display',problem)
+        self.assertEqual(len(rows),2)
+        book.until=0
+        call.side_effect=None
+        self.body['output2']=[self.bar('300000')]
+        rows,problem=book.read(call,self.now.replace(hour=12))
+        self.assertFalse(problem)
+        self.assertEqual(len(rows),3)
+
+    def test_card(self):
+        raw="""from unittest.mock import patch
+from datetime import datetime
+from scripts.night_quote import KST
+import night_ui
+row=dict(stamp=datetime(2026,12,12,6,tzinfo=KST),start=datetime(2026,12,11).date(),
+         month='202703',price=501.25,reference=500.0)
+with patch.object(night_ui,'automatic',return_value=([row],'')):
+    night_ui.render()
+"""
+        a=AppTest.from_string(raw).run()
+        self.assertFalse(a.exception)
+        self.assertEqual(a.metric[0].value,'501.25p')
+        self.assertTrue(any('한투 · 1분봉' in c.value for c in a.caption))
+        self.assertFalse(any('미연결' in c.value for c in a.caption))
+        from night_ui import automatic
+        with patch('night_ui.config',return_value=None),patch('night_ui._feed') as feed:
+            self.assertFalse(automatic(self.now)[0])
+            feed.assert_not_called()
+
+
 if __name__=='__main__':
     unittest.main()
