@@ -70,7 +70,7 @@ def index_card(name,s,frame,audit,tag=None,counts=None,intraday=None):
 </div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
-    {f'<div class="desk-line"><span>상승 <b>{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b>{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
+    {f'<div class="desk-line"><span>상승 <b style="color:#ff6b6b">{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b style="color:#5b8cff">{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
     {flow_line(name)}
     {signal_footer(audit)}</section>"""
 
