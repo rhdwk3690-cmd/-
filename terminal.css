@@ -344,49 +344,7 @@ p,li{line-height:1.6}
  [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{min-width:0!important;flex:1 1 0!important}
 }
 
-/* Market summary. Leave each figure its own wrapping space on a phone. */
-.mb-panel,.mb-detail{font-variant-numeric:tabular-nums;word-break:keep-all}
-.mb-panel{border:1px solid #293a4d;border-radius:15px;background:#122033;min-width:0;padding:14px 16px}
-.mb-panel strong{font-size:1rem;line-height:1.45}
-.mb-panel small{display:block;font-size:.8rem;color:#b7c8db;line-height:1.45}
-.mb-panel>small{display:inline}
-:is(.mb-panel,.mb-detail) .up{color:#ff8589}
-:is(.mb-panel,.mb-detail) .down{color:#82b4ff}
-.mb-row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid #2a394c}
-.mb-row:first-of-type{margin-top:8px}
-.mb-row:last-child{padding-bottom:0}
-.mb-row strong{font-weight:550;font-size:.94rem}
-.mb-row b{font-size:1.05rem;text-align:right}
-.mb-funds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:9px;margin-top:10px}
-.mb-funds strong{display:block;font-size:clamp(.94rem,4.1vw,1.25rem)}
-.stApp [class*="st-key-miner_card_"] button{min-height:60px;padding:8px}
-.stApp [class*="st-key-overview_tile_"] button{min-height:126px;padding:9px}
-.stApp [class*="st-key-overview_tile_"] button p{font-size:.86rem;line-height:1.4;word-break:keep-all}
-.stApp [class*="st-key-overview_feature_"] button{min-height:54px}
-@media(max-width:1100px){
- .stApp [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-overview_tile_"]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
- .stApp [data-testid="stHorizontalBlock"]:has([class*="st-key-overview_tile_"])>[data-testid="stColumn"]{width:100%!important;min-width:0!important}
+@media(min-width:641px) and (max-width:1200px){
+ .stApp [data-testid="stHeader"]{display:flex!important}
+ [data-testid="stSidebarCollapsedControl"],[data-testid="collapsedControl"]{display:flex!important;visibility:visible!important}
 }
-@media(max-width:540px){
- .mb-row{grid-template-columns:1fr auto;gap:0 5px;padding:7px 0}
- .mb-row small{grid-area:2/1/3/3}
- .mb-row b{grid-area:1/2}
- .mb-panel{padding:11px 12px}
- .mb-funds{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr))}
- .stApp [data-testid="stTabs"] [role="tab"]{padding:.4rem .5rem}
-}
-
-/* Allow ETF options to flow to the next line, including the help icons. */
-.stApp [data-testid="stHorizontalBlock"]:has([class*="st-key-etf_exclude"]){
- flex-wrap:wrap!important;gap:.4rem 1rem!important;
-}
-.stApp [class*="st-key-etf_exclude"]{min-width:0!important;max-width:100%!important}
-@media(max-width:540px){
- .stApp [data-testid="stHorizontalBlock"]:has([class*="st-key-etf_exclude"]){
-  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
- }
- .stApp [class*="st-key-etf_exclude"] label{max-width:100%;white-space:normal;word-break:keep-all}
-}
-
-.desk-pair .desk-index{min-width:0;overflow-wrap:anywhere}
-.desk-pair .desk-index:not(.pair-live) .desk-value{flex-direction:row;align-items:center}
