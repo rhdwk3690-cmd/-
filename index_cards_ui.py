@@ -138,7 +138,4 @@ def live_pair(states, frames, audits):
         st.caption('한투 장중 시세 대기 · '+(issue or '당일 지수 확인 중')+' · 아래는 KRX 마감 기준입니다.')
         settled(states,frames,audits)
         return
-    sharp=[f'{m} {q.change:+.2f}%' for m,q in zip(MARKETS,snap.indices) if abs(q.change)>=2]
-    if sharp:
-        st.warning('장중 급변 · '+' · '.join(sharp)+' — 아래 전일 마감 기준 판정과 크게 어긋날 수 있습니다. 판정보다 장중 흐름을 먼저 보세요.')
     st.html(combined(snap,states,frames,audits,saved('krx_indices'),saved('pulse_breadth')))
