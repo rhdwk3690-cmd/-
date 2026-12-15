@@ -99,6 +99,13 @@ if __name__=='__main__':
     for page in sorted(Path('pages').glob('[12]_*.py')):
         a=test(page.name,AppTest.from_file(str(page.resolve()),default_timeout=40))
         if page.name.startswith('1_'):
+            def tiles():
+                return {b.key for b in a.button if (b.key or '').startswith('overview_tile_')}
+            assert tiles()=={f'overview_tile_{i}' for i in (0,1,2,5,8,9)}
+            a.selectbox(key='overview_region').select('전체 12개')
+            test('all markets',a)
+            assert len(tiles())==12
+            a.selectbox(key='overview_region').select('핵심 6개')
             assert any('야간 체결 CSV' in x.proto.label for x in a.get('file_uploader'))
             from scripts.night_quote import parse,KST
             from datetime import datetime

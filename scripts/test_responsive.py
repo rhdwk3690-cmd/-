@@ -145,7 +145,7 @@ try:
         page.goto(url)
         page.get_by_role('tab',name='상세 분석',exact=True).first.wait_for()
         page.locator('[data-testid="stSidebar"] a').filter(has_text='자금 흐름').click()
-        page.get_by_role('tab',name='시장 전체',exact=True).first.click()
+        page.get_by_role('tab',name='자료 연결',exact=True).first.click()
         page.get_by_text('KRX 원본 한 번에 연결',exact=False).first.click()
         page.locator('input[type="file"][multiple]').first.set_input_files([
             {'name':name+'.csv','mimeType':'text/csv','buffer':stock(rank,value)}
