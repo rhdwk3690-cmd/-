@@ -43,7 +43,7 @@ def flow_line(name):
             c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
             return f'<b style="color:{c}">{v/1e8:+,.0f}억</b>'
         return (f'<div class="desk-line"><span>수급 {h["date"][5:]}　개인 {eok(f["individual_net_krw"])}'
-                f'　외국인 {eok(f["foreign_net_krw"])}　기관 {eok(f["institution_net_krw"])}</span></div>')
+                f'<br>외국인 {eok(f["foreign_net_krw"])}　기관 {eok(f["institution_net_krw"])}</span></div>')
     except Exception:
         return ''
 
