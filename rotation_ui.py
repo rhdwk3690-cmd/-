@@ -14,7 +14,7 @@ def snapshot():
     data=saved('kr_rotation')
     rank=saved('kr_flow')
     if st.session_state.get('portal_snapshot'):
-        return None,'기본 KRX 자료로 돌아오면 주도주 교체를 확인할 수 있어요.'
+        return None,'기본 KRX 자료로 돌아오면 주도주 찾기를 확인할 수 있어요.'
     try:
         calendar=sorted(saved('krx_indices'))
         day=data['date']
@@ -51,9 +51,9 @@ def buttons():
             info=f"기존 {r['wins']}/{r['valid']}개 지수 상회 · 새 후보 {r['qualified']}개"
         else:
             info='자료 확인 대기'
-        if col.button(f'**{NAMES[m]} 주도주 교체　↗**  \n{info}',key='miner_card_rotation_'+m,width='stretch',help=reason or data['date']):
+        if col.button(f'**{NAMES[m]} 주도주 찾기　↗**  \n{info}',key='miner_card_rotation_'+m,width='stretch',help=reason or data['date']):
             st.session_state['rotation_market']=m
-            st.session_state['miner_signal_view']='주도주 교체'
+            st.session_state['miner_signal_view']='주도주 찾기'
             st.rerun()
 
 

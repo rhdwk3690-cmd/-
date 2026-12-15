@@ -235,6 +235,8 @@ def market_signal():
     if 'miner_signal_view' not in st.session_state:
         st.session_state.miner_signal_view = '종합'
     view = st.session_state.miner_signal_view
+    if view == '주도주 교체':
+        view = st.session_state.miner_signal_view = '주도주 찾기'
     if view != '종합':
         if st.button('←  시장 신호 종합으로 돌아가기', key='miner_signal_back'):
             st.session_state.miner_signal_view = '종합'
@@ -430,7 +432,7 @@ def market_signal():
         from sector_ui import render as show_sectors
         show_sectors()
         return
-    if view == '주도주 교체':
+    if view == '주도주 찾기':
         from rotation_ui import render as show_rotation
         show_rotation()
         return
@@ -926,7 +928,7 @@ pages=[
     st.Page(sectors,title='업종 순환매',icon=':material/cycle:'),
     st.Page(top200,title='TOP 200',icon=':material/leaderboard:'),
     st.Page(candidates,title='종목 발굴',icon=':material/filter_alt:'),
-    st.Page(rotation,title='주도주 교체',icon=':material/swap_vert:'),
+    st.Page(rotation,title='주도주 찾기',icon=':material/swap_vert:'),
     st.Page(individual,title='종목 분석',icon=':material/search:'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon=':material/shield:'),
     st.Page(research,title='연구실',icon=':material/science:'),

@@ -53,6 +53,8 @@ try:
             assert title['height']<44
             assert menu==(width<769)
             assert abs(status['y']-title['y'])<30
+            if width==1440:
+                expect(page.locator('[data-testid="stSidebar"] a').filter(has_text='주도주 찾기')).to_be_visible()
             cards=page.locator('.desk-pair .desk-index')
             expect(cards).to_have_count(2)
             expect(page.locator('.mb-panel .mb-row')).to_have_count(3)
@@ -90,8 +92,8 @@ try:
                 print('PASS sector layout',width,flush=True)
             if width in (360,1440):
                 page.get_by_role('tab',name='상세 분석',exact=True).first.click()
-                page.get_by_role('button',name='코스닥 주도주 교체',exact=False).last.click()
-                page.get_by_text('주도주 교체 · 상세 분석',exact=True).first.wait_for()
+                page.get_by_role('button',name='코스닥 주도주 찾기',exact=False).last.click()
+                page.get_by_text('주도주 찾기 · 상세 분석',exact=True).first.wait_for()
                 page.locator('.st-key-rotation_market, [data-testid="stAlert"]').first.wait_for()
                 if page.locator('.st-key-rotation_market').count():
                     page.get_by_text('최근 20거래일',exact=True).first.wait_for()
