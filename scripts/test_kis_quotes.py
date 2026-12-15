@@ -308,6 +308,17 @@ class Activity(unittest.TestCase):
                     dict(r,bstp_nmix_prpr='nan'),dict(r,orgn_ntby_qty='')]:
             with self.assertRaises((ValueError,k.QuoteError)):parse_futures([bad],NOW.date())
 
+    def test_futures_card_uses_current_flow(self):
+        from index_cards_ui import futures_line
+        with patch('market_brief_ui.latest_futures',return_value=('2026-12-15','한투',[-100,75,25])):
+            html=futures_line('KOSPI')
+            self.assertIn('12-15 · 한투',html)
+            self.assertIn('-100계약',html)
+            self.assertIn('+75계약',html)
+            self.assertEqual(futures_line('KOSDAQ'),'')
+        with patch('market_brief_ui.latest_futures',return_value=None):
+            self.assertIn('수신 대기',futures_line('KOSPI'))
+
     def test_market_dates_and_amounts(self):
         from scripts.kis_activity import flows,fetch
         day=NOW.date()

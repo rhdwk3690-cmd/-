@@ -52,6 +52,12 @@ def select_row(name, day, manual, kis, today):
         return stamp,source,amounts
 
 
+def latest_futures():
+    obj=st.session_state.get('krx_markets') or {}
+    return select_row(NAMES[2],obj.get('date'),obj.get('markets',{}),
+                      read_futures(),datetime.now(ZoneInfo('Asia/Seoul')).date())
+
+
 def snapshot():
     from dashboard_quality import saved
     from krx_market_ui import current

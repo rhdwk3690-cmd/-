@@ -78,11 +78,11 @@ def flows(code=None):
                 col.metric(k,format(top[k],'+,.2f' if code else '+,.1f'))
             history.extend([dict(시장=name,**r) if not code else r for r in rows])
         if code is None and not st.session_state.get('portal_snapshot'):
+            st.markdown('**코스피200 선물 · 순매수**')
             data=result(read_futures())
             if data:
                 rows,_,stamp=data
                 top=rows[0]
-                st.markdown('**코스피200 선물 · 순매수**')
                 st.caption(f"{top['기준일']} 기준 · 한투 {stamp:%m/%d %H:%M} 조회 · 현물과 별도")
                 for col,k in zip(st.columns(3),GROUPS):
                     col.metric(k,format(top[k+'(계약)'],'+,')+'계약')

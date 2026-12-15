@@ -9,6 +9,7 @@ from kis_ui import config, granted, _feed
 
 def parse_futures(items, today):
     rows=[]
+    rejected=0
     for day,r in dated(items,today):
         if not any(r.get(k+'_ntby_qty') not in (None,'') for k in GROUPS.values()):
             continue
@@ -25,12 +26,15 @@ def parse_futures(items, today):
         if cash not in (None,'') and abs(qty[i])>=100:
             ratio=amount(cash)*4/(index*qty[i])
             if not 0.1<ratio<4:
+                rejected+=1
                 continue
         row={'기준일':day,'코스피200':index}
         for actor,n in zip(GROUPS,qty):
             row[actor+'(계약)']=n
             row[actor+'(억원)']=round(n*index/400,2)
         rows.append(row)
+    if not rows and rejected:
+        raise QuoteError('선물 수급 · 계약 수와 거래대금 단위 대조 대기')
     if not rows:
         raise QuoteError('한투 선물 일별 수급 미게시')
     return sorted(rows,key=lambda x:x['기준일'],reverse=True)[:30]
@@ -45,6 +49,8 @@ def _daily(version,day,_cfg):
                 FID_INPUT_DATE_1=stamp,FID_INPUT_DATE_2=stamp)
     try:
         body=request(_feed(version),_cfg[0],_cfg[1],'market',params)
+        if not body.get('output'):
+            return None,'선물 수급 · 한투 일별 응답 없음'
         rows=parse_futures(body['output'],day)
         return (rows,None,datetime.now(KST)),''
     except QuoteError as e:

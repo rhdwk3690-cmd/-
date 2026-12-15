@@ -51,14 +51,18 @@ def flow_line(name):
 def futures_line(name):
     if name!='KOSPI':return ''
     try:
-        d=saved('kr_futures_flow'); h=d['history'][-1]
-        def c(v):
-            col='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
-            return f'<b style="color:{col}">{v:+,}계약</b>'
-        return (f'<div class="desk-line"><span>선물 수급 {h["date"][5:]}　개인 {c(h["individual_net_contracts"])}'
-                f'<br>외국인 {c(h["foreign_net_contracts"])}　기관 {c(h["institution_net_contracts"])}</span></div>')
-    except Exception:
-        return ''
+        from market_brief_ui import latest_futures
+        row=latest_futures()
+        if row:
+            day,source,(foreign,institution,individual)=row
+            def c(v):
+                col='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
+                return f'<b style="color:{col}">{v:+,}계약</b>'
+            return (f'<div class="desk-line"><span>선물 수급 {day[5:]} · {source}　개인 {c(individual)}'
+                    f'<br>외국인 {c(foreign)}　기관 {c(institution)}</span></div>')
+    except (KeyError,TypeError,ValueError,RuntimeError,OSError):
+        pass
+    return '<div class="desk-line"><span>코스피200 선물 수급 · 수신 대기</span></div>'
 
 def signal_footer(audit):
     status='판정 보류'
