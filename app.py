@@ -296,12 +296,20 @@ def market_signal():
                 st.warning('시장 관찰 환경 표시 오류 · 지수 신호 화면은 계속 이용할 수 있습니다.')
                 st.caption(f'부가 화면 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
 
-            if not paired:
+            # 한투 잠정 수치를 지수 카드에 통합해 '한투 잠정'으로만 표시한다.
+            preview=None
+            if not paired and quote_config and not st.session_state.get('portal_snapshot'):
+                from close_preview_ui import render as show_close_preview, risk_preview
+                preview=show_close_preview(signal_snapshot,oneil_market_state,integrated=True)
+            if preview:
+                preview_day,cards,cfg,merged,raw=preview
+                p_states={m:c[0] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
+                p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
+                p_frames={m:c[2] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
+                settled(p_states,p_frames,p_audits,tag='한투 잠정')
+                risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
+            elif not paired:
                 settled(states,datasets,quality_reports)
-            # 한투 잠정 수치는 KRX 마감 분석 안에 함께 표시한다.
-            if quote_config and not st.session_state.get('portal_snapshot'):
-                from close_preview_ui import render as show_close_preview
-                preview_day=show_close_preview(signal_snapshot,oneil_market_state)
             if preview_day:render_watch(quality_reports)
         if paired:
             live_pair(states,datasets,quality_reports)

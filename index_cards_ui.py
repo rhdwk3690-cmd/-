@@ -41,14 +41,14 @@ def signal_footer(audit):
     return f'<div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div>'
 
 
-def index_card(name,s,frame,audit):
+def index_card(name,s,frame,audit,tag=None):
     title={'KOSPI':'코스피','KOSDAQ':'코스닥'}[name]
     if s is None:
         return f'<section class="desk-index"><strong>{title}</strong><p>지수 자료 확인 대기</p></section>'
     tone='gain' if s['pct']>0 else 'loss' if s['pct']<0 else 'flat'
     short,long=s['short'],s['long']
     return f"""<section class="desk-index">
-    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{s['date']:%Y.%m.%d}</time></div>
+    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{tag or format(s['date'],'%Y.%m.%d')}</time></div>
     <div class="desk-line desk-quote {tone}">
     <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
     {sparkline(frame)}</div>
@@ -65,8 +65,8 @@ def current(snap, now):
                 and 0 <= (now-snap.received).total_seconds() <= 20)
 
 
-def settled(states, frames, audits):
-    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{})) for m in MARKETS]
+def settled(states, frames, audits, tag=None):
+    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag) for m in MARKETS]
     st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 

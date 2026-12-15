@@ -79,10 +79,11 @@ def native_series(history,raw,day,market):
     import pandas as pd
     return pd.DataFrame([series[d] for d in dates],index=pd.to_datetime(dates),columns=['Close','Low','Volume'])
 
-def render(snapshot,engine):
+def render(snapshot,engine,integrated=False):
     from dashboard_quality import saved
     from market_signal_qa import assess_market_signal
-    day=target_day(datetime.now(KST))
+    _now=datetime.now(KST)
+    day=_now.date().isoformat() if _now.weekday()<5 else target_day(_now)
     hist=saved('krx_indices')
     if not hist or day<=max(hist) or st.session_state.get('portal_snapshot'):return
     cfg=config()
@@ -108,17 +109,19 @@ def render(snapshot,engine):
                 check.attrs.update(index_volume_source='한투 일봉 잠정 · '+market,index_volume_matched=len(check))
                 audit=assess_market_signal(check,engine,preview=True)
                 audit['basis']=f'한투 {len(check)}거래일' if check is not frame else 'KRX·한투 거래량 대조'
-            cards.append((state,audit))
+            cards.append((state,audit,frame))
     except QuoteError as exc:
         st.caption('한투 마감 분석 대기 · '+str(exc))
         return
     except (ValueError,TypeError,KeyError,IndexError,OverflowError):
         st.caption('한투 마감 일봉 형식 확인 대기')
         return
+    if integrated:
+        return day, cards, cfg, merged, raw
     with st.container(border=True):
         st.markdown(f'**{day} 마감 분석 · 한투 일봉 잠정**')
-        st.caption(f'추세 조건 {sum(sum(s["flags"]) for s,_ in cards)} / 8 · KRX {max(hist)}까지의 이력에 한투 마감 일봉을 추가해 계산')
-        for col,name,(s,a) in zip(st.columns(2),('코스피','코스닥'),cards):
+        st.caption(f'추세 조건 {sum(sum(s["flags"]) for s,_a,_f in cards)} / 8 · KRX {max(hist)}까지의 이력에 한투 마감 일봉을 추가해 계산')
+        for col,name,(s,a,_f) in zip(st.columns(2),('코스피','코스닥'),cards):
             col.metric(name,f"{s['close']:,.2f}",f"{s['pct']:+.2f}%",delta_color='inverse')
             col.caption(f"추세 {sum(s['flags'])}/4 · 20일선 {s['ma20']:,.1f} · 200일선 {s['ma200']:,.1f}")
             col.caption(f"200일선 대비 {100*(s['close']/s['ma200']-1):+.1f}% · 잠정")
@@ -126,7 +129,7 @@ def render(snapshot,engine):
                 col.caption(f"잠정 DD {a['dd_count']}회 · FTD {a.get('ftd') or '없음'}")
                 col.caption(a['basis']+' · 독립 검산 일치')
             else:col.caption('DD·FTD 보류 · '+(a.get('reason') or '거래량 대조 대기'))
-        risk_preview(cfg,day,merged,raw,cards)
+        risk_preview(cfg,day,merged,raw,[(s,a) for s,a,_f in cards])
     return day
 
 @st.cache_data(ttl=600,max_entries=6,show_spinner=False)
