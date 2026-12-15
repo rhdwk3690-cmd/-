@@ -177,9 +177,13 @@ def render():
     if view.empty:
         st.info('일치하는 종목이 없습니다. 전체 판정에서 제외 이유를 확인할 수 있습니다.')
         return
-    cols=['종목명','종목코드','판정',horizon,'+DI','-DI','ADX',VOL,'ATR(원)','종가(원)','공시분기',*FIN]
+    view=view.copy()
+    view['주의']=['🔴 과열' if v>100 else '🟠 주의' if v>50 else '' for v in view[horizon].fillna(0)]
+    if (view[horizon]>100).any():
+        st.warning('RS +100%p 넘는 과열 종목이 있습니다. 추격매수에 주의하세요.')
+    cols=['종목명','주의','종목코드','판정',horizon,'+DI','-DI','ADX',VOL,'ATR(원)','종가(원)','공시분기',*FIN]
     view=view[cols+[k for k in view.columns if k not in cols]]
-    summary=['종목명','판정',horizon,'ADX',VOL,'+DI','-DI','영업이익 QoQ(%)','매출 QoQ(%)','종목코드']
+    summary=['종목명','주의','판정',horizon,'ADX',VOL,'+DI','-DI','영업이익 QoQ(%)','매출 QoQ(%)','종목코드']
     if dual:summary.insert(3,R60 if horizon==R20 else R20)
     if positive:summary.append('20일 수익률(%)')
     if margin:summary.extend(['영업이익률(%)','이익률 QoQ(%p)','이익률 YoY(%p)'])

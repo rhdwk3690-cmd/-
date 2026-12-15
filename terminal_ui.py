@@ -72,8 +72,8 @@ def header(page, groups):
            '종목 발굴':'종목 발굴','자금 흐름':'거래대금 TOP200','종목분석':'거래대금 TOP200'}.get(page.title)
     if label and table is not None:
         for row in table.loc[table['자료']==label].to_dict('records'):
-            if row['상태'] in ('마감 대기','지연','기준일 다름'):
-                st.caption(f"{label} · {row['기준일']} 기준 · {row['상태']}")
+            dot = {'확인': '🟢', '마감 대기': '🟡', '지연': '🔴', '기준일 다름': '🟠'}.get(row['상태'], '⚪')
+            st.caption(f"{dot} {label} · {row['기준일']} 기준 · {row['상태']}")
 
 
 def price_gauge(score,zone,fulfilled):

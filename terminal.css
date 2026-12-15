@@ -291,3 +291,14 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
   .pair-ma {display:grid;grid-template-columns:1fr 1fr}
   .pair-ma span:nth-child(even) {text-align:right}
 }
+
+/* UX upgrade: Korean market colors, compact cards/tables, loading hint */
+.gain {color:#ff6b6b!important}
+.loss {color:#5b8cff!important}
+.stApp [data-testid="stMetric"] {padding:8px 10px}
+.stApp [data-testid="stDataFrame"] {font-size:.85rem}
+.stApp [data-testid="stSpinner"] p::after {content:" 불러오는 중…";opacity:.75}
+@media(max-width:768px) {
+  .stApp [data-testid="stDataFrame"] {font-size:.78rem}
+  .desk-index {padding:8px 10px!important}
+}

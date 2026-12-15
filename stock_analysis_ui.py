@@ -78,8 +78,8 @@ def render():
     if st.session_state.get('portal_snapshot'):origin='금융위 공공데이터포털'
     st.caption(f"{origin} 기준일 {asof} · 거래대금 순위 {stocks.index(row)+1}위 · 당일 자료 아닐 수 있음")
     cols = st.columns(3)
-    cols[0].metric(f'{origin} 거래대금',f"{row['traded_krw']/1e8:,.0f}억")
-    cols[1].metric(f'{origin} 종가',f"{row['close']:,.0f}원")
+    cols[0].metric('현재가 (종가 기준)',f"{row['close']:,.0f}원")
+    cols[1].metric(f'{origin} 거래대금',f"{row['traded_krw']/1e8:,.0f}억")
     cols[2].metric('시장',market)
     trend, statements, flows, compare=st.tabs(['추세·RS','실적','수급','종목 비교'])
     from flow_pages import load_top, get_snapshot
