@@ -37,8 +37,14 @@ def sparkline(frame, current=None, intraday=None):
 
 def flow_line(name):
     try:
-        d=saved('kr_market_total_flow')
-        h=d['history'][-1]; f=h[name]
+        kf=st.session_state.get('_preview_flow') or {}
+        if name in kf:
+            f={'individual_net_krw':kf[name]['individual'],'foreign_net_krw':kf[name]['foreign'],
+               'institution_net_krw':kf[name]['institution']}
+            h={'date':'한투'}
+        else:
+            d=saved('kr_market_total_flow')
+            h=d['history'][-1]; f=h[name]
         def eok(v):
             c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
             return f'<b style="color:{c}">{v/1e8:+,.0f}억</b>'

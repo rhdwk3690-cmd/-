@@ -83,6 +83,24 @@ def intraday(version,day,_cfg):
             out['_err']=str(e)[:120]
     return out
 
+
+@st.cache_data(ttl=600,max_entries=4,show_spinner=False)
+def kis_flow(version,day,_cfg):
+    import scripts.kis_activity as _ka
+    out={}
+    for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]:
+        try:
+            rows=_ka.request(_feed(version),_cfg[0],_cfg[1],'market',
+                dict(FID_COND_MRKT_DIV_CODE='U',FID_INPUT_ISCD=c,
+                     FID_INPUT_DATE_1=day.replace('-',''),FID_INPUT_DATE_2=day.replace('-','')))['output']
+            r=rows[0] if isinstance(rows,list) else rows
+            out[m]=dict(individual=int(float(r.get('prsn_ntby_tr_pbmn',0)))*1000000,
+                        foreign=int(float(r.get('frgn_ntby_tr_pbmn',0)))*1000000,
+                        institution=int(float(r.get('orgn_ntby_tr_pbmn',0)))*1000000)
+        except Exception:
+            pass
+    return out
+
 def native_series(history,raw,day,market):
     """For volume-sensitive math compare like with like for the entire replay."""
     series={}
@@ -143,7 +161,7 @@ def render(snapshot,engine,integrated=False):
             _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
             _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
             st.session_state['_preview_counts']=_counts
-            st.session_state['_preview_intraday']=intraday(cfg[-1]+'v4',day,cfg)
+            st.session_state['_preview_flow']=kis_flow(cfg[-1],day,cfg)
         except Exception:
             pass
         return day, cards, cfg, merged, raw
