@@ -25,7 +25,7 @@ def reply(body, code=200):
 
 def paired_fixture():
     import pandas as pd
-    from market_pair_ui import MARKETS
+    from index_cards_ui import MARKETS
     days=pd.bdate_range(end=CAL[-2],periods=205)
     hist={d.strftime('%Y-%m-%d'):{m:[5000.] for m in MARKETS} for d in days}
     width={d:{m:[400,400,50,60,90] for m in MARKETS} for d in hist}
@@ -39,7 +39,7 @@ def paired_fixture():
 
 class Quotes(unittest.TestCase):
     def test_paired_cards_and_unchanged_closes(self):
-        from market_pair_ui import combined,current
+        from index_cards_ui import combined,current
         snap,states,frames,qa,hist,width=paired_fixture()
         self.assertTrue(current(snap,NOW))
         for clock in (NOW+timedelta(seconds=21),NOW-timedelta(seconds=1),NOW.replace(hour=16)):
@@ -60,13 +60,13 @@ class Quotes(unittest.TestCase):
 
     def test_fragment_falls_back_to_settled_pair(self):
         snap,states,frames,qa,hist,width=paired_fixture()
-        source="""from market_pair_ui import live_pair
+        source="""from index_cards_ui import live_pair
 from scripts.test_kis_quotes import paired_fixture
 s,states,frames,audits,_,_=paired_fixture()
 live_pair(states,frames,audits)"""
         app=AppTest.from_string(source,default_timeout=10)
         app.secrets['kis']=dict(app_key='fake-id',app_secret='fake-key',public_quotes=True)
-        with patch('market_pair_ui.datetime',wraps=datetime) as dt,patch('market_pair_ui.saved',side_effect=[hist,width]),patch.object(k.Feed,'get',side_effect=[(snap,''),(None,'시세 확인 중')]) as get:
+        with patch('index_cards_ui.datetime',wraps=datetime) as dt,patch('index_cards_ui.saved',side_effect=[hist,width]),patch.object(k.Feed,'get',side_effect=[(snap,''),(None,'시세 확인 중')]) as get:
             dt.now.return_value=NOW
             app.run()
             self.assertFalse(app.exception)

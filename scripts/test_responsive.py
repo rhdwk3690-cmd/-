@@ -20,7 +20,7 @@ try:
         except OSError:time.sleep(.3)
     with sync_playwright() as driver:
         browser=driver.chromium.launch(executable_path=which('google-chrome'))
-        from market_pair_ui import combined
+        from index_cards_ui import combined
         from scripts.test_kis_quotes import paired_fixture
         panel=combined(*paired_fixture())
         styles=Path('terminal.css').read_text()

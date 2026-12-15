@@ -2,12 +2,59 @@
 from datetime import datetime
 
 import streamlit as st
-import terminal_ui as desk
+from html import escape
 from dashboard_quality import saved
 from kis_ui import _feed, config, granted, lock
 from scripts.kis_quotes import KST, market_window, pending_trend, provisional_adr
 
 MARKETS = ('KOSPI', 'KOSDAQ')
+
+
+def sparkline(frame, current=None):
+    values=frame['Close'].tail(20).tolist()
+    if len(values)!=20: return ''
+    label='최근 20거래일'
+    description='최근 20거래일 종가'
+    if current is not None:
+        values=values[1:]+[current]
+        label='19일 + 장중'
+        description='직전 19거래일 종가와 현재 지수'
+    low,high=min(values),max(values)
+    # st.html strips inline SVG. Build a 2.5px line and fill from the same closes.
+    points=[(i*100/19,50 if low==high else 92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
+    upper=','.join(f'{x:.3f}% {y:.3f}%' for x,y in points)
+    lower=','.join(f'{x:.3f}% {y+5:.3f}%' for x,y in reversed(points))
+    return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="{description}">'
+            f'<i style="clip-path:polygon({upper},100% 100%,0% 100%);opacity:.12"></i>'
+            f'<i style="clip-path:polygon({upper},{lower})"></i>'
+            f'<b style="top:{points[-1][1]+2.5:.3f}%"></b></div>'
+            f'<small>{label}</small></div>')
+
+
+def signal_footer(audit):
+    status='판정 보류'
+    detail='독립 검산 보류 · '+str(audit.get('reason','자료 부족'))[:85]
+    if audit.get('status')=='verified':
+        status=str(audit['market_status'])
+        ftd=audit['ftd'][5:].replace('-','/') if audit['ftd'] else '없음'
+        detail=f'DD {audit["dd_count"]}회　FTD {ftd}'
+    return f'<div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div>'
+
+
+def index_card(name,s,frame,audit):
+    title={'KOSPI':'코스피','KOSDAQ':'코스닥'}[name]
+    if s is None:
+        return f'<section class="desk-index"><strong>{title}</strong><p>지수 자료 확인 대기</p></section>'
+    tone='gain' if s['pct']>0 else 'loss' if s['pct']<0 else 'flat'
+    short,long=s['short'],s['long']
+    return f"""<section class="desk-index">
+    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{s['date']:%Y.%m.%d}</time></div>
+    <div class="desk-line desk-quote {tone}">
+    <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
+    {sparkline(frame)}</div>
+    <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
+    <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
+    {signal_footer(audit)}</section>"""
 
 
 def current(snap, now):
@@ -19,7 +66,7 @@ def current(snap, now):
 
 
 def settled(states, frames, audits):
-    tiles = [desk.index_card(m,states.get(m),frames.get(m),audits.get(m,{})) for m in MARKETS]
+    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{})) for m in MARKETS]
     st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 
@@ -29,7 +76,7 @@ def card(market, quote, trend, state, frame, audit):
     plot = averages = warning = ''
     if trend:
         m20,m50,m200,score = trend
-        plot = desk.sparkline(frame,quote.price)
+        plot = sparkline(frame,quote.price)
         averages = (f'<div class="pair-ma"><span>잠정 추세 <b>{score}/4</b></span>'
                     f'<span>20일 {m20:,.0f}</span><span>50일 {m50:,.0f}</span>'
                     f'<span>200일 {m200:,.0f}</span></div>')
@@ -46,7 +93,7 @@ def card(market, quote, trend, state, frame, audit):
                  f'<div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　'
                  f'장기 <b style="color:{long[1]}">{long[0]}</b></span>'
                  f'<span>20일선 {state["ma20"]:,.0f}　200일선 {state["ma200"]:,.0f}</span></div>'
-                 f'{desk.signal_footer(audit)}</div>')
+                 f'{signal_footer(audit)}</div>')
     return f"""<section class="desk-index pair-live">
     <div class="desk-line"><strong>{title} <small>{market}</small></strong><span class="pair-tag">한투 장중</span></div>
     <div class="desk-line desk-quote {tone}">

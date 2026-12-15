@@ -261,7 +261,7 @@ def market_signal():
     if view == '종합':
         from kis_ui import render as render_kis, config as kis_config, granted
         from scripts.kis_quotes import market_window
-        from market_pair_ui import live_pair, settled
+        from index_cards_ui import live_pair, settled
         quote_config=kis_config()
         intraday=market_window(datetime.now(KST)) and not st.session_state.get('portal_snapshot')
         paired=intraday and granted(quote_config)
