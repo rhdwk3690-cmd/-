@@ -92,18 +92,3 @@ def _render_broker_reports():
 
 def render():
     _render_broker_reports()
-    st.divider()
-    note('저장된 KRX 마감 자료로 만든 한 장 요약입니다.')
-    day, report = build_report()
-    if not report:
-        st.info('리포트를 만들 지수 자료가 부족합니다.')
-        return
-    text, rows = report
-    st.subheader(f'{day} 마감 리포트')
-    cols = st.columns(len(rows))
-    for col, (market, close, pct, up_down, turnover) in zip(cols, rows):
-        col.metric(market, f'{close:,.2f}', f'{pct:+.2f}%')
-        col.caption(up_down + (f' · {turnover}' if turnover else ''))
-    st.markdown(text)
-    st.download_button('리포트 내려받기 (.md)', text.encode('utf-8'),
-                       f'gwangbu_report_{day}.md', 'text/markdown')
