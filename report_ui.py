@@ -88,7 +88,8 @@ def _render_broker_reports():
     st.subheader('증권사 리포트')
     st.caption('출처 한경 컨센서스 · 제목을 누르면 원문 PDF가 열립니다.')
     try:
-        reports = _broker_reports()
+        with st.spinner('리포트 불러오는 중…'):
+            reports = _broker_reports()
     except Exception:
         st.warning('리포트 목록을 불러오지 못했습니다. 잠시 뒤 새로고침하세요.')
         return
