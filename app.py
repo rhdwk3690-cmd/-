@@ -303,6 +303,8 @@ def market_signal():
             preview=None
             if not paired and quote_config and not st.session_state.get('portal_snapshot'):
                 import importlib
+                import scripts.kis_activity as _ka
+                importlib.reload(_ka)
                 import close_preview_ui
                 importlib.reload(close_preview_ui)
                 show_close_preview, risk_preview = close_preview_ui.render, close_preview_ui.risk_preview
