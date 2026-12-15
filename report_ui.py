@@ -102,9 +102,45 @@ def _render_broker_reports():
              if (kinds == '전체' or r['분류'] == want)
              and (not query or query in r['제목'] or query in r['증권사'])]
     st.caption(f'{len(shown)}건')
+    selected = st.session_state.get('report_selected')
+    if selected:
+        _show_pdf(selected)
     for r in shown[:60]:
-        st.link_button(r['제목'], r['PDF'], width='stretch')
+        if st.button(r['제목'], key='report_' + r['PDF'].rsplit('=', 1)[-1], width='stretch'):
+            st.session_state['report_selected'] = r
+            st.rerun()
         st.caption(f"{r['날짜']} · {r['분류']} · {r['증권사']} · {r['작성자']}")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _pdf_bytes(url):
+    import requests
+    resp = requests.get(url, timeout=20, headers={
+        'User-Agent': 'Mozilla/5.0',
+        'Referer': 'https://consensus.hankyung.com/analysis/list'})
+    resp.raise_for_status()
+    return resp.content
+
+
+def _show_pdf(report):
+    st.markdown(f"**{report['제목']}**")
+    st.caption(f"{report['날짜']} · {report['증권사']} · {report['작성자']}")
+    try:
+        data = _pdf_bytes(report['PDF'])
+    except Exception:
+        st.warning('PDF를 불러오지 못했습니다.')
+        return
+    st.download_button('PDF 내려받기', data, 'report.pdf', 'application/pdf')
+    try:
+        st.pdf(data, height=700)
+    except Exception:
+        import base64
+        b64 = base64.b64encode(data).decode()
+        st.markdown(f'<iframe src="data:application/pdf;base64,{b64}" '
+                    'width="100%" height="700"></iframe>', unsafe_allow_html=True)
+    if st.button('닫기', key='report_close'):
+        st.session_state.pop('report_selected', None)
+        st.rerun()
 
 
 def render():

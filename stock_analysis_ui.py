@@ -90,8 +90,13 @@ def render():
             matched=[r for r in report_ui._broker_reports()
                      if row['name'] in r['제목'] or code in r['제목']]
             if matched:
+                selected=st.session_state.get('report_selected')
+                if selected and selected in matched:
+                    report_ui._show_pdf(selected)
                 for r in matched[:20]:
-                    st.link_button(r['제목'], r['PDF'], width='stretch')
+                    if st.button(r['제목'], key='stock_report_'+r['PDF'].rsplit('=',1)[-1], width='stretch'):
+                        st.session_state['report_selected']=r
+                        st.rerun()
                     st.caption(f"{r['날짜']} · {r['증권사']} · {r['작성자']}")
             else:
                 st.info('최근 7일 안에 이 종목 리포트가 없습니다.')
