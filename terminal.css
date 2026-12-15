@@ -324,11 +324,3 @@ h2,h3{margin:.4rem 0 .2rem}
 .desk-index .desk-line{padding:.18rem 0}
 .desk-number{font-size:2rem}
 
-/* 밝은 테마 (증권플러스 스타일) */
-:root{--night:#fff;--ink:#191f28;--sub:#6b7684;--panel:#f9fafb;--edge:#e5e8eb;--mint:#3182f6}
-.stApp{background:#fff;color:#191f28}
-.stApp [data-testid="stSidebar"]{background:#fff}
-.desk-index{background:#f9fafb;border:1px solid #e5e8eb;border-radius:16px;color:#191f28}
-.stApp [data-testid="stExpander"] details{background:#fff;border-color:#e5e8eb}
-.stApp [data-testid="stExpander"] summary{color:#191f28}
-.stApp [data-testid="stMetric"]{background:#f9fafb;border-color:#e5e8eb}

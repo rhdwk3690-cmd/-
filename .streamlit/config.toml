@@ -5,17 +5,17 @@ fileWatcherType = "none"
 runOnSave = false
 
 [theme]
-base = "light"
-primaryColor = "#3182f6"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f2f4f6"
-textColor = "#191f28"
+base = "dark"
+primaryColor = "#66e0ca"
+backgroundColor = "#09111d"
+secondaryBackgroundColor = "#142335"
+textColor = "#eff4fb"
 font = "sans serif"
 
 [theme.sidebar]
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f2f4f6"
-textColor = "#191f28"
+backgroundColor = "#0d1826"
+secondaryBackgroundColor = "#15293a"
+textColor = "#eff4fb"
 
 [client]
 showSidebarNavigation = false
