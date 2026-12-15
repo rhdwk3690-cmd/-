@@ -280,6 +280,10 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 .pair-close .desk-foot {border:0;margin-top:6px;padding-top:0}
 .pair-live .desk-value {min-width:0}
 .pair-live .desk-spark {flex:0 0 32%}
+/* Warm Streamlit workers can still emit the old caption after a successful pair.
+   Leave connection warnings before the cards and all other captions untouched. */
+.stApp [data-testid="stElementContainer"]:has(.pair-live)
+  + [data-testid="stElementContainer"]:last-child:has([data-testid="stCaptionContainer"]) {display:none}
 @media(max-width:420px){
   .pair-summary,.pair-ma {font-size:.74rem;gap:4px 6px}
   .pair-close,.pair-counts {font-size:.8rem}
