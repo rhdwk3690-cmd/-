@@ -75,7 +75,7 @@ def intraday(version,day,_cfg):
             vals=[]
             for _h in ('153000','143000','133000','123000','113000','103000','093000'):
                 rows=call('indexminute',dict(FID_ETC_CLS_CODE='0',FID_COND_MRKT_DIV_CODE='U',
-                    FID_INPUT_ISCD=c,FID_INPUT_HOUR_1=_h,FID_PW_DATA_INCU_YN='N',FID_FAKE_TICK_INCU_YN='N'))['output2']
+                    FID_INPUT_ISCD=c,FID_HOUR_CLS_CODE='0',FID_PW_DATA_INCU_YN='N',FID_FAKE_TICK_INCU_YN='N'))['output2']
                 vals=[float(r.get('bstp_nmix_prpr') or r.get('stck_prpr')) for r in reversed(rows) if (r.get('bstp_nmix_prpr') or r.get('stck_prpr'))]+vals
                 if len(vals)>300:break
             if len(vals)>10:out[m]=vals
@@ -143,7 +143,7 @@ def render(snapshot,engine,integrated=False):
             _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
             _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
             st.session_state['_preview_counts']=_counts
-            st.session_state['_preview_intraday']=intraday(cfg[-1]+'v2',day,cfg)
+            st.session_state['_preview_intraday']=intraday(cfg[-1]+'v3',day,cfg)
         except Exception:
             pass
         return day, cards, cfg, merged, raw
