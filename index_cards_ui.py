@@ -41,7 +41,7 @@ def signal_footer(audit):
     return f'<div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div>'
 
 
-def index_card(name,s,frame,audit,tag=None):
+def index_card(name,s,frame,audit,tag=None,counts=None):
     title={'KOSPI':'코스피','KOSDAQ':'코스닥'}[name]
     if s is None:
         return f'<section class="desk-index"><strong>{title}</strong><p>지수 자료 확인 대기</p></section>'
@@ -54,6 +54,7 @@ def index_card(name,s,frame,audit,tag=None):
     {sparkline(frame)}</div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
+    {f'<div class="desk-line"><span>상승 <b>{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b>{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
     {signal_footer(audit)}</section>"""
 
 
@@ -65,8 +66,8 @@ def current(snap, now):
                 and 0 <= (now-snap.received).total_seconds() <= 20)
 
 
-def settled(states, frames, audits, tag=None):
-    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag) for m in MARKETS]
+def settled(states, frames, audits, tag=None, counts=None):
+    tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m)) for m in MARKETS]
     st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 

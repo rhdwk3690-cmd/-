@@ -168,6 +168,7 @@ def risk_preview(cfg,day,merged,raw,cards):
         if all(v[0] is not None for v in counts.values()) and (today.isoformat()>day or datetime.now(KST).hour>=18):
             if len(cache)>8:cache.clear()
             cache[key]=counts,issues
+    st.session_state['_preview_counts']=counts
     series={**width,day:counts}
     adr=adr_preview(merged,series,day)
     states={m:card[0] for m,card in zip(CODES,cards)}
