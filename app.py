@@ -309,7 +309,7 @@ def market_signal():
                 importlib.reload(close_preview_ui)
                 show_close_preview, risk_preview = close_preview_ui.render, close_preview_ui.risk_preview
                 preview=show_close_preview(signal_snapshot,oneil_market_state,integrated=True)
-            if preview:
+            if preview and all(c and len(c)>2 for c in preview[1]):
                 preview_day,cards,cfg,merged,raw=preview
                 p_states={m:c[0] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
