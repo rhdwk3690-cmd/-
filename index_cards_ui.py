@@ -35,31 +35,6 @@ def sparkline(frame, current=None, intraday=None):
 
 
 
-def brief_pair(states, tag=None, snap=None):
-    cards=[]
-    for i, key in enumerate(MARKETS):
-        label = ('코스피','코스닥')[i]
-        state = states.get(key)
-        if snap:
-            q = snap.indices[i]
-            price,change = q.price,q.change
-            stamp = f'한투 {snap.received:%m/%d %H:%M:%S}'
-            warning = '<small class="mb-warn">하락 종목 우세</small>' if q.divergence else ''
-        elif state:
-            price,change = state['close'],state['pct']
-            stamp = f"{tag or 'KRX'} {state['date']:%m/%d}"
-            warning = ''
-        else:
-            cards.append(f'<section class="desk-index"><strong>{label}</strong><p>자료 대기</p></section>')
-            continue
-        tone = 'up' if change>0 else 'down' if change<0 else ''
-        live = ' pair-live' if snap else ''
-        cards.append(f'<section class="desk-index{live}"><strong>{label}</strong>'
-                     f'<div class="mb-price">{price:,.2f}</div><b class="{tone}">{change:+.2f}%</b>'
-                     f'<small>{escape(stamp)}</small>{warning}</section>')
-    return '<div class="mb-pair">'+''.join(cards)+'</div>'
-
-
 def signal_footer(audit):
     status='판정 보류'
     detail='독립 검산 보류 · '+str(audit.get('reason','자료 부족'))[:85]
@@ -77,14 +52,14 @@ def index_card(name,s,frame,audit,tag=None,counts=None,intraday=None):
     tone='gain' if s['pct']>0 else 'loss' if s['pct']<0 else 'flat'
     short,long=s['short'],s['long']
     return f"""<section class="desk-index">
-    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{tag or format(s['date'],'%Y.%m.%d')}</time></div>
+    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{escape(tag or 'KRX')} {s['date']:%m/%d}</time></div>
     <div class="desk-line desk-quote {tone}">
-    <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b><span>{signal_footer(audit)}</span></div>
+    <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
 </div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
     {f'<div class="desk-line"><span>상승 <b style="color:#ff6b6b">{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b style="color:#5b8cff">{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
-    </section>"""
+    {signal_footer(audit)}</section>"""
 
 
 def current(snap, now):
@@ -97,9 +72,7 @@ def current(snap, now):
 
 def settled(states, frames, audits, tag=None, counts=None, intraday=None, *, inline_flows=True):
     tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m),intraday=(intraday or {}).get(m)) for m in MARKETS]
-    st.html(brief_pair(states,tag))
-    with st.expander('지수 상세 · 추세와 등락'):
-        st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+    st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
     if inline_flows:
         # Standalone callers do not have the dedicated flows tab.
         from market_brief_ui import foreign_summary
@@ -177,6 +150,4 @@ def live_pair(states, frames, audits):
     sharp=[f'{m} {q.change:+.2f}%' for m,q in zip(MARKETS,snap.indices) if abs(q.change)>=2]
     if sharp:
         st.warning('장중 급변 · '+' · '.join(sharp)+' — 아래 전일 마감 기준 판정과 크게 어긋날 수 있습니다. 판정보다 장중 흐름을 먼저 보세요.')
-    st.html(brief_pair(states,snap=snap))
-    with st.expander('장중 상세 · 등락과 추세'):
-        st.html(combined(snap,states,frames,audits,saved('krx_indices'),saved('pulse_breadth')))
+    st.html(combined(snap,states,frames,audits,saved('krx_indices'),saved('pulse_breadth')))

@@ -345,19 +345,13 @@ p,li{line-height:1.6}
 }
 
 /* Market summary. Leave each figure its own wrapping space on a phone. */
-.mb-pair,.mb-panel,.mb-detail{font-variant-numeric:tabular-nums;word-break:keep-all}
-.mb-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stApp .mb-pair .desk-index,.mb-panel{border:1px solid #293a4d;border-radius:15px;background:#122033;min-width:0;padding:14px 16px}
-.mb-pair .desk-index{display:grid;gap:2px;align-content:start}
-.mb-pair .desk-index strong,.mb-panel strong{font-size:1rem;line-height:1.45}
-.mb-pair .mb-price{font-size:clamp(1.24rem,5.9vw,1.9rem);font-weight:750;letter-spacing:-.035em;line-height:1.24}
-.mb-pair b{font-size:1rem}
-.mb-pair small,.mb-panel small{display:block;font-size:.8rem;color:#b7c8db;line-height:1.45}
+.mb-panel,.mb-detail{font-variant-numeric:tabular-nums;word-break:keep-all}
+.mb-panel{border:1px solid #293a4d;border-radius:15px;background:#122033;min-width:0;padding:14px 16px}
+.mb-panel strong{font-size:1rem;line-height:1.45}
+.mb-panel small{display:block;font-size:.8rem;color:#b7c8db;line-height:1.45}
 .mb-panel>small{display:inline}
-.mb-pair small{margin-top:4px}
-.mb-pair .mb-warn{color:#ffd374}
-:is(.mb-pair,.mb-panel,.mb-detail) .up{color:#ff8589}
-:is(.mb-pair,.mb-panel,.mb-detail) .down{color:#82b4ff}
+:is(.mb-panel,.mb-detail) .up{color:#ff8589}
+:is(.mb-panel,.mb-detail) .down{color:#82b4ff}
 .mb-row{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid #2a394c}
 .mb-row:first-of-type{margin-top:8px}
 .mb-row:last-child{padding-bottom:0}
@@ -378,8 +372,6 @@ p,li{line-height:1.6}
  .mb-row small{grid-area:2/1/3/3}
  .mb-row b{grid-area:1/2}
  .mb-panel{padding:11px 12px}
- .mb-pair{gap:8px}
- .mb-pair small{font-size:.74rem}
  .mb-funds{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr))}
  .stApp [data-testid="stTabs"] [role="tab"]{padding:.4rem .5rem}
 }
@@ -395,3 +387,6 @@ p,li{line-height:1.6}
  }
  .stApp [class*="st-key-etf_exclude"] label{max-width:100%;white-space:normal;word-break:keep-all}
 }
+
+.desk-pair .desk-index{min-width:0;overflow-wrap:anywhere}
+.desk-pair .desk-index:not(.pair-live) .desk-value{flex-direction:row;align-items:center}

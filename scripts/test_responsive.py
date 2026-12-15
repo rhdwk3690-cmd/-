@@ -53,12 +53,15 @@ try:
             assert title['height']<44
             assert menu==(width<769)
             assert abs(status['y']-title['y'])<30
-            cards=page.locator('.mb-pair .desk-index')
+            cards=page.locator('.desk-pair .desk-index')
             expect(cards).to_have_count(2)
             expect(page.locator('.mb-panel .mb-row')).to_have_count(3)
-            assert page.locator('.mb-pair .desk-index, .mb-panel, .mb-panel b, .mb-funds strong').evaluate_all(
+            assert page.locator('.desk-pair .desk-index, .mb-panel, .mb-panel b, .mb-funds strong').evaluate_all(
                 '(nodes)=>nodes.every(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=window.innerWidth+1)')
-            assert cards.first.bounding_box()['y']==cards.last.bounding_box()['y']
+            expect(page.locator('.mb-pair')).to_have_count(0)
+            expect(cards.locator('.desk-trend')).to_have_count(2)
+            expect(cards.locator('.desk-foot')).to_have_count(2)
+            assert (cards.first.bounding_box()['y']==cards.last.bounding_box()['y'])==(width>768)
             if width==390:
                 page.locator('.st-key-desk_menu button').click()
                 # The collapsed sidebar stays in the DOM outside the phone viewport.
