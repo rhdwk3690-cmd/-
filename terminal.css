@@ -329,3 +329,8 @@ h2,h3{margin:.4rem 0 .2rem}
 .desk-index{border-radius:16px;padding:16px}
 .desk-pair{display:grid;gap:12px}
 [data-testid="stTabs"] [role="tablist"]{gap:4px}
+
+/* UX: 터치 영역·가독성 */
+button{min-height:44px}
+[data-testid="stTabs"] [role="tab"]{padding:.6rem .9rem}
+p,li{line-height:1.6}
