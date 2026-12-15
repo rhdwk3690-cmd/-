@@ -50,8 +50,8 @@ def _broker_reports():
     out = []
     seen = set()
     end = date.today()
-    start = end - timedelta(days=7)
-    jobs = [(kind, page) for kind in ('CO', 'IN', 'MA') for page in (1, 2, 3, 4, 5)]
+    start = end - timedelta(days=14)
+    jobs = [(kind, page) for kind in ('CO', 'IN', 'MA') for page in range(1, 11)]
     for kind, page in jobs:
         resp = requests.get('https://consensus.hankyung.com/analysis/list',
                             params={'now_page': page, 'report_type': kind,
@@ -105,7 +105,7 @@ def _render_broker_reports():
     selected = st.session_state.get('report_selected')
     if selected:
         _show_pdf(selected)
-    for r in shown[:60]:
+    for r in shown[:150]:
         if st.button(r['제목'], key='report_' + r['PDF'].rsplit('=', 1)[-1], width='stretch'):
             st.session_state['report_selected'] = r
             st.rerun()
