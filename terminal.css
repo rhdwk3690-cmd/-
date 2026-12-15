@@ -383,3 +383,15 @@ p,li{line-height:1.6}
  .mb-funds{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr))}
  .stApp [data-testid="stTabs"] [role="tab"]{padding:.4rem .5rem}
 }
+
+/* Allow ETF options to flow to the next line, including the help icons. */
+.stApp [data-testid="stHorizontalBlock"]:has([class*="st-key-etf_exclude"]){
+ flex-wrap:wrap!important;gap:.4rem 1rem!important;
+}
+.stApp [class*="st-key-etf_exclude"]{min-width:0!important;max-width:100%!important}
+@media(max-width:540px){
+ .stApp [data-testid="stHorizontalBlock"]:has([class*="st-key-etf_exclude"]){
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ .stApp [class*="st-key-etf_exclude"] label{max-width:100%;white-space:normal;word-break:keep-all}
+}
