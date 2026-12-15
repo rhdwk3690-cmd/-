@@ -58,20 +58,10 @@ def read_bars(call,day,code):
         cursor=date.fromisoformat(min(d for d,r in rows))-timedelta(days=1)
     return out
 
-def _load_close(feed, key, secret, day, width, listing):
-    # No Streamlit calls in the worker. Reuse the broker's request lock.
-    from scripts.kis_breadth import gather, FAILED, CODES
-    def call(*args):
-        return request(feed,key,secret,*args)
-    try:
-        raw={m:read_bars(call,day,c) for m,c in CODES.items()}
-    except Exception:
-        return None,None
-    try:
-        observations=gather(call,day,raw,width,listing)
-    except FAILED:
-        observations=({m:[None]*5 for m in CODES},{m:'등락 수 대조 대기' for m in CODES})
-    return raw,observations
+@st.cache_data(ttl=600,max_entries=4,show_spinner=False)
+def daily(version,day,_cfg):
+    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
+    return {m:read_bars(call,day,c) for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]}
 
 
 @st.cache_data(ttl=300,max_entries=4,show_spinner=False)
@@ -93,6 +83,23 @@ def intraday(version,day,_cfg):
             out['_err']=str(e)[:120]
     return out
 
+
+@st.cache_data(ttl=600,max_entries=4,show_spinner=False)
+def kis_flow(version,day,_cfg):
+    import scripts.kis_activity as _ka
+    out={}
+    for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]:
+        try:
+            rows=_ka.request(_feed(version),_cfg[0],_cfg[1],'market',
+                dict(FID_COND_MRKT_DIV_CODE='U',FID_INPUT_ISCD=c,
+                     FID_INPUT_DATE_1=day.replace('-',''),FID_INPUT_DATE_2=day.replace('-','')))['output']
+            r=rows[0] if isinstance(rows,list) else rows
+            out[m]=dict(individual=int(float(r.get('prsn_ntby_tr_pbmn',0)))*1000000,
+                        foreign=int(float(r.get('frgn_ntby_tr_pbmn',0)))*1000000,
+                        institution=int(float(r.get('orgn_ntby_tr_pbmn',0)))*1000000)
+        except Exception:
+            pass
+    return out
 
 def native_series(history,raw,day,market):
     """For volume-sensitive math compare like with like for the entire replay."""
@@ -120,17 +127,7 @@ def render(snapshot,engine,integrated=False):
     cfg=config()
     if not granted(cfg):return
     try:
-        from close_loader import pending, ready
-        width=saved('pulse_breadth')
-        rank=saved('kr_flow')
-        listing={r['ticker']:r['market'] for r in rank.get('top200',[])}
-        revision=(max(hist),max(width,default=''),rank.get('date'))
-        job=pending(cfg[-1],day,revision,_load_close,(_feed(cfg[-1]),cfg[0],cfg[1],day,width,listing))
-        if not ready(job):
-            return
-        raw,observations=job[0].result()
-        if not raw:
-            raise QuoteError('한투 일봉 수신 대기')
+        raw=daily(cfg[-1],day,cfg)
         merged=extend(hist,raw,day)
         cards=[]
         for market in ('KOSPI','KOSDAQ'):
@@ -154,12 +151,19 @@ def render(snapshot,engine,integrated=False):
     except QuoteError as exc:
         st.caption('한투 마감 분석 대기 · '+str(exc))
         return
-    except Exception:
-        st.caption('한투 마감 자료 확인 대기 · KRX 종가 표시')
+    except (ValueError,TypeError,KeyError,IndexError,OverflowError):
+        st.caption('한투 마감 일봉 형식 확인 대기')
         return
-    st.session_state['_preview_observations']=(day,cfg[-1],observations)
-    st.session_state['_preview_counts']=observations[0]
     if integrated:
+        try:
+            from dashboard_quality import saved as _sv
+            _width=_sv('pulse_breadth')
+            _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
+            _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
+            st.session_state['_preview_counts']=_counts
+            st.session_state['_preview_flow']=kis_flow(cfg[-1],day,cfg)
+        except Exception:
+            pass
         return day, cards, cfg, merged, raw
     with st.container(border=True):
         st.markdown(f'**{day} 마감 분석 · 한투 일봉 잠정**')
@@ -174,6 +178,12 @@ def render(snapshot,engine,integrated=False):
             else:col.caption('DD·FTD 보류 · '+(a.get('reason') or '거래량 대조 대기'))
         risk_preview(cfg,day,merged,raw,[(s,a) for s,a,_f in cards])
     return day
+
+@st.cache_data(ttl=600,max_entries=6,show_spinner=False)
+def _observed(version,day,raw,width,listing,_cfg):
+    from scripts.kis_breadth import gather
+    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
+    return gather(call,day,raw,width,listing)
 
 @st.cache_resource(max_entries=2,show_spinner=False)
 def _accepted(version):
@@ -191,15 +201,17 @@ def risk_preview(cfg,day,merged,raw,cards):
     if sorted(merged)[-25:-1]!=sorted(width)[-24:]:
         st.caption('시장 폭과 일봉의 직전 24거래일이 달라 잠정 시장 환경 판정을 보류합니다.')
         return
+    listing={r['ticker']:r['market'] for r in saved('kr_flow').get('top200',[])}
     cache=_accepted(cfg[-1])
     key=(day,tuple((r['bstp_nmix_prpr'],r['acml_vol']) for m in CODES for r in raw[m] if r.get('stck_bsop_date')==day.replace('-','')))
     if key in cache:
         counts,issues=cache[key]
     else:
-        record=st.session_state.get('_preview_observations')
-        if not record or record[:2]!=(day,cfg[-1]):
-            return
-        counts,issues=record[2]
+        try:
+            counts,issues=_observed(cfg[-1],day,raw,width,listing,cfg)
+        except FAILED:
+            counts={m:[None]*5 for m in CODES}
+            issues={m:'등락 수 대조 대기' for m in CODES}
         if all(v[0] is not None for v in counts.values()) and (today.isoformat()>day or datetime.now(KST).hour>=18):
             if len(cache)>8:cache.clear()
             cache[key]=counts,issues
@@ -214,10 +226,9 @@ def risk_preview(cfg,day,merged,raw,cards):
     for m in CODES:
         try:r=evaluate(m,merged,series,audits[m],day,today,preview=True)
         except FAILED:
-            _lights.append(f'⚪ {m} 보류')
             _lines.append(m+' · 매도 압력 및 거래일 확인 대기')
             continue
-        _dot={'급락 발생':'🔴','경계':'🔴','주의':'🟠','관찰':'🟢'}.get(r['level'],'⚪')
+        _dot={'급락 발생':'🔴','경계':'🔴','주의':'🟠'}.get(r['level'],'🟢')
         _lights.append(f"{_dot} {m} {r['level']}")
         _lines.append(f"{m} 하루 {r['move']:+.2f}% · 20일 고점 대비 {r['draw']:+.2f}%")
         if counts[m][0] is not None:
@@ -226,18 +237,18 @@ def risk_preview(cfg,day,merged,raw,cards):
         missing=[name for name,flag,*_ in r['evidence'] if flag is None]
         checked=4-len(missing)
         _lines.append(f"{m} 확인 {checked}/4 · "+(' · '.join(r['hits']) if r['hits'] else '확인된 조건 중 해당 없음'))
-        if missing:_lines.append('미확인 · '+' · '.join(missing))
+        if missing:col.caption('미확인 · '+' · '.join(missing))
         for name,flag,value,rule in r['evidence']:
             detail.append(dict(시장=m,조건=name,판정='미확인' if flag is None else '해당' if flag else '미해당',관측값=value,기준=rule))
-    st.markdown(f'**급락 위험 · 한투 잠정**　{day}')
+    st.markdown('**급락 위험 · 한투 잠정**')
     st.markdown('　·　'.join(_lights))
     with st.expander('잠정 수치 상세'):
         for _l in _lines:st.caption(_l)
         if issues:st.caption(' · '.join(f'{m} {msg}' for m,msg in issues.items()))
-        if detail:
+    if detail:
+        with st.expander('잠정 위험 조건과 계산 근거'):
             import pandas as pd
             df=pd.DataFrame(detail)
             st.dataframe(df,hide_index=True,width='stretch')
             st.download_button('잠정 위험 조건 CSV',df.to_csv(index=False).encode('utf-8-sig'),f'kis_watch_{day}.csv','text/csv',key='kis_watch_csv',on_click='ignore')
     note('KRX 확정 자료가 들어오면 자동으로 전환됩니다. 잠정값은 판정 이력과 추천 현금 비중에 반영하지 않습니다.')
-    return bool(_lights)

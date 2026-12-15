@@ -146,7 +146,7 @@ def render_futures_flow():
                           mode='lines+markers',name='외국인 추정 명목금액')
         chart.add_hline(y=0,line_width=1,line_color='#9ba8b8')
         chart.update_layout(height=280,margin=dict(l=8,r=8,t=10,b=10),yaxis_title='억원 (추정 명목금액)')
-        st.plotly_chart(chart,use_container_width=True)
+        st.plotly_chart(chart,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     with st.expander('선물 일별 수급 내역 / CSV 다운로드'):
         history=[]
         for x in reversed(rows[-100:]):

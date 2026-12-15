@@ -89,7 +89,7 @@ def render():
                               yaxis=dict(range=[lo-pad,hi+pad],title='가격'),
                               paper_bgcolor='#101a28',plot_bgcolor='#101a28',
                               font=dict(color='#e5edf6'))
-            st.plotly_chart(fig,use_container_width=True)
+            st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     quote()
     st.link_button('야간선물 차트 ↗','https://sonmul.co.kr/',width='stretch')
     with st.expander('야간 체결 파일 연결'):

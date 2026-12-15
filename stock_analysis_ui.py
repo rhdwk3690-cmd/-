@@ -81,33 +81,28 @@ def render():
     cols[0].metric('현재가 (종가 기준)',f"{row['close']:,.0f}원")
     cols[1].metric(f'{origin} 거래대금',f"{row['traded_krw']/1e8:,.0f}억")
     cols[2].metric('시장',market)
-    # Fetch the report archive only when its tab is opened.
-    from inspect import signature
-    track = 'on_change' in signature(st.tabs).parameters
-    opts = dict(on_change='rerun',key='stock_tabs') if track else {}
-    trend, statements, flows, compare, reports_tab=st.tabs(['추세·RS','실적','수급','종목 비교','증권사 리포트'],**opts)
-    if not track or reports_tab.open:
-        with reports_tab:
-            try:
-                import importlib
-                import report_ui
-                importlib.reload(report_ui)
-                matched=[r for r in report_ui._broker_reports()
-                         if row['name'] in r['제목'] or code in r['제목']]
-                if matched:
-                    selected=st.session_state.get('report_selected')
-                    if selected and selected in matched:
-                        report_ui._show_pdf(selected)
-                    for r in matched[:20]:
-                        if st.button(r['제목'], key='stock_report_'+r['PDF'].rsplit('=',1)[-1], width='stretch'):
-                            st.session_state['report_selected']=r
-                            st.rerun()
-                        st.caption(f"{r['날짜']} · {r['증권사']} · {r['작성자']}")
-                else:
-                    st.info('최근 7일 안에 이 종목 리포트가 없습니다.')
-                st.caption('출처 한경 컨센서스 · 제목을 누르면 원문 PDF가 열립니다.')
-            except Exception:
-                st.warning('리포트 목록을 불러오지 못했습니다.')
+    trend, statements, flows, compare, reports_tab=st.tabs(['추세·RS','실적','수급','종목 비교','증권사 리포트'])
+    with reports_tab:
+        try:
+            import importlib
+            import report_ui
+            importlib.reload(report_ui)
+            matched=[r for r in report_ui._broker_reports()
+                     if row['name'] in r['제목'] or code in r['제목']]
+            if matched:
+                selected=st.session_state.get('report_selected')
+                if selected and selected in matched:
+                    report_ui._show_pdf(selected)
+                for r in matched[:20]:
+                    if st.button(r['제목'], key='stock_report_'+r['PDF'].rsplit('=',1)[-1], width='stretch'):
+                        st.session_state['report_selected']=r
+                        st.rerun()
+                    st.caption(f"{r['날짜']} · {r['증권사']} · {r['작성자']}")
+            else:
+                st.info('최근 7일 안에 이 종목 리포트가 없습니다.')
+            st.caption('출처 한경 컨센서스 · 제목을 누르면 원문 PDF가 열립니다.')
+        except Exception:
+            st.warning('리포트 목록을 불러오지 못했습니다.')
     from flow_pages import load_top, get_snapshot
     with flows:
         from kis_activity_ui import flows as kis_stock_flows

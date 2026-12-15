@@ -88,7 +88,7 @@ def show_adr_history(*,compact=False):
         fig.add_scatter(x=dates,y=values,mode='lines+markers',name='전체시장 ADR20')
         for threshold in (80,100,120):fig.add_hline(y=threshold,line_dash='dot',line_width=1)
         fig.update_layout(height=270,margin=dict(l=5,r=5,t=10,b=10),hovermode='x unified',yaxis_title='ADR20 (%)')
-        st.plotly_chart(fig,use_container_width=True)
+        st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     frame=pd.DataFrame(rows).iloc[::-1]
     st.dataframe(frame,hide_index=True,use_container_width=True)
     st.download_button('📥 ADR20 일별 상승·하락 종목 CSV',frame.to_csv(index=False).encode('utf-8-sig'),file_name='miner_adr20_stored.csv',mime='text/csv',key='miner_adr20_saved_csv')

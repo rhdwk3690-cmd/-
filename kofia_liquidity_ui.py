@@ -125,13 +125,13 @@ def render_kofia_liquidity():
     fig.add_scatter(x=view.index,y=view['예탁금(조원)'],name='예탁금',mode='lines')
     fig.add_scatter(x=view.index,y=view['신용융자(조원)'],name='신용융자',mode='lines')
     fig.update_layout(height=320,hovermode='x unified',margin=dict(l=5,r=5,t=15,b=10),yaxis_title='조원')
-    st.plotly_chart(fig,use_container_width=True)
+    st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     fig2=go.Figure()
     for k in ('예탁금 오실레이터(%)','신용 오실레이터(%)'):
         fig2.add_scatter(x=view.index,y=view[k],name=k,mode='lines')
     fig2.add_hline(y=0,line_width=1)
     fig2.update_layout(height=270,hovermode='x unified',margin=dict(l=5,r=5,t=15,b=10),yaxis_title='5/20 오실레이터 (%)')
-    st.plotly_chart(fig2,use_container_width=True)
+    st.plotly_chart(fig2,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     with st.expander('조회 내역과 출처 · CSV 다운로드'):
         df['출처']=['한투 (억원 단위)' if d.date().isoformat()>obj.get('official_through',day) else '금투협 FreeSIS' for d in df.index]
         data=df.sort_index(ascending=False)

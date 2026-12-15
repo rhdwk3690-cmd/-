@@ -58,6 +58,7 @@ def show_price(datasets,states,oneil_market_state):
     note('DD·FTD는 광부 자체 지수 가격·거래량 규칙. KRX 지수 일별 자료를 자체 분석하며 KRX·IBD 공식 신호가 아닙니다.')
 
 def show_official_liquidity():
+    st.markdown('**💰 증시 자금 · 예탁금·신용융자**')
     obj=read_dated('data/kr_kofia_liquidity.json','official_source_validated',minimum=60)
     if obj is None or obj.get('unit')!='KRW_million':
         st.warning('금융투자협회 공식 검증 자료 미확보. 비공식 자료로 공식 잔고를 대신 표시하지 않습니다.')
@@ -70,10 +71,12 @@ def show_official_liquidity():
         st.warning('금투협 공식 금액 형식 검증 실패');return
     d=last['deposit_million_krw']/1_000_000
     c=last['credit_million_krw']/1_000_000
-    from market_brief_ui import liquidity
-    liquidity(last['date'],d,c)
+    a,b,z=st.columns(3)
+    a.metric('예탁금',f'{d:.2f}조')
+    b.metric('신용융자',f'{c:.2f}조')
+    z.metric('신용/예탁',f'{100*c/d:.2f}%')
     from kofia_runtime import source_label
-    note(f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원 단위 · 지수 가격 자료일과 다를 수 있음")
+    note(f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원 단위 · 지수 가격 자료일과 다를 수 있음", short=f"{source_label(obj)} · {obj['latest_date']} 기준 · 조원")
     def osc(k):
         if len(h)<20:return None
         x=sum(r[k] for r in h[-5:])/5
@@ -81,22 +84,29 @@ def show_official_liquidity():
         return (x/y-1)*100 if y>0 else None
     ao=osc('deposit_million_krw');co=osc('credit_million_krw')
     if ao is not None and co is not None:
-        note(f'5/20일 평균 괴리: 예탁금 {ao:+.2f}% · 신용융자 {co:+.2f}%')
-
-
+        st.caption(f'5/20일 평균 괴리: 예탁금 {ao:+.2f}% · 신용융자 {co:+.2f}%')
 def show_flows():
-    from market_brief_ui import foreign_summary
-    foreign_summary()
+    from dashboard_quality import saved
+    from krx_market_ui import show_market_values
+    if show_market_values(saved('kr_flow').get('date')):return
+    st.markdown('**🏦 전체 현물·선물 외국인 수급**')
+    note('자금 흐름에서 KRX 현물·선물 거래실적을 불러오면 이곳에도 표시됩니다.')
 
 
 def render_market_signal_integrity(states,datasets,oneil_market_state):
-    show_flows()
-    show_official_liquidity()
-    with st.expander('지수 추세 · ADR · DD · FTD 검증'):
+    st.divider()
+    st.markdown('### 🔎 시장신호 근거판 | 증시 자금·ADR·DD·FTD')
+    note('여러 날짜·범위의 공개 원자료를 별도 표시합니다. 확인되지 않은 종합 매수·매도 점수는 만들지 않습니다.')
+    left,right=st.columns(2)
+    with left:
         show_price(datasets,states,oneil_market_state)
         from market_signal_adr_ui import show_adr_history
         show_adr_history(compact=True)
-        from market_signal_qa import render_quality_detail
-        render_quality_detail(datasets, oneil_market_state)
-        from market_regime_ui import render_market_environment
-        render_market_environment(states, datasets, oneil_market_state)
+    with right:
+        show_official_liquidity()
+        show_flows()
+    from market_signal_qa import render_quality_detail
+    render_quality_detail(datasets, oneil_market_state)
+    from market_regime_ui import render_market_environment
+    render_market_environment(states, datasets, oneil_market_state)
+    note('시장 추세 게이지는 기존 8개 가격 조건만 반영. ADR20·금투협 자금·DD·FTD·현물/선물 수급은 독립 근거이며 종합 점수화는 별도 백테스트 이후 검토합니다.')

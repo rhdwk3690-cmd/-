@@ -30,7 +30,7 @@ def graph(series,title,zero=False):
     f=go.Figure(go.Scatter(x=series.index,y=series,mode='lines',name=title))
     if zero:f.add_hline(y=0,line_dash='dot')
     f.update_layout(height=300,title=title,margin=dict(l=10,r=10,t=35,b=10))
-    st.plotly_chart(f,use_container_width=True)
+    st.plotly_chart(f,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
 if st.button('🔄 Yahoo 차트 데이터 새로 조회'):load.clear();st.rerun()
 a,b,c,d=st.tabs(['🌎 시장 종합','🛢️ 유가','📦 ETF 거래활동','🔎 개별 종목'])
 with a:
@@ -52,7 +52,7 @@ with b:
                 f=go.Figure()
                 for s,n in [(p,'가격'),(p.rolling(20).mean(),'MA20'),(p.rolling(60).mean(),'MA60')]:f.add_trace(go.Scatter(x=s.index,y=s,name=n))
                 f.update_layout(height=340)
-                st.plotly_chart(f,use_container_width=True)
+                st.plotly_chart(f,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
                 st.caption(f'{p.index[-1]:%Y-%m-%d} · 선물 시세는 현물유가와 다름')
             except Exception as e:st.warning(f'{name} 조회 실패: {e}')
 with c:
@@ -77,7 +77,7 @@ with d:
                 f=go.Figure()
                 for s,n in [(p,'종가'),(p.rolling(20).mean(),'MA20'),(p.rolling(60).mean(),'MA60'),(p.rolling(200).mean(),'MA200')]:f.add_trace(go.Scatter(x=s.index,y=s,name=n))
                 f.update_layout(height=350)
-                st.plotly_chart(f,use_container_width=True)
+                st.plotly_chart(f,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
             with r:graph(o.tail(252),'거래활동 오실레이터',True)
             st.info('외국인·기관 순매수 오실레이터와 TOP 200 수급은 별도 한국거래소 데이터 연결이 필요합니다. 가격/거래량으로 순매수를 추정하지 않습니다.')
         except Exception as e:st.error(f'종목 조회 실패: {e}')

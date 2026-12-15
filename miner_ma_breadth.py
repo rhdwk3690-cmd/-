@@ -238,7 +238,7 @@ def show_ma_breadth():
                               font=dict(color="#eef6ff"),
                               legend=dict(orientation="h", y=1.15, font=dict(color="#eef6ff")),
                               margin=dict(l=10,r=10,t=25,b=15))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
         st.dataframe(table, hide_index=True, use_container_width=True)
         st.download_button("📥 MA20·50·200 전체시장 근거 요약 CSV",
                            table.to_csv(index=False).encode("utf-8-sig"),

@@ -137,14 +137,14 @@ def render_market_liquidity():
     chart.add_scatter(x=view.index,y=view['deposit_trillion'],mode='lines',name='예탁금 (조원, 가정)')
     chart.add_scatter(x=view.index,y=view['credit_trillion'],mode='lines',name='신용융자 (조원, 가정)')
     chart.update_layout(height=300,legend=dict(orientation='h'),margin=dict(l=10,r=10,t=15,b=15),yaxis_title='조원 (단위 가정)',hovermode='x unified')
-    st.plotly_chart(chart,use_container_width=True)
+    st.plotly_chart(chart,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
 
     oschart=go.Figure()
     oschart.add_scatter(x=view.index,y=view['deposit_osc_pct'],mode='lines',name='예탁금 5/20 (%)')
     oschart.add_scatter(x=view.index,y=view['credit_osc_pct'],mode='lines',name='신용융자 5/20 (%)')
     oschart.add_hline(y=0,line_width=1)
     oschart.update_layout(height=260,legend=dict(orientation='h'),margin=dict(l=10,r=10,t=12,b=12),yaxis_title='5/20 평균 괴리 (%)',hovermode='x unified')
-    st.plotly_chart(oschart,use_container_width=True)
+    st.plotly_chart(oschart,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
 
     # Interpretation based on explicit indicators, never a direct trading order.
     if d_osc is not None and c_osc is not None:

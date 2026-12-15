@@ -194,7 +194,7 @@ def show_market_breadth():
         chart.update_layout(barmode='stack', height=275, margin=dict(l=5,r=5,t=10,b=5),
                             paper_bgcolor='#101a28', plot_bgcolor='#101a28',
                             font=dict(color='#dae8f5'), legend=dict(orientation='h',y=1.14))
-        st.plotly_chart(chart, use_container_width=True)
+        st.plotly_chart(chart, use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
         note('KRX 주식 일별 매매정보 · 거래대금 0인 종목 제외')
         st.download_button('📥 시장별 상승·하락 종목 수 CSV', market.to_csv(index=False).encode('utf-8-sig'),
                            'miner_breadth_daily.csv', mime='text/csv', key='miner_breadth_daily_csv')

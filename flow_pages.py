@@ -229,7 +229,7 @@ def show_flow_signals(meta=None, market='ALL'):
     fig.add_hline(y=0, line_color='#8b9caa', line_width=1)
     fig.update_layout(height=235, margin=dict(l=10, r=10, t=12, b=10), yaxis_title='순매수 / 거래대금 (%)',
                       paper_bgcolor='#101a28', plot_bgcolor='#101a28', font=dict(color='#e5edf6'))
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     if m['joint_strength_pct'] > 0 and m['diffusion_pct'] < 0:
         st.info('자금 합계는 순매수지만 동반 순매도 종목이 더 많습니다. 매수가 소수 종목에 집중됐을 가능성을 점검하세요.')
     elif m['joint_strength_pct'] < 0 and m['diffusion_pct'] > 0:
@@ -261,7 +261,7 @@ def show_flow_signals(meta=None, market='ALL'):
         chart.add_hline(y=0, line_color='#8b9caa', line_width=1)
         chart.update_layout(height=270, margin=dict(l=10, r=10, t=12, b=10), yaxis_title='합산 수급강도 (%)',
                             paper_bgcolor='#101a28', plot_bgcolor='#101a28', font=dict(color='#e5edf6'))
-        st.plotly_chart(chart, use_container_width=True)
+        st.plotly_chart(chart, use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     note('시장 전체 KRX 수급이 아닌 매일 바뀌는 TOP200 종목 표본. 선물 계약과 거래대금은 표본 집계에서 제외합니다.')
 
 
@@ -271,15 +271,13 @@ def cashflow():
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
-    market_view, sample_view, connect_view=st.tabs(['시장 전체','TOP200 표본','자료 연결'])
+    market_view, sample_view=st.tabs(['시장 전체','TOP200 표본'])
     with market_view:
-        from market_brief_ui import foreign_summary
-        foreign_summary()
         from kis_activity_ui import flows,funds
         flows()
         funds()
-        if day:
-            show_market_values(day)
+        if not show_market_values(day):
+            pass
         history=saved('pulse_breadth')
         if history:
             values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
@@ -298,16 +296,8 @@ def cashflow():
                               yaxis=dict(range=[lo-pad,hi+pad],title='억원'),
                               paper_bgcolor='#101a28',plot_bgcolor='#101a28',
                               font=dict(color='#e5edf6'))
-            st.plotly_chart(fig,use_container_width=True)
+            st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
             st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
-    with connect_view:
-        if day:
-            from krx_connect_ui import connections
-            connections(saved('kr_flow'))
-            show_market_import(day)
-            csv_panel()
-        else:
-            st.info('KRX 자료 기준일 확인 대기')
     with sample_view:
         note('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
         summary, flow, issue = _summary_data()

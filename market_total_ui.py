@@ -112,7 +112,7 @@ def render_market_totals():
     fig.add_hline(y=0,line_width=1)
     fig.update_layout(barmode='relative',height=300,margin=dict(l=10,r=10,t=10,b=10),
                       yaxis_title='순매수(억원)')
-    st.plotly_chart(fig,use_container_width=True)
+    st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     st.markdown('#### 현물 5·20거래일 누적 순매수')
     cum=[]
     for n in (5,20):

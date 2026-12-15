@@ -35,6 +35,37 @@ def sparkline(frame, current=None, intraday=None):
 
 
 
+def flow_line(name):
+    try:
+        kf=st.session_state.get('_preview_flow') or {}
+        if name in kf:
+            f={'individual_net_krw':kf[name]['individual'],'foreign_net_krw':kf[name]['foreign'],
+               'institution_net_krw':kf[name]['institution']}
+            h={'date':'한투'}
+        else:
+            d=saved('kr_market_total_flow')
+            h=d['history'][-1]; f=h[name]
+        def eok(v):
+            c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
+            return f'<b style="color:{c}">{v/1e8:+,.0f}억</b>'
+        return (f'<div class="desk-line"><span>수급 {h["date"][5:]}　개인 {eok(f["individual_net_krw"])}'
+                f'<br>외국인 {eok(f["foreign_net_krw"])}　기관 {eok(f["institution_net_krw"])}</span></div>')
+    except Exception:
+        return ''
+
+
+def futures_line(name):
+    if name!='KOSPI':return ''
+    try:
+        d=saved('kr_futures_flow'); h=d['history'][-1]
+        def c(v):
+            col='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
+            return f'<b style="color:{col}">{v:+,}계약</b>'
+        return (f'<div class="desk-line"><span>선물 수급 {h["date"][5:]}　개인 {c(h["individual_net_contracts"])}'
+                f'<br>외국인 {c(h["foreign_net_contracts"])}　기관 {c(h["institution_net_contracts"])}</span></div>')
+    except Exception:
+        return ''
+
 def signal_footer(audit):
     status='판정 보류'
     detail='독립 검산 보류 · '+str(audit.get('reason','자료 부족'))[:85]
@@ -52,14 +83,15 @@ def index_card(name,s,frame,audit,tag=None,counts=None,intraday=None):
     tone='gain' if s['pct']>0 else 'loss' if s['pct']<0 else 'flat'
     short,long=s['short'],s['long']
     return f"""<section class="desk-index">
-    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{escape(tag or 'KRX')} {s['date']:%m/%d}</time></div>
+    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{tag or format(s['date'],'%Y.%m.%d')}</time></div>
     <div class="desk-line desk-quote {tone}">
-    <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
+    <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b><span>{signal_footer(audit)}</span></div>
 </div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
     {f'<div class="desk-line"><span>상승 <b style="color:#ff6b6b">{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b style="color:#5b8cff">{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
-    {signal_footer(audit)}</section>"""
+    {flow_line(name)}
+    {futures_line(name)}</section>"""
 
 
 def current(snap, now):
@@ -70,13 +102,9 @@ def current(snap, now):
                 and 0 <= (now-snap.received).total_seconds() <= 20)
 
 
-def settled(states, frames, audits, tag=None, counts=None, intraday=None, *, inline_flows=True):
+def settled(states, frames, audits, tag=None, counts=None, intraday=None):
     tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m),intraday=(intraday or {}).get(m)) for m in MARKETS]
     st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
-    if inline_flows:
-        # Standalone callers do not have the dedicated flows tab.
-        from market_brief_ui import foreign_summary
-        foreign_summary()
 
 
 def card(market, quote, trend, state, frame, audit):
@@ -145,7 +173,7 @@ def live_pair(states, frames, audits):
     snap,issue=_feed(cfg[-1]).get(cfg[0],cfg[1],refresh)
     if issue or not current(snap,datetime.now(KST)):
         st.caption('한투 장중 시세 대기 · '+(issue or '당일 지수 확인 중')+' · 아래는 KRX 마감 기준입니다.')
-        settled(states,frames,audits,inline_flows=False)
+        settled(states,frames,audits)
         return
     sharp=[f'{m} {q.change:+.2f}%' for m,q in zip(MARKETS,snap.indices) if abs(q.change)>=2]
     if sharp:

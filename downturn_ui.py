@@ -23,7 +23,7 @@ def describe(x):
     if old:
         rotation=f"기존 주도주 {old['lag']}/{old['valid']}개 지수 하회 · 새 후보 {old['new']}개"
     else:
-        rotation='주도주 찾기 자료 대기'
+        rotation='주도주 교체 자료 대기'
     rebound='자료 대기' if not part else '조건 충족' if x['rebound'] else '조건 미충족'
     volume='투매 조건 충족' if x['panic'] else '투매 조건 미충족'
     info=(f"50일선 위 {part['now']:.1f}% ({part['change']:+.1f}%p) · {part['valid']:,}개 비교"

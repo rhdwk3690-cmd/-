@@ -98,12 +98,12 @@ try:
         fig.add_trace(go.Scatter(x=curve.index,y=curve,name='포트폴리오(매일 비중 재조정)'))
         fig.add_trace(go.Scatter(x=bm_curve.index,y=bm_curve,name='비교 지수'))
         fig.update_layout(title='누적 가치 (시작=1)',height=350,margin=dict(l=15,r=15,t=45,b=20))
-        st.plotly_chart(fig,use_container_width=True)
+        st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     with b:
         fig=go.Figure(go.Scatter(x=drawdown.index,y=drawdown*100,fill='tozeroy',name='포트폴리오 낙폭'))
         fig.add_hline(y=-warning_limit,line_dash='dash',line_color='red')
         fig.update_layout(title='포트폴리오 낙폭 (%)',height=350,margin=dict(l=15,r=15,t=45,b=20))
-        st.plotly_chart(fig,use_container_width=True)
+        st.plotly_chart(fig,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
 
     st.subheader('③ 손실 확대 위험 · 동반 하락 확인')
     left,right=st.columns(2)
@@ -123,7 +123,7 @@ try:
         heat=go.Figure(go.Heatmap(z=corr.values,x=corr.columns,y=corr.index,zmin=-1,zmax=1,zmid=0,
             colorscale='RdBu',reversescale=True,text=np.round(corr.values,2),texttemplate='%{text}'))
         heat.update_layout(height=340,margin=dict(l=20,r=20,t=10,b=20))
-        st.plotly_chart(heat,use_container_width=True)
+        st.plotly_chart(heat,use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
     st.subheader('④ 과거 스트레스 구간')
     rolling5=(1+portfolio_returns).rolling(5).apply(np.prod,raw=True)-1
     rolling20=(1+portfolio_returns).rolling(20).apply(np.prod,raw=True)-1
