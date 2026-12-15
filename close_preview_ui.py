@@ -66,7 +66,9 @@ def daily(version,day,_cfg):
 
 @st.cache_data(ttl=300,max_entries=4,show_spinner=False)
 def intraday(version,day,_cfg):
-    def call(*args):return request(_feed(version),_cfg[0],_cfg[1],*args)
+    import scripts.kis_activity as _ka
+    _ka.ROUTES['indexminute']=('inquire-time-indexchartprice','FHKUP03500200')
+    def call(*args):return _ka.request(_feed(version),_cfg[0],_cfg[1],*args)
     out={}
     for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]:
         try:
