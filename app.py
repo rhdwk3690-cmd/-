@@ -320,26 +320,42 @@ def market_signal():
                     st.caption(f'잠정 위험 점검 표시 대기 · {type(exc).__name__}')
             elif not paired:
                 settled(states,datasets,quality_reports)
-            if preview_day:render_watch(quality_reports)
         if paired:
             live_pair(states,datasets,quality_reports)
+        if len(states) == 2 and len({s['date'] for s in states.values()})==1:
+            fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
+            score = round(100 * fulfilled / 8)
+            zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
+                    '중립' if score <= 60 else '양호' if score <= 80 else '강세')
+            desk.price_gauge(score,zone,fulfilled)
         close_status(close_stamp)
         if not quote_config:
             render_kis()
-        if not preview_day:render_watch(quality_reports)
-        from downturn_ui import render as render_downturn
-        render_downturn(quality_reports)
+        # 급락 위험·하락 전환을 신호등 한 줄로 요약, 상세는 접어둔다.
+        try:
+            from scripts.market_watch import evaluate as _eval
+            from dashboard_quality import saved as _saved
+            from datetime import datetime as _dt
+            from zoneinfo import ZoneInfo as _ZI
+            _day=_saved('kr_flow').get('date'); _today=_dt.now(_ZI('Asia/Seoul')).date()
+            _lights=[]
+            for _m in ('KOSPI','KOSDAQ'):
+                try:
+                    _r=_eval(_m,_saved('krx_indices'),_saved('pulse_breadth'),quality_reports.get(_m,{}),_day,_today)
+                    _dot={'급락 발생':'🔴','경계':'🔴','주의':'🟠'}.get(_r['level'],'🟢')
+                    _lights.append(f"{_dot} {_m} {_r['level']}")
+                except Exception:
+                    _lights.append(f"⚪ {_m} 판정 보류")
+            st.markdown('**급락 위험**　'+'　·　'.join(_lights))
+        except Exception:
+            pass
+        with st.expander('급락 위험 · 하락 전환 상세'):
+            render_watch(quality_reports)
+            from downturn_ui import render as render_downturn
+            render_downturn(quality_reports)
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])
         with overview:
-            if len(states) == 2 and len({s['date'] for s in states.values()})==1:
-                fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
-                score = round(100 * fulfilled / 8)
-                zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
-                        '중립' if score <= 60 else '양호' if score <= 80 else '강세')
-                desk.price_gauge(score,zone,fulfilled)
-                note('가격 추세는 두 지수의 이동평균 조건만 반영합니다. 시장 환경 판정에는 DD·FTD와 ADR20도 사용합니다.')
-            else:
-                st.info('두 시장에 같은 기준일의 지수 종가가 있어야 가격 추세를 표시합니다.')
+            note('가격 추세는 지수 카드 아래 게이지를 보세요.')
 
             try:
                 from pulse_ui import show_risk
