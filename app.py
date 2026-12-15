@@ -215,11 +215,9 @@ def close_status(stamp):
     days = (max(saved('krx_indices'),default=None),max(saved('pulse_breadth'),default=None),
             saved('kr_flow').get('date'))
     if not all(days) or len(set(days)) != 1:
-        st.caption('자료 갱신 대기 · 지수, 시장 폭, TOP 200의 기준일을 확인 중입니다.')
+        st.caption('지수·시장 폭·TOP 200 기준일 확인 중')
     elif days[0] < target:
-        st.caption(f'KRX {days[0]} 기준 · {target} 마감 자료 대기 중 (휴장일 포함) · 새 자료 자동 반영')
-    else:
-        st.caption(f'KRX {days[0]} 기준 · 평일 15시 35분부터 마감 자료 확인 · 새 자료 자동 반영')
+        st.caption(f'KRX {target} 마감 대기')
 
 
 def market_signal():
@@ -299,8 +297,6 @@ def market_signal():
         if paired:
             live_pair(states,datasets,quality_reports)
         close_status(close_stamp)
-        from kis_activity_ui import money_line
-        money_line()
         if not quote_config:
             render_kis()
         if not preview_day:render_watch(quality_reports)

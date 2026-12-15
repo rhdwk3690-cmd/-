@@ -139,4 +139,3 @@ def live_pair(states, frames, audits):
         settled(states,frames,audits)
         return
     st.html(combined(snap,states,frames,audits,saved('krx_indices'),saved('pulse_breadth')))
-    st.caption('한국시간 · 5초마다 조회 시도 · 장중 ADR과 추세는 잠정치입니다. 시장 환경·DD·FTD·현금 비중은 확정 자료를 사용합니다.')

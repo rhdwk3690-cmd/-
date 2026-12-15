@@ -82,18 +82,6 @@ def flows(code=None):
                       'kis_net_'+(code or 'market'),'순매수 내역')
 
 @st.fragment(run_every=180)
-def money_line():
-    import kofia_runtime
-    try:
-        obj=kofia_runtime.display()
-        last=obj['history'][-1]
-        dep,cred=last['deposit_million_krw']/100,last['credit_million_krw']/100
-        origin='한투' if obj.get('status')=='kis_crosschecked' else '금투협'
-        st.caption(f"{last['date']} 증시 자금 · {origin} · 예탁금 {dep:,.0f}억 · 신용융자 {cred:,.0f}억 · 신용/예탁 {100*cred/dep:.2f}%")
-    except (OSError,KeyError,ValueError,TypeError,IndexError,ArithmeticError):
-        st.caption('증시 자금 대조 대기')
-
-@st.fragment(run_every=180)
 def funds():
     import kofia_runtime
     try:

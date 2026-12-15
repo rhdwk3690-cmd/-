@@ -27,6 +27,7 @@ if __name__=='__main__':
     yf.download=prices
     app=test('home',AppTest.from_file(str(Path.cwd()/'app.py'),default_timeout=60))
     assert any('급락 위험 점검' in s.value for s in app.subheader)
+    assert not any('새 자료 자동 반영' in s.value or '신용/예탁' in s.value for s in app.caption)
     assert any('하락 전환 점검' in s.value for s in app.subheader)
     assert any('하락 전환 점검 CSV' in s.proto.label for s in app.get('download_button'))
     if any(b.key=='turn_KOSPI' for b in app.button):

@@ -71,10 +71,12 @@ live_pair(states,frames,audits)"""
             app.run()
             self.assertFalse(app.exception)
             self.assertIn('pair-live',app.get('html')[0].proto.body)
+            self.assertFalse(app.caption)
             app.run()
             self.assertFalse(app.exception)
             markup=app.get('html')[0].proto.body
             self.assertNotIn('pair-live',markup)
+            self.assertTrue(any('시세 대기' in x.value for x in app.caption))
             self.assertEqual(markup.count('desk-index'),2)
             self.assertEqual(get.call_count,2)
 
