@@ -12,9 +12,11 @@ INDEX, WIDTH, RANK, LOG = ('krx_indices', 'pulse_breadth', 'kr_flow', 'kr_market
 
 
 def target_day(now):
+    # KRX OpenAPI opens the previous trading day at 08:00 KST next business
+    # day; today's close is never available the same evening.
     clock = now.astimezone(KST)
-    day = clock.date()
-    if clock.time() < time(15, 35):
+    day = clock.date() - timedelta(days=1)
+    if clock.time() < time(8, 0):
         day -= timedelta(days=1)
     while day.weekday() >= 5:
         day -= timedelta(days=1)
