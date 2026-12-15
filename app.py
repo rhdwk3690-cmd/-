@@ -329,13 +329,6 @@ def market_signal():
         if not preview_day:render_watch(quality_reports)
         from downturn_ui import render as render_downturn
         render_downturn(quality_reports)
-        with st.expander('용어 풀이 · ADR / DD / FTD / RS / DI'):
-            st.markdown(
-                '- **ADR20**: 최근 20일 상승 종목 수 ÷ 하락 종목 수 × 100. 100% 위면 오르는 종목이 더 많다는 뜻입니다.\n'
-                '- **DD (분산일)**: 지수가 거래량을 동반해 크게 빠진 날. 기관 매도 신호로 봅니다.\n'
-                '- **FTD (팔로스루데이)**: 조정 뒤 반등이 진짜인지 확인하는 날. 지수 1% 이상 상승 + 거래량 증가가 조건입니다.\n'
-                '- **RS**: 지수 대비 상대강도. 높을수록 시장보다 강하게 오른 종목입니다.\n'
-                '- **DI**: 종목 발굴에서 쓰는 자체 선별 지표입니다.')
         overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])
         with overview:
             if len(states) == 2 and len({s['date'] for s in states.values()})==1:
@@ -400,6 +393,13 @@ def market_signal():
             sector_buttons()
             note('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
         with sources:
+            with st.expander('용어 풀이 · ADR / DD / FTD / RS / DI'):
+                    st.markdown(
+                        '- **ADR20**: 최근 20일 상승 종목 수 ÷ 하락 종목 수 × 100. 100% 위면 오르는 종목이 더 많다는 뜻입니다.\n'
+                        '- **DD (분산일)**: 지수가 거래량을 동반해 크게 빠진 날. 기관 매도 신호로 봅니다.\n'
+                        '- **FTD (팔로스루데이)**: 조정 뒤 반등이 진짜인지 확인하는 날. 지수 1% 이상 상승 + 거래량 증가가 조건입니다.\n'
+                        '- **RS**: 지수 대비 상대강도. 높을수록 시장보다 강하게 오른 종목입니다.\n'
+                        '- **DI**: 종목 발굴에서 쓰는 자체 선별 지표입니다.')
             try:
                 from market_signal_summary import render_market_signal_integrity
                 render_market_signal_integrity(states, datasets, oneil_market_state)
