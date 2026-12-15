@@ -46,10 +46,17 @@ def _broker_reports():
     """Recent brokerage research list from Hankyung Consensus (기업/산업/시장)."""
     import re
     import requests
+    from datetime import date, timedelta
     out = []
-    for page in (1, 2, 3):
+    seen = set()
+    end = date.today()
+    start = end - timedelta(days=7)
+    jobs = [(kind, page) for kind in ('CO', 'IN', 'MA') for page in (1, 2, 3, 4, 5)]
+    for kind, page in jobs:
         resp = requests.get('https://consensus.hankyung.com/analysis/list',
-                            params={'now_page': page}, timeout=10,
+                            params={'now_page': page, 'report_type': kind,
+                                    'sdate': start.isoformat(), 'edate': end.isoformat(),
+                                    'pagenum': 20}, timeout=10,
                             headers={'User-Agent': 'Mozilla/5.0'})
         resp.raise_for_status()
         for row in re.findall(r'<tr[^>]*>(.*?)</tr>', resp.text, re.S):
@@ -62,9 +69,13 @@ def _broker_reports():
                 half = len(title) // 2
                 if title[:20] and title.find(title[:20], 10) > 0:
                     title = title[:title.find(title[:20], 10)].strip()
+                if link.group(1) in seen:
+                    continue
+                seen.add(link.group(1))
                 out.append({'날짜': cells[0], '분류': cells[1], '제목': title,
                             '작성자': cells[3], '증권사': cells[4],
                             'PDF': 'https://consensus.hankyung.com/analysis/downpdf?report_idx=' + link.group(1)})
+    out.sort(key=lambda r: r['날짜'], reverse=True)
     return out
 
 
@@ -85,7 +96,7 @@ def _render_broker_reports():
              if (kinds == '전체' or r['분류'] == kinds)
              and (not query or query in r['제목'] or query in r['증권사'])]
     st.caption(f'{len(shown)}건')
-    for r in shown[:40]:
+    for r in shown[:60]:
         st.markdown(f"[{r['제목']}]({r['PDF']})")
         st.caption(f"{r['날짜']} · {r['분류']} · {r['증권사']} · {r['작성자']}")
 
