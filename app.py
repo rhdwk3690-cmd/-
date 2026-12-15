@@ -539,7 +539,7 @@ def market_signal():
                 fig.add_trace(go.Scatter(x=df.index[-180:], y=df[key].iloc[-180:],
                                          name=label, line=dict(color=color,width=2 if key=='Close' else 1.5)))
             fig.update_layout(height=440, margin=dict(l=5,r=5,t=15,b=15),
-                              hovermode='x unified', legend=dict(orientation='h',y=-.15),
+                              hovermode='x unified', legend=dict(orientation='h',y=-.15),xaxis=dict(autorange=True),yaxis=dict(autorange=True),
                               paper_bgcolor='#101a28',plot_bgcolor='#101a28',
                               font=dict(color='#dae8f5'))
             st.plotly_chart(fig, use_container_width=True,config={'scrollZoom':False,'displayModeBar':False})
@@ -989,4 +989,5 @@ for _key in ('topmarket','miner_top200_search','miner_top200_class','miner_flow_
     if _key in st.session_state:
         st.session_state[_key] = st.session_state[_key]
 nav.run()
+st.caption('기준일 오래된 자료는 자료 점검에서 확인하세요.')
 st.caption('본 화면은 투자 권유가 아닌 정보 제공·연구용입니다. 데이터는 지연되거나 오류가 있을 수 있으며, 투자 판단과 책임은 본인에게 있습니다.')
