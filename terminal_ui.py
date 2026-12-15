@@ -70,31 +70,41 @@ def header(page, groups):
                 st.caption(f"{label} · {row['기준일']} 기준 · {row['상태']} · 최신 지수는 시장 신호에서 확인하세요.")
 
 
-def sparkline(frame):
+def sparkline(frame, current=None):
     values=frame['Close'].tail(20).tolist()
     if len(values)!=20: return ''
+    label='최근 20거래일'
+    description='최근 20거래일 종가'
+    if current is not None:
+        values=values[1:]+[current]
+        label='19일 + 장중'
+        description='직전 19거래일 종가와 현재 지수'
     low,high=min(values),max(values)
     # st.html strips inline SVG. Build a 2.5px line and fill from the same closes.
     points=[(i*100/19,50 if low==high else 92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
     upper=','.join(f'{x:.3f}% {y:.3f}%' for x,y in points)
     lower=','.join(f'{x:.3f}% {y+5:.3f}%' for x,y in reversed(points))
-    return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="최근 20거래일 종가">'
+    return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="{description}">'
             f'<i style="clip-path:polygon({upper},100% 100%,0% 100%);opacity:.12"></i>'
             f'<i style="clip-path:polygon({upper},{lower})"></i>'
             f'<b style="top:{points[-1][1]+2.5:.3f}%"></b></div>'
-            '<small>최근 20거래일</small></div>')
+            f'<small>{label}</small></div>')
 
 
-def index_card(name,s,frame,audit):
-    title={'KOSPI':'코스피','KOSDAQ':'코스닥'}[name]
-    if s is None:
-        return f'<section class="desk-index"><strong>{title}</strong><p>지수 자료 확인 대기</p></section>'
+def signal_footer(audit):
     status='판정 보류'
     detail='독립 검산 보류 · '+str(audit.get('reason','자료 부족'))[:85]
     if audit.get('status')=='verified':
         status=str(audit['market_status'])
         ftd=audit['ftd'][5:].replace('-','/') if audit['ftd'] else '없음'
         detail=f'DD {audit["dd_count"]}회　FTD {ftd}'
+    return f'<div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div>'
+
+
+def index_card(name,s,frame,audit):
+    title={'KOSPI':'코스피','KOSDAQ':'코스닥'}[name]
+    if s is None:
+        return f'<section class="desk-index"><strong>{title}</strong><p>지수 자료 확인 대기</p></section>'
     tone='gain' if s['pct']>0 else 'loss' if s['pct']<0 else 'flat'
     short,long=s['short'],s['long']
     return f"""<section class="desk-index">
@@ -104,7 +114,7 @@ def index_card(name,s,frame,audit):
     {sparkline(frame)}</div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
-    <div class="desk-line desk-foot"><b>{escape(status)}</b><span>{escape(detail)}</span></div></section>"""
+    {signal_footer(audit)}</section>"""
 
 
 def price_gauge(score,zone,fulfilled):

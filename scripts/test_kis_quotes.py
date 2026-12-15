@@ -23,7 +23,61 @@ def reply(body, code=200):
     return Mock(status_code=code,json=lambda:body)
 
 
+def paired_fixture():
+    import pandas as pd
+    from market_pair_ui import MARKETS
+    days=pd.bdate_range(end=CAL[-2],periods=205)
+    hist={d.strftime('%Y-%m-%d'):{m:[5000.] for m in MARKETS} for d in days}
+    width={d:{m:[400,400,50,60,90] for m in MARKETS} for d in hist}
+    states={m:dict(close=5000.,pct=-.8,date=days[-1],ma20=5000,ma200=5000,
+                   short=('중립','#fbbf24'),long=('경계','#f87171')) for m in MARKETS}
+    frames={m:pd.DataFrame({'Close':[5000.]*len(days)},index=days) for m in MARKETS}
+    qa={m:dict(status='verified',market_status='상승 압박',dd_count=2,ftd='2026-12-08') for m in MARKETS}
+    quotes=(k.Index(5050.,1.,900,350,45,520),k.Index(4900.,-2.,1000,600,70,1050))
+    return k.Snapshot(quotes,NOW,CAL),states,frames,qa,hist,width
+
+
 class Quotes(unittest.TestCase):
+    def test_paired_cards_and_unchanged_closes(self):
+        from market_pair_ui import combined,current
+        snap,states,frames,qa,hist,width=paired_fixture()
+        self.assertTrue(current(snap,NOW))
+        for clock in (NOW+timedelta(seconds=21),NOW-timedelta(seconds=1),NOW.replace(hour=16)):
+            self.assertFalse(current(snap,clock))
+        for dates in (CAL[:-1],()):
+            self.assertFalse(current(k.Snapshot(snap.indices,NOW,dates),NOW))
+        html=combined(snap,states,frames,qa,hist,width)
+        self.assertEqual(html.count('pair-live'),2)
+        self.assertEqual(html.count('지수 상승 중에도'),1)
+        for value in ('5,050.00','4,900.00','5,000.00','KRX 12/11 종가','DD 2회','FTD 12/08',
+                      '19일 + 장중','장중 ADR20 추정','잠정 추세'):
+            self.assertIn(value,html)
+        self.assertEqual(frames['KOSPI'].Close.iloc[-1],5000.)
+        self.assertEqual(max(hist),CAL[-2])
+        html=combined(snap,states,frames,qa,{},width)
+        self.assertNotIn('19일 + 장중',html)
+        self.assertIn('대조 대기',html)
+
+    def test_fragment_falls_back_to_settled_pair(self):
+        snap,states,frames,qa,hist,width=paired_fixture()
+        source="""from market_pair_ui import live_pair
+from scripts.test_kis_quotes import paired_fixture
+s,states,frames,audits,_,_=paired_fixture()
+live_pair(states,frames,audits)"""
+        app=AppTest.from_string(source,default_timeout=10)
+        app.secrets['kis']=dict(app_key='fake-id',app_secret='fake-key',public_quotes=True)
+        with patch('market_pair_ui.datetime',wraps=datetime) as dt,patch('market_pair_ui.saved',side_effect=[hist,width]),patch.object(k.Feed,'get',side_effect=[(snap,''),(None,'시세 확인 중')]) as get:
+            dt.now.return_value=NOW
+            app.run()
+            self.assertFalse(app.exception)
+            self.assertIn('pair-live',app.get('html')[0].proto.body)
+            app.run()
+            self.assertFalse(app.exception)
+            markup=app.get('html')[0].proto.body
+            self.assertNotIn('pair-live',markup)
+            self.assertEqual(markup.count('desk-index'),2)
+            self.assertEqual(get.call_count,2)
+
     def test_https_fixed_routes_cache_and_rate(self):
         with patch.object(k.requests,'request',side_effect=[
                 reply(TOKEN),reply(D),reply(D),reply({'rt_cd':'0','output':ROW}),

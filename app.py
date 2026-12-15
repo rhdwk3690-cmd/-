@@ -259,12 +259,15 @@ def market_signal():
             quality_reports[name] = {'status': 'withheld', 'reason': f'독립검산 오류 ({type(exc).__name__})'}
 
     if view == '종합':
-        from kis_ui import render as render_kis, config as kis_config
+        from kis_ui import render as render_kis, config as kis_config, granted
+        from scripts.kis_quotes import market_window
+        from market_pair_ui import live_pair, settled
         quote_config=kis_config()
+        intraday=market_window(datetime.now(KST)) and not st.session_state.get('portal_snapshot')
+        paired=intraday and granted(quote_config)
         preview_day=None
         if quote_config:
-            from scripts.kis_quotes import market_window
-            if market_window(datetime.now(KST)) or quote_config[2] is not None:
+            if not paired and (market_window(datetime.now(KST)) or quote_config[2] is not None):
                 render_kis()
             if not st.session_state.get('portal_snapshot'):
                 from close_preview_ui import render as show_close_preview
@@ -273,7 +276,7 @@ def market_signal():
                 from scripts.collect_signal_close import target_day
                 close_day=max(saved('krx_indices'),default='—')
                 expected=target_day(datetime.now(KST))
-                if not preview_day:
+                if not preview_day and not paired:
                     st.markdown(f'**KRX 마감 분석 · {close_day}**')
                     if close_day < expected:
                         st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
@@ -290,10 +293,11 @@ def market_signal():
                 st.warning('시장 관찰 환경 표시 오류 · 지수 신호 화면은 계속 이용할 수 있습니다.')
                 st.caption(f'부가 화면 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
 
-            tiles=[desk.index_card(m,states.get(m),datasets.get(m),quality_reports.get(m,{}))
-                   for m in SIGNAL_TICKERS]
-            st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+            if not paired:
+                settled(states,datasets,quality_reports)
             if preview_day:render_watch(quality_reports)
+        if paired:
+            live_pair(states,datasets,quality_reports)
         close_status(close_stamp)
         from kis_activity_ui import money_line
         money_line()

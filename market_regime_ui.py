@@ -67,7 +67,7 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
     from html import escape
     metrics=''
     if result['code']!='withheld':
-        metrics=(f'<div><small>전체 ADR20</small><b>{result["adr20"]["value"]:.1f}%</b></div>'
+        metrics=(f'<div><small>마감 ADR20</small><b>{result["adr20"]["value"]:.1f}%</b></div>'
                  f'<div><small>추세 조건</small><b>{result["price_flags"]} / 8</b></div>'
                  f'<div><small>유효 FTD</small><b>{result["ftd_count"]} / 2</b></div>')
     day=escape(str(result.get('date') or '기준일 확인 중'))

@@ -4,6 +4,8 @@ from shutil import which
 import re
 import subprocess
 import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
 from urllib.request import urlopen
 import time
 
@@ -18,8 +20,19 @@ try:
         except OSError:time.sleep(.3)
     with sync_playwright() as driver:
         browser=driver.chromium.launch(executable_path=which('google-chrome'))
+        from market_pair_ui import combined
+        from scripts.test_kis_quotes import paired_fixture
+        panel=combined(*paired_fixture())
+        styles=Path('terminal.css').read_text()
         for width in (390,360,320,1440):
             page=browser.new_page(viewport={'width':width,'height':850})
+            page.set_content('<style>body{margin:0;padding:16px;font-family:sans-serif}*{box-sizing:border-box}'+styles+
+                             '</style><main class="stApp">'+panel+'</main>')
+            live=page.locator('.pair-live')
+            expect(live).to_have_count(2)
+            assert live.evaluate_all('(nodes)=>nodes.every(e=>e.scrollWidth<=e.clientWidth && e.getBoundingClientRect().right<=window.innerWidth)')
+            assert (live.first.bounding_box()['y']==live.last.bounding_box()['y'])==(width>768)
+            print('PASS combined intraday cards',width,flush=True)
             page.goto(url)
             page.locator('.desk-title').wait_for()
             page.get_by_role('tab',name='상세 분석',exact=True).first.wait_for()
