@@ -64,15 +64,14 @@ def index_card(name,s,frame,audit,tag=None,counts=None,intraday=None):
     tone='gain' if s['pct']>0 else 'loss' if s['pct']<0 else 'flat'
     short,long=s['short'],s['long']
     return f"""<section class="desk-index">
-    <div class="desk-line"><strong>{title} <small>{name}</small></strong><time>{tag or format(s['date'],'%Y.%m.%d')}</time></div>
+    <div class="desk-line"><strong>{title} <small>{name}</small></strong><span>{signal_footer(audit)}</span><time>{tag or format(s['date'],'%Y.%m.%d')}</time></div>
     <div class="desk-line desk-quote {tone}">
     <div class="desk-value"><div class="desk-number">{s['close']:,.2f}</div><b class="desk-delta">{s['pct']:+.2f}%</b></div>
 </div>
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
     {f'<div class="desk-line"><span>상승 <b style="color:#ff6b6b">{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b style="color:#5b8cff">{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
-    {flow_line(name)}
-    {signal_footer(audit)}</section>"""
+    {flow_line(name)}</section>"""
 
 
 def current(snap, now):
