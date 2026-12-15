@@ -320,3 +320,6 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 h2,h3{margin:.4rem 0 .2rem}
 [data-testid="stExpander"]{border-radius:14px}
 [data-testid="stTabs"] [role="tab"]{font-weight:700}
+
+.desk-index .desk-line{padding:.18rem 0}
+.desk-number{font-size:2rem}
