@@ -24,8 +24,11 @@ def placeholder(title, description, next_steps):
 
 
 def etfs():
-    from pulse_ui import show_etf
-    show_etf()
+    # fileWatcher is off, so imported modules can stay stale after a push.
+    import importlib
+    import pulse_ui
+    importlib.reload(pulse_ui)
+    pulse_ui.show_etf()
 
 def report():
     from report_ui import render
