@@ -53,7 +53,7 @@ def buttons():
             info='자료 확인 대기'
         if col.button(f'**{NAMES[m]} 주도주 찾기　↗**  \n{info}',key='miner_card_rotation_'+m,width='stretch',help=reason or data['date']):
             st.session_state['rotation_market']=m
-            st.session_state['miner_signal_view']='주도주 찾기'
+            st.session_state['miner_signal_view']='주도주 교체'
             st.rerun()
 
 

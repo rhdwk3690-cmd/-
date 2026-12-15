@@ -87,7 +87,7 @@ def render(audits):
         if rotation:
             for market,name in NAMES.items():
                 if st.button(name+' 기존 주도주와 새 후보 보기',key='turn_'+market,width='stretch'):
-                    st.session_state.update(rotation_market=market,rotation_filter='전체',rotation_query='',miner_signal_view='주도주 찾기')
+                    st.session_state.update(rotation_market=market,rotation_filter='전체',rotation_query='',miner_signal_view='주도주 교체')
                     st.rerun()
         st.download_button('하락 전환 점검 CSV',pd.DataFrame(details).to_csv(index=False).encode('utf-8-sig'),
                            f'downturn_{day}.csv','text/csv',on_click='ignore')

@@ -235,8 +235,6 @@ def market_signal():
     if 'miner_signal_view' not in st.session_state:
         st.session_state.miner_signal_view = '종합'
     view = st.session_state.miner_signal_view
-    if view == '주도주 교체':
-        view = st.session_state.miner_signal_view = '주도주 찾기'
     if view != '종합':
         if st.button('←  시장 신호 종합으로 돌아가기', key='miner_signal_back'):
             st.session_state.miner_signal_view = '종합'
@@ -427,12 +425,13 @@ def market_signal():
         return
 
     # 2) 위의 카드에서 진입하는 상세 화면: 기본 페이지에는 펼치지 않음
-    st.markdown(f'### {view} · 상세 분석')
+    title = '주도주 찾기' if view == '주도주 교체' else view
+    st.markdown(f'### {title} · 상세 분석')
     if view == '업종별 순환매':
         from sector_ui import render as show_sectors
         show_sectors()
         return
-    if view == '주도주 찾기':
+    if view in ('주도주 교체','주도주 찾기'):
         from rotation_ui import render as show_rotation
         show_rotation()
         return
