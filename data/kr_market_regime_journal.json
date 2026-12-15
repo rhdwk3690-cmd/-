@@ -1,7 +1,7 @@
 {
   "schema": "miner-market-regime-journal-v1",
   "status": "observational_unbacktested",
-  "source": "Yahoo Finance verified daily index closes; live Npay-index-volume QA; dated maedong breadth",
+  "source": "KRX Open API for new observations; legacy Yahoo, Npay and maedong history retained",
   "rule_scope": "daily point-in-time labels; no retroactive label backfill",
   "outcome_scope": "close-to-close uninvested index returns and close-based peak-to-trough MDD",
   "horizons_trading_sessions": [
@@ -3026,6 +3026,38 @@
       {
         "date": "2026-12-02",
         "close": 5336.799805
+      },
+      {
+        "date": "2026-12-03",
+        "close": 5518.27
+      },
+      {
+        "date": "2026-12-04",
+        "close": 5241.55
+      },
+      {
+        "date": "2026-12-07",
+        "close": 5223.94
+      },
+      {
+        "date": "2026-12-08",
+        "close": 5328.41
+      },
+      {
+        "date": "2026-12-09",
+        "close": 5260.88
+      },
+      {
+        "date": "2026-12-10",
+        "close": 5351.09
+      },
+      {
+        "date": "2026-12-11",
+        "close": 5064.32
+      },
+      {
+        "date": "2026-12-14",
+        "close": 5131.24
       }
     ],
     "KOSDAQ": [
@@ -6044,6 +6076,38 @@
       {
         "date": "2026-12-02",
         "close": 734.859985
+      },
+      {
+        "date": "2026-12-03",
+        "close": 756.13
+      },
+      {
+        "date": "2026-12-04",
+        "close": 711.39
+      },
+      {
+        "date": "2026-12-07",
+        "close": 707.27
+      },
+      {
+        "date": "2026-12-08",
+        "close": 729.53
+      },
+      {
+        "date": "2026-12-09",
+        "close": 724.63
+      },
+      {
+        "date": "2026-12-10",
+        "close": 733.78
+      },
+      {
+        "date": "2026-12-11",
+        "close": 707.88
+      },
+      {
+        "date": "2026-12-14",
+        "close": 734.17
       }
     ]
   },
@@ -6129,7 +6193,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 23,
+          "completed_sessions": 31,
           "needed_sessions": 60
         }
       }
@@ -6219,7 +6283,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 22,
+          "completed_sessions": 30,
           "needed_sessions": 60
         }
       }
@@ -6309,7 +6373,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 21,
+          "completed_sessions": 29,
           "needed_sessions": 60
         }
       }
@@ -6399,7 +6463,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 20,
+          "completed_sessions": 28,
           "needed_sessions": 60
         }
       }
@@ -6471,13 +6535,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 19,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-03",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5383.799805,
+            "exit_close": 5518.27,
+            "return_pct": 2.4977,
+            "max_drawdown_pct": -12.7473
+          },
+          "KOSDAQ": {
+            "entry_close": 678.409973,
+            "exit_close": 756.13,
+            "return_pct": 11.4562,
+            "max_drawdown_pct": -9.878
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 19,
+          "completed_sessions": 27,
           "needed_sessions": 60
         }
       }
@@ -6549,13 +6625,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 18,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-04",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5059.689941,
+            "exit_close": 5241.55,
+            "return_pct": 3.5943,
+            "max_drawdown_pct": -12.6103
+          },
+          "KOSDAQ": {
+            "entry_close": 644.27002,
+            "exit_close": 711.39,
+            "return_pct": 10.418,
+            "max_drawdown_pct": -9.878
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 18,
+          "completed_sessions": 26,
           "needed_sessions": 60
         }
       }
@@ -6627,13 +6715,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 17,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-07",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5018.850098,
+            "exit_close": 5223.94,
+            "return_pct": 4.0864,
+            "max_drawdown_pct": -12.6103
+          },
+          "KOSDAQ": {
+            "entry_close": 638.969971,
+            "exit_close": 707.27,
+            "return_pct": 10.6891,
+            "max_drawdown_pct": -9.878
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 17,
+          "completed_sessions": 25,
           "needed_sessions": 60
         }
       }
@@ -6705,13 +6805,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 16,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-08",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5239.129883,
+            "exit_close": 5328.41,
+            "return_pct": 1.7041,
+            "max_drawdown_pct": -12.6103
+          },
+          "KOSDAQ": {
+            "entry_close": 667.609985,
+            "exit_close": 729.53,
+            "return_pct": 9.2749,
+            "max_drawdown_pct": -9.878
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 16,
+          "completed_sessions": 24,
           "needed_sessions": 60
         }
       }
@@ -6783,13 +6895,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 15,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-09",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5375.359863,
+            "exit_close": 5260.88,
+            "return_pct": -2.1297,
+            "max_drawdown_pct": -12.6103
+          },
+          "KOSDAQ": {
+            "entry_close": 705.099976,
+            "exit_close": 724.63,
+            "return_pct": 2.7698,
+            "max_drawdown_pct": -9.878
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 15,
+          "completed_sessions": 23,
           "needed_sessions": 60
         }
       }
@@ -6861,13 +6985,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 14,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-10",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5342.72998,
+            "exit_close": 5351.09,
+            "return_pct": 0.1565,
+            "max_drawdown_pct": -12.0766
+          },
+          "KOSDAQ": {
+            "entry_close": 696.530029,
+            "exit_close": 733.78,
+            "return_pct": 5.3479,
+            "max_drawdown_pct": -9.1773
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 14,
+          "completed_sessions": 22,
           "needed_sessions": 60
         }
       }
@@ -6939,13 +7075,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 13,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-11",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5290.529785,
+            "exit_close": 5064.32,
+            "return_pct": -4.2757,
+            "max_drawdown_pct": -11.2091
+          },
+          "KOSDAQ": {
+            "entry_close": 699.659973,
+            "exit_close": 707.88,
+            "return_pct": 1.1749,
+            "max_drawdown_pct": -9.1773
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 13,
+          "completed_sessions": 21,
           "needed_sessions": 60
         }
       }
@@ -7017,13 +7165,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 12,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-14",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 5100.5,
+            "exit_close": 5131.24,
+            "return_pct": 0.6027,
+            "max_drawdown_pct": -8.5712
+          },
+          "KOSDAQ": {
+            "entry_close": 665.650024,
+            "exit_close": 734.17,
+            "return_pct": 10.2937,
+            "max_drawdown_pct": -7.2078
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 12,
+          "completed_sessions": 20,
           "needed_sessions": 60
         }
       }
@@ -7096,12 +7256,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 11,
+          "completed_sessions": 19,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 11,
+          "completed_sessions": 19,
           "needed_sessions": 60
         }
       }
@@ -7174,12 +7334,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 10,
+          "completed_sessions": 18,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 10,
+          "completed_sessions": 18,
           "needed_sessions": 60
         }
       }
@@ -7252,12 +7412,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 9,
+          "completed_sessions": 17,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 9,
+          "completed_sessions": 17,
           "needed_sessions": 60
         }
       }
@@ -7330,12 +7490,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 16,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 16,
           "needed_sessions": 60
         }
       }
@@ -7408,12 +7568,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 7,
+          "completed_sessions": 15,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 7,
+          "completed_sessions": 15,
           "needed_sessions": 60
         }
       }
@@ -7486,12 +7646,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 6,
+          "completed_sessions": 14,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 6,
+          "completed_sessions": 14,
           "needed_sessions": 60
         }
       }
@@ -7564,12 +7724,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 5,
+          "completed_sessions": 13,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 5,
+          "completed_sessions": 13,
           "needed_sessions": 60
         }
       }
@@ -7624,18 +7784,30 @@
       "observed_at_kst": "2026-11-26T17:03:45.833585+09:00",
       "forward": {
         "5": {
-          "status": "pending",
-          "completed_sessions": 4,
-          "needed_sessions": 5
+          "status": "mature",
+          "exit_date": "2026-12-03",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 4711.209961,
+            "exit_close": 5518.27,
+            "return_pct": 17.1306,
+            "max_drawdown_pct": 0.0
+          },
+          "KOSDAQ": {
+            "entry_close": 655.710022,
+            "exit_close": 756.13,
+            "return_pct": 15.3147,
+            "max_drawdown_pct": -0.6558
+          }
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 4,
+          "completed_sessions": 12,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 4,
+          "completed_sessions": 12,
           "needed_sessions": 60
         }
       }
@@ -7690,18 +7862,30 @@
       "observed_at_kst": "2026-11-27T17:02:04.347716+09:00",
       "forward": {
         "5": {
-          "status": "pending",
-          "completed_sessions": 3,
-          "needed_sessions": 5
+          "status": "mature",
+          "exit_date": "2026-12-04",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 4915.680176,
+            "exit_close": 5241.55,
+            "return_pct": 6.6292,
+            "max_drawdown_pct": -5.0146
+          },
+          "KOSDAQ": {
+            "entry_close": 708.98999,
+            "exit_close": 711.39,
+            "return_pct": 0.3385,
+            "max_drawdown_pct": -5.917
+          }
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 11,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 11,
           "needed_sessions": 60
         }
       }
@@ -7756,6 +7940,85 @@
       "observed_at_kst": "2026-12-02T12:32:01.504362+09:00",
       "forward": {
         "5": {
+          "status": "mature",
+          "exit_date": "2026-12-09",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 5336.799805,
+            "exit_close": 5260.88,
+            "return_pct": -1.4226,
+            "max_drawdown_pct": -5.3337
+          },
+          "KOSDAQ": {
+            "entry_close": 734.859985,
+            "exit_close": 724.63,
+            "return_pct": -1.3921,
+            "max_drawdown_pct": -6.4619
+          }
+        },
+        "20": {
+          "status": "pending",
+          "completed_sessions": 8,
+          "needed_sessions": 20
+        },
+        "60": {
+          "status": "pending",
+          "completed_sessions": 8,
+          "needed_sessions": 60
+        }
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "code": "watch",
+      "environment": "반등 관찰 · 신규 매수 신중",
+      "rule_version": "experiment-v2-krx-2026-12",
+      "price_flags": 2,
+      "dd_counts": {
+        "KOSPI": 2,
+        "KOSDAQ": 2
+      },
+      "ftd_count": 2,
+      "adr20_date": "2026-12-14",
+      "adr20_value": 111.28,
+      "reasons": [
+        "반등이나 지수 개선만으로 추세 회복을 확정하기 어렵습니다",
+        "추세 2/8, 최대 DD 2회, FTD 2개 지수, ADR20 111.28%"
+      ],
+      "index_close": {
+        "KOSPI": 5131.24,
+        "KOSDAQ": 734.17
+      },
+      "qa": {
+        "KOSPI": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-14",
+          "dd_count": 2,
+          "ftd": "2026-12-08",
+          "market_status": "상승 압박",
+          "source": "KRX Open API · KOSPI",
+          "matched": 221
+        },
+        "KOSDAQ": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-14",
+          "dd_count": 2,
+          "ftd": "2026-12-03",
+          "market_status": "상승 압박",
+          "source": "KRX Open API · KOSDAQ",
+          "matched": 221
+        }
+      },
+      "source_date_verified": {
+        "KOSPI": "2026-12-14",
+        "KOSDAQ": "2026-12-14"
+      },
+      "source": "KRX Open API",
+      "observed_at_kst": "2026-12-15T11:41:37.418220+09:00",
+      "forward": {
+        "5": {
           "status": "pending",
           "completed_sessions": 0,
           "needed_sessions": 5
@@ -7773,5 +8036,5 @@
       }
     }
   ],
-  "updated_at_kst": "2026-12-02T12:32:01.504362+09:00"
+  "updated_at_kst": "2026-12-15T11:41:37.418220+09:00"
 }
