@@ -20,7 +20,7 @@ def sparkline(frame, current=None, intraday=None):
         label='19일 + 장중'
         description='직전 19거래일 종가와 현재 지수'
     # Center the chart on yesterday's close so today reads above/below it.
-    center=frame['Close'].iloc[-2] if intraday else values[-2]
+    center=values[0] if intraday else values[-2]
     span=max(abs(v-center) for v in values) or 1
     low,high=center-span,center+span
     points=[(i*100/(len(values)-1),92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
