@@ -11,10 +11,10 @@ MARKETS = ('KOSPI', 'KOSDAQ')
 
 
 def sparkline(frame, current=None):
-    values=frame['Close'].tail(20).tolist()
-    if len(values)!=20: return ''
-    label='일봉 20일 · 가운데=어제 종가'
-    description='최근 20거래일 종가'
+    values=frame['Close'].tail(2).tolist()
+    if len(values)!=2: return ''
+    label='당일 · 가운데=어제 종가'
+    description='어제 종가 대비 당일'
     if current is not None:
         values=values[1:]+[current]
         label='19일 + 장중'
@@ -23,7 +23,7 @@ def sparkline(frame, current=None):
     center=values[-2]
     span=max(abs(v-center) for v in values) or 1
     low,high=center-span,center+span
-    points=[(i*100/19,92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
+    points=[(i*100,92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
     upper=','.join(f'{x:.3f}% {y:.3f}%' for x,y in points)
     lower=','.join(f'{x:.3f}% {y+5:.3f}%' for x,y in reversed(points))
     return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="{description}">'
