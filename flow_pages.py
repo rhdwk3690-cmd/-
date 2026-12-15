@@ -290,7 +290,18 @@ def cashflow():
             note('거래 규모만 표시합니다. 투자자별 순매수 방향은 알 수 없습니다.', short='거래 규모만 확인 · 순매수 미확인')
             chart=values.set_index('기준일')
             chart.index=pd.to_datetime(chart.index)
-            st.line_chart(chart,color=['#84b5ff','#68e3c6'],height=285)
+            import plotly.graph_objects as go
+            fig=go.Figure()
+            for col,color in zip(chart.columns,['#84b5ff','#68e3c6']):
+                fig.add_scatter(x=chart.index,y=chart[col],name=col,mode='lines',
+                                line=dict(color=color,width=2))
+            lo=float(chart.min().min()); hi=float(chart.max().max())
+            pad=max((hi-lo)*0.1,1)
+            fig.update_layout(height=285,margin=dict(l=10,r=10,t=12,b=10),
+                              yaxis=dict(range=[lo-pad,hi+pad],title='억원'),
+                              paper_bgcolor='#101a28',plot_bgcolor='#101a28',
+                              font=dict(color='#e5edf6'))
+            st.plotly_chart(fig,use_container_width=True)
             st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
     with inputs:
         csv_panel()

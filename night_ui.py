@@ -79,8 +79,17 @@ def render():
         st.metric(f"{item['month'][:4]}년 {item['month'][4:]}월물 · {label}",f"{item['price']:,.2f}p",change)
         st.caption(f"{item['stamp']:%Y-%m-%d %H:%M:%S} KST · {source}")
         if len(rows)>1:
-            import pandas as pd
-            st.line_chart(pd.DataFrame({'가격':[x['price'] for x in rows]},index=[x['stamp'].replace(tzinfo=None) for x in rows]),height=165)
+            import plotly.graph_objects as go
+            prices=[x['price'] for x in rows]
+            lo,hi=min(prices),max(prices)
+            pad=max((hi-lo)*0.15,0.5)
+            fig=go.Figure(go.Scatter(x=[x['stamp'].replace(tzinfo=None) for x in rows],y=prices,
+                                     mode='lines',line=dict(color='#f4bd62',width=2)))
+            fig.update_layout(height=165,margin=dict(l=8,r=8,t=8,b=8),
+                              yaxis=dict(range=[lo-pad,hi+pad],title='가격'),
+                              paper_bgcolor='#101a28',plot_bgcolor='#101a28',
+                              font=dict(color='#e5edf6'))
+            st.plotly_chart(fig,use_container_width=True)
     quote()
     st.link_button('야간선물 차트 ↗','https://sonmul.co.kr/',width='stretch')
     with st.expander('야간 체결 파일 연결'):
