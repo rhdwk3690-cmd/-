@@ -143,7 +143,7 @@ def render(snapshot,engine,integrated=False):
             _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
             _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
             st.session_state['_preview_counts']=_counts
-            st.session_state['_preview_intraday']=intraday(cfg[-1],day,cfg)
+            st.session_state['_preview_intraday']=intraday(cfg[-1]+'v2',day,cfg)
         except Exception:
             pass
         return day, cards, cfg, merged, raw
