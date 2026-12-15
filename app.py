@@ -240,6 +240,12 @@ def market_signal():
             st.session_state.miner_signal_view = '종합'
             st.rerun()
         note('상세 분석 · KRX 지수 일봉 · 연구용 자체 계산')
+    else:
+        with st.container(horizontal=True, gap='small'):
+            for label in ('주도주 교체', '업종별 순환매', '시장 체력'):
+                if st.button(label, key='miner_shortcut_' + label):
+                    st.session_state.miner_signal_view = label
+                    st.rerun()
 
     if st.session_state.pop('refresh_indices',False):
         from dashboard_quality import _load
