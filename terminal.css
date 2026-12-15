@@ -338,3 +338,8 @@ p,li{line-height:1.6}
 .desk-index .desk-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .desk-value{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .desk-foot{font-size:.85rem;opacity:.9}
+
+@media(max-width:640px){
+ [data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important}
+ [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{min-width:0!important;flex:1 1 0!important}
+}
