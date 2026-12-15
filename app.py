@@ -913,7 +913,7 @@ _sync(_saved('kr_flow'))
 if st.session_state.get('_last_section')!=nav.title:
     if nav.title=='시장 신호':
         st.session_state['miner_signal_view']='종합'
-    if nav.title=='종합 상황판':
+    if nav.title=='상황판':
         st.session_state['miner_overview_page']='home'
     st.session_state['_last_section']=nav.title
 desk.header(nav,groups)
