@@ -95,11 +95,15 @@ def current(snap, now):
                 and 0 <= (now-snap.received).total_seconds() <= 20)
 
 
-def settled(states, frames, audits, tag=None, counts=None, intraday=None):
+def settled(states, frames, audits, tag=None, counts=None, intraday=None, *, inline_flows=True):
     tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m),intraday=(intraday or {}).get(m)) for m in MARKETS]
     st.html(brief_pair(states,tag))
     with st.expander('지수 상세 · 추세와 등락'):
         st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+    if inline_flows:
+        # Standalone callers do not have the dedicated flows tab.
+        from market_brief_ui import foreign_summary
+        foreign_summary()
 
 
 def card(market, quote, trend, state, frame, audit):
@@ -168,7 +172,7 @@ def live_pair(states, frames, audits):
     snap,issue=_feed(cfg[-1]).get(cfg[0],cfg[1],refresh)
     if issue or not current(snap,datetime.now(KST)):
         st.caption('한투 장중 시세 대기 · '+(issue or '당일 지수 확인 중')+' · 아래는 KRX 마감 기준입니다.')
-        settled(states,frames,audits)
+        settled(states,frames,audits,inline_flows=False)
         return
     sharp=[f'{m} {q.change:+.2f}%' for m,q in zip(MARKETS,snap.indices) if abs(q.change)>=2]
     if sharp:

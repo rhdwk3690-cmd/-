@@ -286,9 +286,8 @@ def market_signal():
                 from scripts.collect_signal_close import target_day
                 close_day=max(saved('krx_indices'),default='—')
                 expected=target_day(datetime.now(KST))
-                if not paired:
-                    if close_day < expected:
-                        st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
+                if not paired and close_day < expected:
+                    st.caption(f'KRX {close_day} 기준 · {expected} 마감 대기')
         from market_watch_ui import render as render_watch
         with st.container():
             # Clean market regime status: tap once to inspect verified evidence.
@@ -314,14 +313,14 @@ def market_signal():
                 p_states={m:c[0] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_frames={m:c[2] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
-                settled(p_states,p_frames,p_audits,tag='한투 잠정',counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
+                settled(p_states,p_frames,p_audits,tag='한투 잠정',inline_flows=False,counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
                 try:
                     with st.container(border=True):
                         preview_risk=risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
                 except Exception as exc:
                     st.caption(f'잠정 위험 점검 표시 대기 · {type(exc).__name__}')
             elif not paired:
-                settled(states,datasets,quality_reports)
+                settled(states,datasets,quality_reports,inline_flows=False)
         if paired:
             live_pair(states,datasets,quality_reports)
         close_status(close_stamp)

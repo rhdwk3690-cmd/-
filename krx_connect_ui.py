@@ -10,6 +10,9 @@ def sync(rank):
     day=rank.get('date')
     for key in ('krx_markets','krx_import'):
         obj=st.session_state.get(key)
+        # A verified market file may precede publication of the TOP200 ranking.
+        if key=='krx_markets' and obj and day and (obj.get('date') or '')>day:
+            continue
         if obj and obj.get('date')!=day:
             st.session_state.pop(key,None)
     if not day or os.getenv('KRX_PRIVATE_DELIVERY')!='enabled':return

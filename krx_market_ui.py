@@ -12,7 +12,12 @@ def current(day):
 
 
 def show_market_import(day):
-    with st.expander(f'현물·선물 거래실적 개별 연결 · {day}'):
+    from market_brief_ui import snapshot
+    dates = sorted({day} | {row[0] for row in snapshot().values() if row and row[0]>=day},reverse=True)
+    with st.expander('현물·선물 거래실적 개별 연결'):
+        if len(dates)>1:
+            day=st.selectbox('거래실적 기준일',dates,key='market_file_date')
+        st.caption(f'{day} 거래실적')
         st.markdown('[KRX 정보데이터시스템](https://data.krx.co.kr/)에서 **기본 통계 → 주식 또는 파생상품 → 거래실적 → 투자자별 거래실적**을 선택하세요.')
         st.caption('하루의 기간 합계 CSV를 시장별로 선택하세요. 거래대금 매도·매수·순매수 열과 외국인·기관합계·개인 행이 필요합니다. 선물은 거래량 3개 열도 필요합니다.')
         st.caption('원본에 날짜·시장·단위가 없을 수 있어 직접 확인이 필요합니다. 적용하면 이전 묶음을 교체하며 이 세션에서만 사용합니다.')
@@ -37,6 +42,7 @@ def show_market_import(day):
 
 
 def show_market_values(day):
+    day=(st.session_state.get('krx_markets') or {}).get('date') or day
     markets=current(day)
     if not markets:return False
     rows=[]

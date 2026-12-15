@@ -21,7 +21,7 @@ def value(n, unit='억'):
     return f'<b class="{tone}">{text}{unit}</b>'
 
 
-def select_row(name, day, manual, kis, fallback, today):
+def select_row(name, day, manual, kis, today):
     # Dated observations only. Prefer KRX, then KIS for the same trading day.
     candidates = []
     def add(stamp, source, amounts, priority):
@@ -41,13 +41,6 @@ def select_row(name, day, manual, kis, fallback, today):
         if kis and kis[0] and kis[0][0]:
             top = kis[0][0][0]
             add(top.get('기준일'),'한투 이전' if kis[1] else '한투',[top.get(a) for a in ACTORS],2)
-        if fallback:
-            obj, history = fallback
-            if history and obj.get('unit') == 'KRW':
-                row = history[-1]
-                part = row['KOSPI' if name == NAMES[0] else 'KOSDAQ']
-                add(row['date'],'네이버 저장' if obj['source'].startswith('Naver') else 'KRX 저장',
-                    [part[k+'_net_krw']/1e8 for k in ('foreign','institution','individual')],1)
     if candidates:
         stamp,_,source,amounts = max(candidates)
         return stamp,source,amounts
@@ -57,12 +50,11 @@ def snapshot():
     from dashboard_quality import saved
     from krx_market_ui import current
     from kis_activity_ui import read
-    from market_total_ui import read_verified_market_total
     today = datetime.now(ZoneInfo('Asia/Seoul')).date()
     day = saved('kr_flow').get('date')
+    day = (st.session_state.get('krx_markets') or {}).get('date') or day
     manual = current(day)
     private = st.session_state.get('portal_snapshot')
-    fallback = None if private else read_verified_market_total()[0]
     rows = {}
     for name in NAMES:
         kis = None
@@ -71,7 +63,7 @@ def snapshot():
                 kis = read('market',name)
             except (ValueError,TypeError,KeyError,OSError,RuntimeError):
                 pass
-        rows[name] = select_row(name,day,manual,kis,fallback,today)
+        rows[name] = select_row(name,day,manual,kis,today)
     return rows
 
 
@@ -93,7 +85,7 @@ def row_html(name, row, reference):
 def foreign_summary():
     from dashboard_quality import saved
     rows = snapshot()
-    reference = max([saved('kr_flow').get('date') or '']+[r[0] for r in rows.values() if r])
+    reference = max([saved('kr_flow').get('date') or '',max(saved('krx_indices'),default='')]+[r[0] for r in rows.values() if r])
     body = ''.join(row_html(name,rows[name],reference) for name in NAMES)
     st.html('<section class="mb-panel"><strong>외국인 순매수</strong>'+body+'</section>')
     if any(rows.values()):
