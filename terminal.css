@@ -310,3 +310,8 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 .stApp [data-testid="stSidebar"],
 .stApp [data-testid="stSidebarCollapsedControl"],
 .stApp [data-testid="collapsedControl"] {display:none!important}
+
+/* Hide Streamlit top header bar */
+.stApp [data-testid="stHeader"],
+.stApp header[data-testid="stHeader"] {display:none!important}
+.stApp .block-container {padding-top:1rem!important}
