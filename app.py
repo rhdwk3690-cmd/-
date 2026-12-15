@@ -890,17 +890,17 @@ def top200():
 
 pages=[
     st.Page(market_signal,title='시장 신호',icon=':material/monitoring:',default=True),
-    st.Page('pages/1_광부_종합상황판.py',title='종합 상황판',icon=':material/public:'),
+    st.Page('pages/1_광부_종합상황판.py',title='상황판',icon=':material/public:'),
     st.Page(report,title='리포트',icon=':material/summarize:'),
     st.Page(cashflow,title='자금 흐름',icon=':material/swap_horiz:'),
-    st.Page(etfs,title='ETF 분석',icon=':material/layers:'),
-    st.Page(sectors,title='업종별 순환매',icon=':material/cycle:'),
+    st.Page(etfs,title='ETF',icon=':material/layers:'),
+    st.Page(sectors,title='업종 순환매',icon=':material/cycle:'),
     st.Page(top200,title='TOP 200',icon=':material/leaderboard:'),
     st.Page(candidates,title='종목 발굴',icon=':material/filter_alt:'),
     st.Page(rotation,title='주도주 교체',icon=':material/swap_vert:'),
     st.Page(individual,title='종목 분석',icon=':material/search:'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon=':material/shield:'),
-    st.Page(research,title='전략 연구실',icon=':material/science:'),
+    st.Page(research,title='연구실',icon=':material/science:'),
 ]
 
 groups={'오늘':pages[:3],'시장':pages[3:6],'종목':pages[6:10],'전략':pages[10:]}

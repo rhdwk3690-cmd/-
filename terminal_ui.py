@@ -35,7 +35,7 @@ def header(page, groups):
         table=None
     # Use Streamlit links to retain the session (filters, in-memory portfolio).
     notes_toggle(st.sidebar, "sidebar")
-    shortcuts = ('시장 신호','종목 분석','리포트','계좌 방어','전략 연구실')
+    shortcuts = ('시장 신호','종목 분석','리포트','계좌 방어','연구실')
     links_by_title = {p.title:p for group in groups.values() for p in group}
     with st.container(horizontal=True,key='desk_dock',gap=None):
         for title, short in zip(shortcuts, ('시장','종목','리포트','방어','연구실')):
