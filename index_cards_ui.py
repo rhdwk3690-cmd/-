@@ -13,15 +13,17 @@ MARKETS = ('KOSPI', 'KOSDAQ')
 def sparkline(frame, current=None):
     values=frame['Close'].tail(20).tolist()
     if len(values)!=20: return ''
-    label='일봉 · 최근 20거래일'
+    label='일봉 20일 · 가운데=어제 종가'
     description='최근 20거래일 종가'
     if current is not None:
         values=values[1:]+[current]
         label='19일 + 장중'
         description='직전 19거래일 종가와 현재 지수'
-    low,high=min(values),max(values)
-    # st.html strips inline SVG. Build a 2.5px line and fill from the same closes.
-    points=[(i*100/19,50 if low==high else 92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
+    # Center the chart on yesterday's close so today reads above/below it.
+    center=values[-2]
+    span=max(abs(v-center) for v in values) or 1
+    low,high=center-span,center+span
+    points=[(i*100/19,92-(v-low)*84/(high-low)) for i,v in enumerate(values)]
     upper=','.join(f'{x:.3f}% {y:.3f}%' for x,y in points)
     lower=','.join(f'{x:.3f}% {y+5:.3f}%' for x,y in reversed(points))
     return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="{description}">'
