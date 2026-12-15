@@ -308,3 +308,6 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 
 
 
+
+/* Hide Streamlit top header bar */
+.stApp [data-testid="stHeader"] {display:none!important}
