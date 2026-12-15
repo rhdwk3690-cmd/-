@@ -313,7 +313,11 @@ def market_signal():
                 p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_frames={m:c[2] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 settled(p_states,p_frames,p_audits,tag='한투 잠정')
-                risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
+                try:
+                    with st.container(border=True):
+                        risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
+                except Exception as exc:
+                    st.caption(f'잠정 위험 점검 표시 대기 · {type(exc).__name__}')
             elif not paired:
                 settled(states,datasets,quality_reports)
             if preview_day:render_watch(quality_reports)
