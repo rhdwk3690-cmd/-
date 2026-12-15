@@ -355,7 +355,7 @@ def market_signal():
             render_watch(quality_reports)
             from downturn_ui import render as render_downturn
             render_downturn(quality_reports)
-        overview, details, sources = st.tabs(['추세·쏠림', '상세 분석', '검증·이력'])
+        details, overview, sources = st.tabs(['신호별 상세 분석', '추세·쏠림', '검증·이력'])
         with overview:
             note('가격 추세는 지수 카드 아래 게이지를 보세요.')
 
@@ -394,9 +394,9 @@ def market_signal():
                 ('추세 차트','시장 추세 변화',
                  '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
             ]
-            for i in range(0, len(cards), 2):
-                left, right = st.columns(2, gap='small')
-                for col, (id_, title, description) in zip((left, right), cards[i:i+2]):
+            for i in range(0, len(cards), 3):
+                cols = st.columns(3, gap='small')
+                for col, (id_, title, description) in zip(cols, cards[i:i+3]):
                     with col:
                         label = f'**{title}　↗**'
                         if id_ in ('시장 체력','매도 압력','반등 확인') or show_notes():
