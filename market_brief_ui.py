@@ -4,6 +4,7 @@ from html import escape
 from math import isfinite
 from zoneinfo import ZoneInfo
 import streamlit as st
+from kis_futures_flow import read_futures
 
 NAMES = ('코스피', '코스닥', '코스피200 선물')
 ACTORS = ('외국인', '기관', '개인')
@@ -37,6 +38,11 @@ def select_row(name, day, manual, kis, today):
         rec = manual[name]
         items = [rec[k] for k in ('외국인','기관합계','개인')]
         add(day,'KRX', [v.get('contracts') if future else v['net']/1e8 for v in items],3)
+    if future and kis and kis[0] and kis[0][0]:
+        top=kis[0][0][0]
+        qty=[top.get(a+'(계약)') for a in ACTORS]
+        if all(type(x) is int for x in qty):
+            add(top.get('기준일'),'한투 이전' if kis[1] else '한투',qty,2)
     if not future:
         if kis and kis[0] and kis[0][0]:
             top = kis[0][0][0]
@@ -58,9 +64,9 @@ def snapshot():
     rows = {}
     for name in NAMES:
         kis = None
-        if name != NAMES[2] and not private:
+        if not private:
             try:
-                kis = read('market',name)
+                kis = read_futures() if name==NAMES[2] else read('market',name)
             except (ValueError,TypeError,KeyError,OSError,RuntimeError):
                 pass
         rows[name] = select_row(name,day,manual,kis,today)
@@ -70,7 +76,7 @@ def snapshot():
 def row_html(name, row, reference):
     future = name == NAMES[2]
     if not row:
-        state = 'KRX 파일 대기' if future else '수신 대기'
+        state = '한투 수신 또는 KRX 파일 대기' if future else '수신 대기'
         return f'<div class="mb-row"><strong>{name}</strong><small>{state}</small></div>'
     stamp,source,amounts = row
     label = stamp[5:].replace('-','/')+' · '+source

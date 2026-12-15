@@ -5,6 +5,7 @@ from time import monotonic
 import pandas as pd
 import streamlit as st
 from dashboard_notes import note
+from kis_futures_flow import read_futures
 from scripts.kis_activity import fetch,request,MARKETS,GROUPS
 from scripts.kis_quotes import KST,QuoteError,market_window
 from kis_ui import config,granted,_feed
@@ -76,6 +77,19 @@ def flows(code=None):
             for col,k in zip(st.columns(3),GROUPS):
                 col.metric(k,format(top[k],'+,.2f' if code else '+,.1f'))
             history.extend([dict(시장=name,**r) if not code else r for r in rows])
+        if code is None and not st.session_state.get('portal_snapshot'):
+            data=result(read_futures())
+            if data:
+                rows,_,stamp=data
+                top=rows[0]
+                st.markdown('**코스피200 선물 · 순매수**')
+                st.caption(f"{top['기준일']} 기준 · 한투 {stamp:%m/%d %H:%M} 조회 · 현물과 별도")
+                for col,k in zip(st.columns(3),GROUPS):
+                    col.metric(k,format(top[k+'(계약)'],'+,')+'계약')
+                    col.caption(f"명목 약 {top[k+'(억원)']:+,.1f}억원")
+                st.caption('명목금액은 순계약 수 × 코스피200 지수 × 25만원으로 추산합니다. 실제 체결대금과 차이가 있습니다.')
+                with st.expander('선물 일별 순매수 · 계약 및 명목금액'):
+                    table(rows,'kis_futures','선물 순매수')
         if history:
             note('한투 일별 게시값 · 당일 집계 전에는 직전 자료 표시 · KRX 수급 파일과 별도')
             with st.expander('일별 순매수 내역 · 억원'):

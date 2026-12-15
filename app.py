@@ -12,8 +12,14 @@ st.set_page_config(page_title='광부 투자터미널', page_icon='⛏️', layo
 import terminal_ui as desk
 desk.theme()
 
-# Upgrade the shared scan as a unit when Streamlit keeps old imports alive.
+# Update both views together in long-lived Streamlit workers.
 import importlib
+import kis_activity_ui, market_brief_ui
+for module in (kis_activity_ui, market_brief_ui):
+    if not hasattr(module,'read_futures'):
+        importlib.reload(module)
+
+# Upgrade the shared scan as a unit when Streamlit keeps old imports alive.
 from scripts import kis_close
 if not hasattr(kis_close,'CloseMismatch'):
     importlib.reload(kis_close)
@@ -411,7 +417,7 @@ def market_signal():
                 ('증시 자금','증시 자금',
                  '예탁금 · 신용잔고 · 5/20일 오실레이터  |  일별 게시 자료'),
                 ('외국인·기관 수급','외국인·기관 수급',
-                 '한투 일별 현물 · KRX 현물·선물 CSV'),
+                 '한투 일별 현물·선물 · KRX CSV 대조'),
                 ('추세 차트','시장 추세 변화',
                  '코스피·코스닥 가격 / MA20·MA50·MA200 차트'),
             ]

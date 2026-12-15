@@ -295,6 +295,19 @@ class Activity(unittest.TestCase):
         data['기준일']='2099-01-01'
         self.assertIsNone(select_row('코스닥',day,{},kis,today))
 
+    def test_futures_flow(self):
+        from kis_futures_flow import parse_futures
+        from market_brief_ui import select_row,NAMES
+        r=dict(stck_bsop_date='20261214',bstp_nmix_prpr='800',frgn_ntby_qty='-101',
+               orgn_ntby_qty='89',prsn_ntby_qty='12',frgn_ntby_tr_pbmn='-20200')
+        rows=parse_futures([r],NOW.date())
+        self.assertEqual(rows[0]['외국인(억원)'],-202)
+        kis=((rows,None,NOW),'')
+        self.assertEqual(select_row(NAMES[2],None,{},kis,NOW.date())[2],[-101,89,12])
+        for bad in [dict(r,frgn_ntby_qty='1.2'),dict(r,stck_bsop_date='20261215'),
+                    dict(r,bstp_nmix_prpr='nan'),dict(r,orgn_ntby_qty='')]:
+            with self.assertRaises((ValueError,k.QuoteError)):parse_futures([bad],NOW.date())
+
     def test_market_dates_and_amounts(self):
         from scripts.kis_activity import flows,fetch
         day=NOW.date()
@@ -452,7 +465,8 @@ class Activity(unittest.TestCase):
             self.assertEqual(kind,'market')
             price='5064.32' if params['FID_INPUT_ISCD']=='0001' else '707.88'
             return {'output':[dict(sample,bstp_nmix_prpr=price)]}
-        with patch('kis_activity_ui.request',side_effect=response) as req, \
+        with patch('kis_futures_flow.request',side_effect=response), \
+                patch('kis_activity_ui.request',side_effect=response) as req, \
                 patch('dashboard_quality.saved',return_value={'2026-12-11':{'KOSPI':[5064.32],'KOSDAQ':[707.88]}}), \
                 patch('kis_activity_ui.datetime',wraps=datetime) as clock:
             clock.now.return_value=NOW
