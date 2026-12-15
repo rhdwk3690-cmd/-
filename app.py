@@ -278,21 +278,16 @@ def market_signal():
             if not paired and (market_window(datetime.now(KST)) or quote_config[2] is not None):
                 render_kis()
             if not st.session_state.get('portal_snapshot'):
-                from close_preview_ui import render as show_close_preview
-                preview_day=show_close_preview(signal_snapshot,oneil_market_state)
                 from dashboard_quality import saved
                 from scripts.collect_signal_close import target_day
                 close_day=max(saved('krx_indices'),default='—')
                 expected=target_day(datetime.now(KST))
-                if not preview_day and not paired:
+                if not paired:
                     st.markdown(f'**KRX 마감 분석 · {close_day}**')
                     if close_day < expected:
                         st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
-        if preview_day:
-            note(f'{preview_day} 한투 잠정 분석을 먼저 표시합니다. 아래 상세 지표와 이력은 KRX {close_day} 기준입니다.', short=f'한투 {preview_day} 잠정 · KRX {close_day} 확정')
         from market_watch_ui import render as render_watch
-        archive=st.expander(f'KRX 마감 분석 · {close_day} 확정 자료') if preview_day else st.container()
-        with archive:
+        with st.container():
             # Clean market regime status: tap once to inspect verified evidence.
             try:
                 from market_regime_ui import render_market_environment_compact
@@ -303,6 +298,10 @@ def market_signal():
 
             if not paired:
                 settled(states,datasets,quality_reports)
+            # 한투 잠정 수치는 KRX 마감 분석 안에 함께 표시한다.
+            if quote_config and not st.session_state.get('portal_snapshot'):
+                from close_preview_ui import render as show_close_preview
+                preview_day=show_close_preview(signal_snapshot,oneil_market_state)
             if preview_day:render_watch(quality_reports)
         if paired:
             live_pair(states,datasets,quality_reports)
