@@ -1,6 +1,8 @@
 """Market participation and ETF primary / secondary activity."""
 from pathlib import Path
 import json
+import re
+from unicodedata import normalize
 from datetime import datetime, date
 from zoneinfo import ZoneInfo
 
@@ -106,6 +108,30 @@ def daily(h):
     return pd.DataFrame(rows,columns=['기준일','비교일','코드','ETF','순설정 추정(억)','거래대금(억)','상장좌수','NAV(원)'])
 
 
+# KRX short names include the issuer and often omit "코스피" in 200 funds.
+# Match the entire strategy, so e.g. "200 IT" and "S&P500금융" remain sectors.
+_INDEX = re.compile(
+    r'(?:(?P<kr>(?:코스피|KOSPI)(?:200|100|50|대형주|중형주|소형주)?|K?200|'
+    r'(?:코스닥|KOSDAQ)(?:150|글로벌)?|KRX(?:100|300)|MSCI(?:KOREA|코리아))'
+    r'|(?P<us>(?:미국|US)?(?:S&?P(?:500|400|600|1500)|(?:나스닥|NASDAQ)(?:100|종합|넥스트100)?|'
+    r'(?:다우존스|다우산업|DOWJONES|다우)(?:30)?|DJIA|(?:러셀|RUSSELL)(?:1000|2000|3000)|'
+    r'MSCIUSA|전체시장)|미국(?:500|3개지수)))'
+    r'(?:지수|선물|TR|PR|액티브|동일가중|레버리지|인버스|[23]X|합성|환헤지|환노출|엔화노출|H)*'
+)
+_KR_UNNAMED = {'114800','122630','123310','123320','145670','152500'}
+
+
+def index_market(code, name):
+    if code in _KR_UNNAMED:
+        return 'kr'
+    text = normalize('NFKC', name).strip().upper()
+    for label in (text, text.partition(' ')[2]):
+        match = _INDEX.fullmatch(re.sub(r'[\s()\-]', '', label))
+        if match:
+            return 'kr' if match['kr'] else 'us'
+    return ''
+
+
 def show_etf():
     note('상장좌수로 추정한 순설정과 장내 거래대금을 비교합니다.')
     h=read('etf')
@@ -123,19 +149,30 @@ def show_etf():
     all_rows=daily(h)
     f,t='순설정 추정(억)','거래대금(억)'
     q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500',key='etf_query').strip()
-    exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude',help='이름에 레버리지 또는 인버스가 들어간 ETF를 제외합니다.')
+    with st.container(horizontal=True, gap='small'):
+        exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude')
+        kr=st.checkbox('국내 지수 제외',key='etf_exclude_kr',
+                       help='코스피·200, 코스닥150, KRX100·300, MSCI Korea 등 대표지수형을 제외합니다. 업종·배당·커버드콜·혼합형은 유지합니다.')
+        us=st.checkbox('미국 지수 제외',key='etf_exclude_us',
+                       help='S&P500, 나스닥100, 다우존스30, 러셀2000 등 대표지수형을 제외합니다. 업종·배당·커버드콜·혼합형은 유지합니다.')
+    filtered=bool(q or exclude or kr or us)
     latest=all_rows[all_rows['기준일']==day].copy()
     if exclude:
         latest=latest[~latest['ETF'].str.contains('레버리지|인버스|leverage|inverse',case=False)]
     if q:
         latest=latest[latest['ETF'].str.contains(q,case=False,regex=False)|latest['코드'].str.contains(q,case=False,regex=False)]
+    if kr or us:
+        excluded = {market for market, checked in (('kr', kr), ('us', us)) if checked}
+        markets = pd.Series([index_market(code, name) for code, name in zip(latest['코드'], latest['ETF'])],
+                            index=latest.index, dtype='object')
+        latest=latest[~markets.isin(excluded)]
     if latest.empty:
         st.info('기준일에 일치하는 ETF가 없습니다.')
         return
-    sub=all_rows[all_rows['코드'].isin(latest['코드'])] if q or exclude else all_rows
+    sub=all_rows[all_rows['코드'].isin(latest['코드'])] if filtered else all_rows
     now=latest.copy()
-    st.subheader(f'검색 결과 {len(now):,}개' if q or exclude else '전체 ETF')
-    if q or exclude:
+    st.subheader(f'검색 결과 {len(now):,}개' if filtered else '전체 ETF')
+    if filtered:
         note('요약·차트·다운로드 모두 현재 선택한 코드 기준입니다.')
     st.caption(f'KRX · {day} · 직전 자료일 {latest.iloc[0]["비교일"]} · 좌수 비교 가능 {latest[f].count():,}/{len(latest):,}개')
     a,b,c=st.columns(3)

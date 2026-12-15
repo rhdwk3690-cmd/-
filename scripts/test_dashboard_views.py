@@ -166,10 +166,32 @@ if __name__=='__main__':
             assert any('수급강도(%)' in d.value.columns and '순위' in d.value.columns for d in a.dataframe)
         if module=='pulse_ui' and a.metric:
             whole=a.metric[1].value
+            initial=set(a.dataframe[0].value['ETF'])
+            assert {'KODEX 200','TIGER 미국S&P500'} <= initial
+            a.checkbox(key='etf_exclude_kr').check()
+            test('ETF domestic index filter',a)
+            domestic=set(a.dataframe[0].value['ETF'])
+            assert 'KODEX 200' not in domestic and 'TIGER 미국S&P500' in domestic
+            a.checkbox(key='etf_exclude_kr').uncheck()
+            a.checkbox(key='etf_exclude_us').check()
+            test('ETF US index filter',a)
+            us=set(a.dataframe[0].value['ETF'])
+            assert 'TIGER 미국S&P500' not in us and 'KODEX 200' in us
+            a.checkbox(key='etf_exclude_kr').check()
+            test('ETF combined index filters',a)
+            filtered=set(a.dataframe[0].value['ETF'])
+            assert filtered == domestic & us
+            assert {'TIGER 200 IT','KODEX 미국S&P500금융','TIGER 미국배당다우존스'} <= filtered
+            assert a.metric[1].value!=whole
+            a.checkbox(key='etf_exclude').check()
+            a.text_input(key='etf_query').set_value('069500')
+            test('ETF index filter no results',a)
+            assert not a.dataframe and not a.metric and not a.get('download_button')
             a.text_input[0].set_value('반도체')
             test('ETF search',a)
             assert a.metric[1].value!=whole
-            assert all('반도체' in x for x in a.dataframe[0].value['ETF'])
+            assert all('반도체' in x and '레버리지' not in x and '인버스' not in x for x in a.dataframe[0].value['ETF'])
+            assert len(a.get('download_button'))==2
     screen=test('candidates',AppTest.from_string('from opportunity_ui import render\nrender()',default_timeout=45))
     if screen.metric:
         assert len(screen.metric)==4

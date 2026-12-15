@@ -124,6 +124,20 @@ try:
                     page.get_by_text('반등 참여율',exact=True).first.wait_for()
                     assert not page.locator('[data-testid="stException"]').count()
                     print('PASS defense research route',flush=True)
+                if width==320:
+                    page.locator('.st-key-desk_menu button').click()
+                    page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='ETF 분석').first.click()
+                else:
+                    page.get_by_role('link',name='ETF 분석',exact=True).first.click()
+                page.get_by_text('전체 ETF',exact=True).first.wait_for()
+                for key in ('etf_exclude','etf_exclude_kr','etf_exclude_us'):
+                    box=page.locator('.st-key-'+key+' label').first
+                    bounds=box.bounding_box()
+                    assert bounds['x']>=0 and bounds['x']+bounds['width']<=width+1
+                page.get_by_text('국내 지수 제외',exact=True).first.click()
+                page.get_by_text(re.compile('검색 결과 [0-9,]+개')).first.wait_for()
+                assert not page.locator('[data-testid="stException"]').count()
+                print('PASS ETF index filter layout',width,flush=True)
             page.close()
         # Real upload and navigation in a fresh local browser session.
         import json
