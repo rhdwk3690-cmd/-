@@ -51,7 +51,7 @@ def _broker_reports():
     seen = set()
     end = date.today()
     start = end - timedelta(days=14)
-    jobs = [(kind, page) for kind in ('CO', 'IN', 'MA') for page in range(1, 11)]
+    jobs = [('CO', page) for page in range(1, 26)] + [(kind, page) for kind in ('IN', 'MA') for page in range(1, 11)]
     for kind, page in jobs:
         resp = requests.get('https://consensus.hankyung.com/analysis/list',
                             params={'now_page': page, 'report_type': kind,
