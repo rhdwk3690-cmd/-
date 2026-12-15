@@ -41,7 +41,7 @@ def candidates():
     code=render()
     if code and st.button('선택 종목 분석 열기',icon=':material/arrow_forward:',key='scan_jump'):
         st.session_state['study_request']=code
-        st.switch_page(pages[6])
+        st.switch_page(pages[7])
 
 def individual():
     try:
@@ -242,7 +242,7 @@ def market_signal():
         note('상세 분석 · KRX 지수 일봉 · 연구용 자체 계산')
     else:
         with st.container(horizontal=True, gap='small'):
-            for label in ('주도주 교체', '업종별 순환매', '시장 체력'):
+            for label in ('업종별 순환매', '시장 체력'):
                 if st.button(label, key='miner_shortcut_' + label):
                     st.session_state.miner_signal_view = label
                     st.rerun()
@@ -869,11 +869,17 @@ load_signal_data, signal_volume_ok, oneil_market_state = install_market_volume(
 
 from flow_pages import cashflow, top200 as render_top200
 
+def rotation():
+    import importlib
+    import rotation_ui
+    importlib.reload(rotation_ui)
+    rotation_ui.render()
+
 def top200():
     code=render_top200()
     if code:
         st.session_state['study_request']=code
-        st.switch_page(pages[6])
+        st.switch_page(pages[7])
 
 
 pages=[
@@ -883,13 +889,14 @@ pages=[
     st.Page(etfs,title='ETF 분석',icon=':material/layers:'),
     st.Page(top200,title='TOP 200',icon=':material/leaderboard:'),
     st.Page(candidates,title='종목 발굴',icon=':material/filter_alt:'),
+    st.Page(rotation,title='주도주 교체',icon=':material/swap_vert:'),
     st.Page(individual,title='종목분석',icon=':material/search:'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon=':material/shield:'),
     st.Page(research,title='전략 연구실',icon=':material/science:'),
     st.Page(report,title='리포트',icon=':material/summarize:'),
 ]
 
-groups={'시장':pages[:4],'종목':pages[4:7],'계좌와 전략':pages[7:9],'리포트':pages[9:]}
+groups={'시장':pages[:4],'종목':pages[4:8],'계좌와 전략':pages[8:10],'리포트':pages[10:]}
 nav=st.navigation(groups,position='sidebar',expanded=True)
 from portal_ui import sync as _sync_portal
 _sync_portal()
