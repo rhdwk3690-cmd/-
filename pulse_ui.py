@@ -153,8 +153,14 @@ def show_etf():
         both = not (st.session_state.get('etf_exclude_kr') and st.session_state.get('etf_exclude_us'))
         st.session_state['etf_exclude_kr'] = both
         st.session_state['etf_exclude_us'] = both
-    st.button('지수 ETF 제외', on_click=_toggle_index_etf,
-              help='국내·미국 대표지수 ETF를 한 번에 제외/해제합니다.')
+    def _sector_only():
+        for key in ('etf_exclude','etf_exclude_kr','etf_exclude_us','etf_exclude_bond'):
+            st.session_state[key] = True
+    with st.container(horizontal=True, gap='small'):
+        st.button('지수 ETF 제외', on_click=_toggle_index_etf,
+                  help='국내·미국 대표지수 ETF를 한 번에 제외/해제합니다.')
+        st.button('업종 ETF만 보기', on_click=_sector_only,
+                  help='레버리지·인버스, 국내·미국 지수, 금리·채권을 모두 제외해 업종·테마 ETF만 남깁니다.')
     with st.container(horizontal=True, gap='small'):
         exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude')
         kr=st.checkbox('국내 지수 제외',key='etf_exclude_kr',
