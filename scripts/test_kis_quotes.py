@@ -220,6 +220,29 @@ live_pair(states,frames,audits)"""
 
 
 class Activity(unittest.TestCase):
+    def test_foreign_panel_sources_and_units(self):
+        from market_brief_ui import select_row, row_html, NAMES
+        today=NOW.date()
+        day=today.isoformat()
+        data={'기준일':day,'외국인':-1.98,'기관':2,'개인':0}
+        kis=(([data],None,NOW),'')
+        row=select_row('코스닥',day,{},kis,None,today)
+        self.assertIn('-1.98억',row_html('코스닥',row,day))
+        self.assertEqual(row[1],'한투')
+        self.assertIsNone(select_row(NAMES[2],day,{},kis,None,today))
+        self.assertIn('파일 대기',row_html(NAMES[2],None,day))
+        manual={NAMES[2]:{name:dict(contracts=n,net=0) for name,n in
+                           zip(('외국인','기관합계','개인'),(123,-23,-100))}}
+        future=select_row(NAMES[2],day,manual,kis,None,today)
+        self.assertIn('+123계약',row_html(NAMES[2],future,day))
+        self.assertNotIn('억',row_html(NAMES[2],future,day))
+        data.pop('외국인')
+        self.assertIsNone(select_row('코스닥',day,{},kis,None,today))
+        data['외국인']=0
+        self.assertIn('0억',row_html('코스닥',select_row('코스닥',day,{},kis,None,today),day))
+        data['기준일']='2099-01-01'
+        self.assertIsNone(select_row('코스닥',day,{},kis,None,today))
+
     def test_market_dates_and_amounts(self):
         from scripts.kis_activity import flows,fetch
         day=NOW.date()

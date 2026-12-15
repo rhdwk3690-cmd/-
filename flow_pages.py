@@ -273,11 +273,15 @@ def cashflow():
     day=saved('kr_flow').get('date')
     market_view, sample_view=st.tabs(['시장 전체','TOP200 표본'])
     with market_view:
+        from market_brief_ui import foreign_summary
+        foreign_summary()
         from kis_activity_ui import flows,funds
         flows()
         funds()
-        if not show_market_values(day):
-            pass
+        if day:
+            from krx_connect_ui import connections
+            connections(saved('kr_flow'))
+            show_market_values(day)
         history=saved('pulse_breadth')
         if history:
             values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])

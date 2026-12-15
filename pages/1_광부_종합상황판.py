@@ -284,44 +284,34 @@ page = st.session_state[
 
 if page == 'home':
 
-    if st.button(
-        '시세 새로 조회',icon=':material/refresh:',
-        key='overview_reload'
-    ):
-        load.clear()
-        st.rerun()
-
-    note(
-        '국내 지수는 한투 당일 시세 우선 · 그 외 Yahoo Finance 일봉 · '
-        '각 시장의 기준일이 다를 수 있으며 '
-        '실시간 확정 시세가 아닙니다',
-        short='시장별 기준일 상이 · 지연 가능',
-    )
-
-    region=st.radio('시세 범위',['전체','국내·반도체','해외 지수·선물','환율·금리·원자재'],
-                    horizontal=True,key='overview_region',label_visibility='collapsed')
-    ranges={'전체':(0,4,8),'국내·반도체':(0,),'해외 지수·선물':(4,),'환율·금리·원자재':(8,)}
-
+    ranges = {
+        '핵심 6개': (0,1,2,5,8,9),
+        '아시아': (0,1,3,4),
+        '미국 지수·선물': (2,5,6,7),
+        '환율·금리·변동성·유가': (8,9,10,11),
+        '전체 12개': tuple(range(12)),
+    }
+    with st.container(horizontal=True,vertical_alignment='center'):
+        region = st.selectbox('시세 범위',list(ranges),key='overview_region',label_visibility='collapsed')
+        if st.button('',icon=':material/refresh:',help='시세 새로 조회',key='overview_reload'):
+            load.clear()
+            st.rerun()
+    note('국내 지수는 한투 당일 시세 우선 · 그 외 Yahoo Finance 일봉 · 시장별 기준일 상이 · 지연 가능')
     from kis_ui import public_pair
-    pair=public_pair() if 0 in ranges[region] else None
-    # 4열 × 3행
-    for start in ranges[region]:
-        st.subheader({0:'국내·반도체와 대만',4:'일본 지수·미국 선물',8:'환율·금리·변동성·유가'}[start])
-        columns = st.columns(
-            4,
-            gap='small'
-        )
-
-        for j, col in enumerate(columns):
-            i = start + j
-
+    indices = ranges[region]
+    pair = public_pair() if 0 in indices else None
+    size = 6 if len(indices)==6 else 4
+    for start in range(0,len(indices),size):
+        group = indices[start:start+size]
+        columns = st.columns(len(group),gap='small')
+        for i,col in zip(group,columns):
             name, ticker = MARKETS[i]
 
             with col:
                 if i < 2 and pair:
                     q=pair.indices[i]
                     label=(f'{name}  {chr(10)}**{q.price:,.2f}**  {chr(10)}'
-                           f'{q.change:+.2f}% · 한투 {pair.received:%m.%d %H:%M} ↗')
+                           f'{q.change:+.2f}%  {chr(10)}한투 {pair.received:%m.%d %H:%M}')
                     if st.button(label,key=f'overview_tile_{i}',use_container_width=True):
                         navigate(f'market:{i}')
                     continue
@@ -340,7 +330,7 @@ if page == 'home':
                     label = (
                         f'{name}  {chr(10)}'
                         f'**{p.iloc[-1]:,.2f}**  {chr(10)}'
-                        f'{change:+.2f}% · {p.index[-1]:%m.%d} ↗'
+                        f'{change:+.2f}%  {chr(10)}{p.index[-1]:%m.%d} 일봉'
                     )
                     ok = True
 
@@ -362,7 +352,8 @@ if page == 'home':
                     )
 
     from night_ui import render as render_night
-    render_night()
+    with st.expander('코스피200 야간선물'):
+        render_night()
 
     note(
         '미국 10년물(^TNX)은 Yahoo 원표기값입니다. '
@@ -370,9 +361,7 @@ if page == 'home':
         '불연속이 생길 수 있습니다.'
     )
 
-    st.subheader(
-        '빠른 상세 분석'
-    )
+    st.markdown('**바로가기**')
 
     features = [
         (
@@ -410,8 +399,7 @@ if page == 'home':
 
             with col:
                 if st.button(
-                    f'**{title}　↗**  \n'
-                    f'{subtitle}',
+                    f'**{title}　↗**',
                     key=f'overview_feature_{target}',
                     use_container_width=True
                 ):

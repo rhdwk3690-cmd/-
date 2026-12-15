@@ -35,23 +35,30 @@ def sparkline(frame, current=None, intraday=None):
 
 
 
-def flow_line(name):
-    try:
-        kf=st.session_state.get('_preview_flow') or {}
-        if name in kf:
-            f={'individual_net_krw':kf[name]['individual'],'foreign_net_krw':kf[name]['foreign'],
-               'institution_net_krw':kf[name]['institution']}
-            h={'date':'한투'}
+def brief_pair(states, tag=None, snap=None):
+    cards=[]
+    for i, key in enumerate(MARKETS):
+        label = ('코스피','코스닥')[i]
+        state = states.get(key)
+        if snap:
+            q = snap.indices[i]
+            price,change = q.price,q.change
+            stamp = f'한투 {snap.received:%m/%d %H:%M:%S}'
+            warning = '<small class="mb-warn">하락 종목 우세</small>' if q.divergence else ''
+        elif state:
+            price,change = state['close'],state['pct']
+            stamp = f"{tag or 'KRX'} {state['date']:%m/%d}"
+            warning = ''
         else:
-            d=saved('kr_market_total_flow')
-            h=d['history'][-1]; f=h[name]
-        def eok(v):
-            c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
-            return f'<b style="color:{c}">{v/1e8:+,.0f}억</b>'
-        return (f'<div class="desk-line"><span>수급 {h["date"][5:]}　개인 {eok(f["individual_net_krw"])}'
-                f'<br>외국인 {eok(f["foreign_net_krw"])}　기관 {eok(f["institution_net_krw"])}</span></div>')
-    except Exception:
-        return ''
+            cards.append(f'<section class="desk-index"><strong>{label}</strong><p>자료 대기</p></section>')
+            continue
+        tone = 'up' if change>0 else 'down' if change<0 else ''
+        live = ' pair-live' if snap else ''
+        cards.append(f'<section class="desk-index{live}"><strong>{label}</strong>'
+                     f'<div class="mb-price">{price:,.2f}</div><b class="{tone}">{change:+.2f}%</b>'
+                     f'<small>{escape(stamp)}</small>{warning}</section>')
+    return '<div class="mb-pair">'+''.join(cards)+'</div>'
+
 
 def signal_footer(audit):
     status='판정 보류'
@@ -77,7 +84,7 @@ def index_card(name,s,frame,audit,tag=None,counts=None,intraday=None):
     <div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　장기 <b style="color:{long[1]}">{long[0]}</b></span>
     <span>20일선 {s['ma20']:,.0f}　200일선 {s['ma200']:,.0f}</span></div>
     {f'<div class="desk-line"><span>상승 <b style="color:#ff6b6b">{counts[0]:,}</b>　보합 <b>{counts[2]:,}</b>　하락 <b style="color:#5b8cff">{counts[1]:,}</b></span></div>' if counts and counts[0] is not None else ''}
-    {flow_line(name)}</section>"""
+    </section>"""
 
 
 def current(snap, now):
@@ -90,7 +97,9 @@ def current(snap, now):
 
 def settled(states, frames, audits, tag=None, counts=None, intraday=None):
     tiles = [index_card(m,states.get(m),frames.get(m),audits.get(m,{}),tag=tag,counts=(counts or {}).get(m),intraday=(intraday or {}).get(m)) for m in MARKETS]
-    st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
+    st.html(brief_pair(states,tag))
+    with st.expander('지수 상세 · 추세와 등락'):
+        st.html('<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 
 def card(market, quote, trend, state, frame, audit):
@@ -164,4 +173,6 @@ def live_pair(states, frames, audits):
     sharp=[f'{m} {q.change:+.2f}%' for m,q in zip(MARKETS,snap.indices) if abs(q.change)>=2]
     if sharp:
         st.warning('장중 급변 · '+' · '.join(sharp)+' — 아래 전일 마감 기준 판정과 크게 어긋날 수 있습니다. 판정보다 장중 흐름을 먼저 보세요.')
-    st.html(combined(snap,states,frames,audits,saved('krx_indices'),saved('pulse_breadth')))
+    st.html(brief_pair(states,snap=snap))
+    with st.expander('장중 상세 · 등락과 추세'):
+        st.html(combined(snap,states,frames,audits,saved('krx_indices'),saved('pulse_breadth')))

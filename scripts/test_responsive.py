@@ -53,19 +53,16 @@ try:
             assert title['height']<44
             assert menu==(width<769)
             assert abs(status['y']-title['y'])<30
-            cards=page.locator('.desk-index')
-            if cards.count()==2 and page.locator('.desk-spark').count()==2:
-                a,b=[el.bounding_box() for el in cards.all()]
-                print('cards',width,a,b,flush=True)
-                curves=page.locator('.mini-plot i:nth-child(2)').evaluate_all('(els)=>els.map(el=>getComputedStyle(el).clipPath)')
-                assert len(curves)==2 and all(v.startswith('polygon') for v in curves)
-                assert (a['y']==b['y'])==(width>768)
-                assert b['x']+b['width']<=width
-                assert a['y']<350
-            if width==390 and page.locator('.desk-index').count()==2 and page.locator('.desk-spark').count()==2:
+            cards=page.locator('.mb-pair .desk-index')
+            expect(cards).to_have_count(2)
+            expect(page.locator('.mb-panel .mb-row')).to_have_count(3)
+            assert page.locator('.mb-pair .desk-index, .mb-panel, .mb-panel b, .mb-funds strong').evaluate_all(
+                '(nodes)=>nodes.every(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=window.innerWidth+1)')
+            assert cards.first.bounding_box()['y']==cards.last.bounding_box()['y']
+            if width==390:
                 page.locator('.st-key-desk_menu button').click()
                 # The collapsed sidebar stays in the DOM outside the phone viewport.
-                page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='종목 발굴').first.click()
+                page.locator('[data-testid="stPopoverBody"] a').filter(has_text='종목 발굴').first.click()
                 page.locator('.desk-title').filter(has_text='종목 발굴').wait_for()
                 page.locator('.st-key-scan_reset, [data-testid="stAlert"]').first.wait_for(state='attached')
                 if page.locator('.st-key-scan_reset').count():
@@ -73,7 +70,7 @@ try:
                     page.locator('.st-key-scan_reset').wait_for()
                 if page.locator('.st-key-scan_jump').count():
                     page.locator('.st-key-scan_jump button').click()
-                    page.locator('.desk-title').filter(has_text='종목분석').wait_for()
+                    page.locator('.desk-title').filter(has_text='종목 분석').wait_for()
                     page.locator('.st-key-miner_study_stock').wait_for()
             if width in (320,1440):
                 page.get_by_role('tab',name='상세 분석',exact=True).first.click()
@@ -86,7 +83,7 @@ try:
                 page.get_by_text('지수별 비교',exact=True).first.wait_for()
                 page.get_by_role('button',name='시장 신호 종합으로 돌아가기',exact=False).last.click()
                 page.get_by_role('tab',name='상세 분석',exact=True).first.click()
-                page.get_by_text('신호별 상세 분석',exact=True).first.wait_for()
+                page.get_by_role('button',name='관심 업종 순환매',exact=False).last.wait_for()
                 print('PASS sector layout',width,flush=True)
             if width in (360,1440):
                 page.get_by_role('tab',name='상세 분석',exact=True).first.click()
@@ -102,9 +99,9 @@ try:
             if width in (320,1440):
                 if width==320:
                     page.locator('.st-key-desk_menu button').click()
-                    page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='계좌 방어').first.click()
+                    page.locator('[data-testid="stPopoverBody"] a').filter(has_text='계좌 방어').first.click()
                 else:
-                    page.get_by_role('link',name='계좌 방어',exact=True).first.click()
+                    page.locator('[data-testid="stSidebar"] a').filter(has_text='계좌 방어').first.click()
                 page.get_by_text('추천 현금 비중',exact=True).first.wait_for()
                 if width==320:
                     expect(page.get_by_role('dialog',name='메뉴',exact=True)).to_be_hidden()
@@ -118,7 +115,7 @@ try:
                 assert not page.locator('[data-testid="stException"]').count()
                 print('PASS defense layout',width,flush=True)
                 if width==1440:
-                    page.get_by_role('link',name='전략 연구실',exact=True).first.click()
+                    page.locator('[data-testid="stSidebar"] a').filter(has_text='연구실').first.click()
                     page.get_by_text('변동성·현금 비중',exact=True).last.click()
                     page.get_by_text('계좌 방어에서 내 비중으로 비교하기',exact=True).first.wait_for()
                     page.get_by_text('반등 참여율',exact=True).first.wait_for()
@@ -126,9 +123,9 @@ try:
                     print('PASS defense research route',flush=True)
                 if width==320:
                     page.locator('.st-key-desk_menu button').click()
-                    page.locator('a:not([data-testid="stSidebarNavLink"])').filter(has_text='ETF 분석').first.click()
+                    page.locator('[data-testid="stPopoverBody"] a').filter(has_text='ETF').first.click()
                 else:
-                    page.get_by_role('link',name='ETF 분석',exact=True).first.click()
+                    page.locator('[data-testid="stSidebar"] a').filter(has_text='ETF').first.click()
                 page.get_by_text('전체 ETF',exact=True).first.wait_for()
                 for key in ('etf_exclude','etf_exclude_kr','etf_exclude_us'):
                     box=page.locator('.st-key-'+key+' label').first
@@ -147,8 +144,8 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         page.goto(url)
         page.get_by_role('tab',name='상세 분석',exact=True).first.wait_for()
-        page.get_by_role('link',name='자금 흐름',exact=True).click()
-        page.get_by_role('tab',name='자료 연결',exact=True).first.click()
+        page.locator('[data-testid="stSidebar"] a').filter(has_text='자금 흐름').click()
+        page.get_by_role('tab',name='시장 전체',exact=True).first.click()
         page.get_by_text('KRX 원본 한 번에 연결',exact=False).first.click()
         page.locator('input[type="file"][multiple]').first.set_input_files([
             {'name':name+'.csv','mimeType':'text/csv','buffer':stock(rank,value)}
@@ -156,7 +153,7 @@ try:
         page.get_by_text('KRX 원본이며 시장',exact=False).first.click()
         page.get_by_role('button',name='검증 후 모든 화면에 적용').click()
         page.get_by_text('연결됨 · 종목 200/200',exact=False).first.wait_for()
-        page.locator('[data-testid="stSidebarNavLink"]').filter(has_text='TOP 200').first.click()
+        page.locator('[data-testid="stSidebar"] a').filter(has_text='TOP 200').first.click()
         page.get_by_text('수급 확인 200/200',exact=False).first.wait_for()
         assert not page.locator('[data-testid="stException"]').count()
         print('PASS KRX batch upload from browser',flush=True)
@@ -168,7 +165,7 @@ try:
         page.locator('.st-key-top_jump button').click()
         page.locator('.st-key-miner_study_stock').wait_for()
         expect(page.locator('.st-key-miner_study_stock input').first).to_have_value(re.compile(ticker))
-        page.locator('[data-testid="stSidebarNavLink"]').filter(has_text='TOP 200').first.click()
+        page.locator('[data-testid="stSidebar"] a').filter(has_text='TOP 200').first.click()
         expect(field).to_have_value(ticker)
         page.locator('.st-key-top_reset button').click()
         expect(field).to_have_value('')
