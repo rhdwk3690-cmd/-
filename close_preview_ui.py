@@ -121,7 +121,7 @@ def render(snapshot,engine,integrated=False):
     from dashboard_quality import saved
     from market_signal_qa import assess_market_signal
     _now=datetime.now(KST)
-    day=_now.date().isoformat() if _now.weekday()<5 else target_day(_now)
+    day=_now.date().isoformat() if _now.weekday()<5 and _now.hour>=9 else target_day(_now)
     hist=saved('krx_indices')
     if not hist or day<=max(hist) or st.session_state.get('portal_snapshot'):return
     cfg=config()
