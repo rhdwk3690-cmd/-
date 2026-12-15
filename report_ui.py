@@ -132,12 +132,13 @@ def _show_pdf(report):
         return
     st.download_button('PDF 내려받기', data, 'report.pdf', 'application/pdf')
     try:
-        st.pdf(data, height=700)
+        import fitz
+        doc = fitz.open(stream=data, filetype='pdf')
+        for page in doc:
+            pix = page.get_pixmap(dpi=150)
+            st.image(pix.tobytes('png'), width='stretch')
     except Exception:
-        import base64
-        b64 = base64.b64encode(data).decode()
-        st.markdown(f'<iframe src="data:application/pdf;base64,{b64}" '
-                    'width="100%" height="700"></iframe>', unsafe_allow_html=True)
+        st.warning('본문 미리보기를 만들지 못했습니다. PDF 내려받기를 이용하세요.')
     if st.button('닫기', key='report_close'):
         st.session_state.pop('report_selected', None)
         st.rerun()
