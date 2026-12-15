@@ -348,3 +348,9 @@ p,li{line-height:1.6}
  .stApp [data-testid="stHeader"]{display:flex!important}
  [data-testid="stSidebarCollapsedControl"],[data-testid="collapsedControl"]{display:flex!important;visibility:visible!important}
 }
+
+/* 태블릿: 상단바 숨김 + 메뉴 버튼 표시 */
+@media(min-width:641px) and (max-width:1400px){
+ .stApp [data-testid="stHeader"]{display:none!important}
+ .st-key-desk_menu{display:flex!important}
+}
