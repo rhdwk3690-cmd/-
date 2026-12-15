@@ -27,6 +27,10 @@ def etfs():
     from pulse_ui import show_etf
     show_etf()
 
+def report():
+    from report_ui import render
+    render()
+
 def candidates():
     from opportunity_ui import render
     code=render()
@@ -871,9 +875,10 @@ pages=[
     st.Page(individual,title='종목분석',icon=':material/search:'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon=':material/shield:'),
     st.Page(research,title='전략 연구실',icon=':material/science:'),
+    st.Page(report,title='리포트',icon=':material/summarize:'),
 ]
 
-groups={'시장':pages[:4],'종목':pages[4:7],'계좌와 전략':pages[7:]}
+groups={'시장':pages[:4],'종목':pages[4:7],'계좌와 전략':pages[7:9],'리포트':pages[9:]}
 nav=st.navigation(groups,position='sidebar',expanded=True)
 from portal_ui import sync as _sync_portal
 _sync_portal()

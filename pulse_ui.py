@@ -149,6 +149,12 @@ def show_etf():
     all_rows=daily(h)
     f,t='순설정 추정(억)','거래대금(억)'
     q=st.text_input('ETF 이름 또는 코드 검색',placeholder='예: 반도체, 069500',key='etf_query').strip()
+    def _toggle_index_etf():
+        both = not (st.session_state.get('etf_exclude_kr') and st.session_state.get('etf_exclude_us'))
+        st.session_state['etf_exclude_kr'] = both
+        st.session_state['etf_exclude_us'] = both
+    st.button('지수 ETF 제외', on_click=_toggle_index_etf,
+              help='국내·미국 대표지수 ETF를 한 번에 제외/해제합니다.')
     with st.container(horizontal=True, gap='small'):
         exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude')
         kr=st.checkbox('국내 지수 제외',key='etf_exclude_kr',
