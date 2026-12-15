@@ -29,6 +29,7 @@ def sparkline(frame, current=None):
     return (f'<div class="desk-spark"><div class="mini-plot" role="img" aria-label="{description}">'
             f'<i style="clip-path:polygon({upper},100% 100%,0% 100%);opacity:.12"></i>'
             f'<i style="clip-path:polygon({upper},{lower})"></i>'
+            f'<span style="position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(255,255,255,.45)"></span>'
             f'<b style="top:{points[-1][1]+2.5:.3f}%"></b></div>'
             f'<small>{label}</small></div>')
 
