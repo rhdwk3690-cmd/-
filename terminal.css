@@ -334,3 +334,7 @@ h2,h3{margin:.4rem 0 .2rem}
 button{min-height:44px}
 [data-testid="stTabs"] [role="tab"]{padding:.6rem .9rem}
 p,li{line-height:1.6}
+
+.desk-index .desk-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.desk-value{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.desk-foot{font-size:.85rem;opacity:.9}
