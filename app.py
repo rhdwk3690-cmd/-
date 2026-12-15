@@ -299,7 +299,10 @@ def market_signal():
             # 한투 잠정 수치를 지수 카드에 통합해 '한투 잠정'으로만 표시한다.
             preview=None
             if not paired and quote_config and not st.session_state.get('portal_snapshot'):
-                from close_preview_ui import render as show_close_preview, risk_preview
+                import importlib
+                import close_preview_ui
+                importlib.reload(close_preview_ui)
+                show_close_preview, risk_preview = close_preview_ui.render, close_preview_ui.risk_preview
                 preview=show_close_preview(signal_snapshot,oneil_market_state,integrated=True)
             if preview:
                 preview_day,cards,cfg,merged,raw=preview
