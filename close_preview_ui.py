@@ -117,6 +117,14 @@ def render(snapshot,engine,integrated=False):
         st.caption('한투 마감 일봉 형식 확인 대기')
         return
     if integrated:
+        try:
+            from dashboard_quality import saved as _sv
+            _width=_sv('pulse_breadth')
+            _listing={r['ticker']:r['market'] for r in _sv('kr_flow').get('top200',[])}
+            _counts,_issues=_observed(cfg[-1],day,raw,_width,_listing,cfg)
+            st.session_state['_preview_counts']=_counts
+        except Exception:
+            pass
         return day, cards, cfg, merged, raw
     with st.container(border=True):
         st.markdown(f'**{day} 마감 분석 · 한투 일봉 잠정**')
