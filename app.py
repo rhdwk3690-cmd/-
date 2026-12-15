@@ -211,10 +211,11 @@ def close_status(stamp):
     from scripts.collect_signal_close import target_day
     from scripts.kis_quotes import market_window
     clock = datetime.now(ZoneInfo('Asia/Seoul'))
-    target = target_day(clock)
+    from scripts.kis_close import broker_day
+    target = broker_day(clock)
     # Retry late, dated broker bars while the official close is still pending.
     lagging = max(saved('krx_indices'),default='') < target
-    state=(target,market_window(clock),int(clock.timestamp()//600) if lagging else 0)
+    state=(target,target_day(clock),market_window(clock),int(clock.timestamp()//600) if lagging else 0)
     if st.session_state.get('_market_clock',state)!=state:
         st.session_state['_market_clock']=state
         st.rerun()
@@ -285,20 +286,11 @@ def market_signal():
                 from scripts.collect_signal_close import target_day
                 close_day=max(saved('krx_indices'),default='—')
                 expected=target_day(datetime.now(KST))
-                if not paired:
-                    st.markdown(f'**KRX 마감 분석 · {close_day}**')
-                    if close_day < expected:
-                        st.caption(f'{expected} KRX 마감 자료 대기 · 아래 시장 환경과 급락 위험은 {close_day} 기준입니다.')
         from market_watch_ui import render as render_watch
         with st.container():
-            # Clean market regime status: tap once to inspect verified evidence.
-            try:
-                from market_regime_ui import render_market_environment_compact
-                render_market_environment_compact(states, datasets, oneil_market_state, quality_reports)
-            except Exception as exc:
-                st.warning('시장 관찰 환경 표시 오류 · 지수 신호 화면은 계속 이용할 수 있습니다.')
-                st.caption(f'부가 화면 오류 유형: {type(exc).__name__} · 운영 로그에서 원인을 확인하세요.')
-
+            headline=st.container()
+            gauge_states=states
+            preview_risk=False
             # 한투 잠정 수치를 지수 카드에 통합해 '한투 잠정'으로만 표시한다.
             preview=None
             if not paired and quote_config and not st.session_state.get('portal_snapshot'):
@@ -314,18 +306,29 @@ def market_signal():
                 p_states={m:c[0] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_frames={m:c[2] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
-                settled(p_states,p_frames,p_audits,tag='한투 잠정',counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
+                from scripts.kis_breadth import adr_preview
+                width={**saved('pulse_breadth'),preview_day:st.session_state['_preview_counts']}
+                with headline:
+                    from market_regime_ui import render_market_environment_compact
+                    render_market_environment_compact(p_states,p_frames,oneil_market_state,p_audits,
+                        preview=True,adr=adr_preview(merged,width,preview_day))
+                gauge_states=p_states
+                settled(p_states,p_frames,p_audits,tag='한투 잠정 '+preview_day[5:],counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
                 try:
                     with st.container(border=True):
-                        risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
+                        preview_risk=risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
                 except Exception as exc:
                     st.caption(f'잠정 위험 점검 표시 대기 · {type(exc).__name__}')
-            elif not paired:
-                settled(states,datasets,quality_reports)
+            else:
+                with headline:
+                    from market_regime_ui import render_market_environment_compact
+                    render_market_environment_compact(states,datasets,oneil_market_state,quality_reports)
+                if not paired:
+                    settled(states,datasets,quality_reports)
         if paired:
             live_pair(states,datasets,quality_reports)
-        if len(states) == 2 and len({s['date'] for s in states.values()})==1:
-            fulfilled = sum(sum(bool(x) for x in s['flags']) for s in states.values())
+        if len(gauge_states) == 2 and len({s['date'] for s in gauge_states.values()})==1:
+            fulfilled = sum(sum(bool(x) for x in s['flags']) for s in gauge_states.values())
             score = round(100 * fulfilled / 8)
             zone = ('매우 약세' if score <= 20 else '약세' if score <= 40 else
                     '중립' if score <= 60 else '양호' if score <= 80 else '강세')
@@ -348,14 +351,14 @@ def market_signal():
                     _lights.append(f"{_dot} {_m} {_r['level']}")
                 except Exception:
                     _lights.append(f"⚪ {_m} 판정 보류")
-            st.markdown('**급락 위험**　'+'　·　'.join(_lights))
+            if not preview_risk:st.markdown('**급락 위험 · KRX**　'+'　·　'.join(_lights))
         except Exception:
             pass
         with st.expander('급락 위험 · 하락 전환 상세'):
             render_watch(quality_reports)
             from downturn_ui import render as render_downturn
             render_downturn(quality_reports)
-        details, overview, sources = st.tabs(['신호별 상세 분석', '추세·쏠림', '검증·이력'])
+        sources, details, overview = st.tabs(['수급·자금', '상세 분석', '추세·쏠림'])
         with overview:
             note('가격 추세는 지수 카드 아래 게이지를 보세요.')
 
@@ -378,7 +381,7 @@ def market_signal():
             return f'{q["ftd"][5:].replace("-", "/")} 유효' if q['ftd'] else '유효 FTD 없음'
 
         with details:
-            st.subheader('신호별 상세 분석')
+            st.subheader('상세 분석')
             kp = states.get('KOSPI'); kq = states.get('KOSDAQ')
             cards = [
                 ('시장 체력','시장 체력',
@@ -411,6 +414,8 @@ def market_signal():
             sector_buttons()
             note('가격과 거래량 기반의 참고 지표입니다. 예탁금과 신용잔고는 게시일에 따라 지연될 수 있습니다.')
         with sources:
+            from market_brief_ui import foreign_summary
+            foreign_summary()
             with st.expander('용어 풀이 · ADR / DD / FTD / RS / DI'):
                     st.markdown(
                         '- **ADR20**: 최근 20일 상승 종목 수 ÷ 하락 종목 수 × 100. 100% 위면 오르는 종목이 더 많다는 뜻입니다.\n'
@@ -432,7 +437,7 @@ def market_signal():
         from sector_ui import render as show_sectors
         show_sectors()
         return
-    if view == '주도주 교체':
+    if view == '주도주 찾기':
         from rotation_ui import render as show_rotation
         show_rotation()
         return
@@ -926,7 +931,7 @@ pages=[
     st.Page(sectors,title='업종 순환매',icon=':material/cycle:'),
     st.Page(top200,title='TOP 200',icon=':material/leaderboard:'),
     st.Page(candidates,title='종목 발굴',icon=':material/filter_alt:'),
-    st.Page(rotation,title='주도주 교체',icon=':material/swap_vert:'),
+    st.Page(rotation,title='주도주 찾기',icon=':material/swap_vert:'),
     st.Page(individual,title='종목 분석',icon=':material/search:'),
     st.Page('pages/2_계좌방어_리스크레이더.py' if os.path.exists('pages/2_계좌방어_리스크레이더.py') else lambda: placeholder('🛡️ 계좌 방어','계좌 방어 파일을 pages 폴더에 넣으면 활성화됩니다.',['포트폴리오 MDD·집중도·상관관계 분석']),title='계좌 방어',icon=':material/shield:'),
     st.Page(research,title='연구실',icon=':material/science:'),
@@ -945,6 +950,12 @@ if st.session_state.get('_last_section')!=nav.title:
     if nav.title=='상황판':
         st.session_state['miner_overview_page']='home'
     st.session_state['_last_section']=nav.title
+if not st.get_option('client.showSidebarNavigation'):
+    with st.sidebar:
+        for group, links in groups.items():
+            st.caption(group)
+            for item in links:
+                st.page_link(item,label=item.title,icon=item.icon,width='stretch')
 desk.header(nav,groups)
 # Preserve screening context across the native page navigation.
 for _key in ('topmarket','miner_top200_search','miner_top200_class','miner_flow_sort',

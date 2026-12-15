@@ -180,7 +180,7 @@ def leader_date(call,rows,today):
     return verified
 
 
-def expanded_rank(call,initial,day,now):
+def expanded_rank(call,initial,day,now,limit=200):
     """Certify the closing top 200 by merging non-overlapping price intervals.
     A full bucket may hide a stock above the cutoff. Subdivide it or fail closed.
     """
@@ -208,9 +208,9 @@ def expanded_rank(call,initial,day,now):
         bucket(lo+1 if lo else 0,hi)
     for split in range(5):
         rows=sorted((r for b in buckets.values() for r in b),key=lambda r:-r['거래대금(원)'])
-        if len({r['종목코드'] for r in rows})!=len(rows) or len(rows)<200:
+        if len({r['종목코드'] for r in rows})!=len(rows) or len(rows)<limit:
             raise QuoteError('중복 또는 조회 종목 수 부족')
-        cutoff=rows[199]['거래대금(원)']
+        cutoff=rows[limit-1]['거래대금(원)']
         unresolved=[k for k,v in buckets.items() if len(v)>=30 and v[-1]['거래대금(원)']>=cutoff]
         if not unresolved:break
         if split>=4:raise QuoteError('200위 경계 순위 대조 대기')
@@ -225,4 +225,4 @@ def expanded_rank(call,initial,day,now):
     if (current!=initial or rows[:30]!=initial or leader_date(call,current,now.date())!=day
             or market_window(now+timedelta(seconds=monotonic()-start))):
         raise QuoteError('수집 중 순위 변동 · 기본 순위만 표시합니다.')
-    return rows[:200]
+    return rows[:limit]

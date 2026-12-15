@@ -220,6 +220,47 @@ live_pair(states,frames,audits)"""
 
 
 class Activity(unittest.TestCase):
+    def test_kis_cutoff_calendar(self):
+        from scripts.kis_close import broker_day,common_day
+        self.assertEqual(broker_day(NOW.replace(day=16,hour=7)), '2026-12-15')
+        self.assertEqual(broker_day(NOW.replace(day=16,hour=15,minute=39)), '2026-12-15')
+        self.assertEqual(broker_day(NOW.replace(day=16,hour=15,minute=40)), '2026-12-16')
+        self.assertEqual(broker_day(NOW.replace(day=14,hour=8)), '2026-12-11')
+        self.assertEqual(broker_day(NOW.replace(day=13,hour=16)), '2026-12-11')
+        raw={m:[dict(stck_bsop_date='20261214')] for m in ('KOSPI','KOSDAQ')}
+        self.assertEqual(common_day(raw,'2026-12-15'),'2026-12-14')
+        raw['KOSDAQ'].append(dict(stck_bsop_date='20261215'))
+        with self.assertRaises(k.QuoteError):common_day(raw,'2026-12-15')
+        with self.assertRaises(ValueError):common_day(raw,'2026-12-14')
+
+    def test_kis_technical_alignment(self):
+        from scripts.kis_close import technical
+        dates=sorted((NOW.date()-timedelta(days=i)).isoformat() for i in range(150)
+                     if (NOW.date()-timedelta(days=i)).weekday()<5)[-90:]
+        data=[dict(stck_bsop_date=d.replace('-',''),stck_hgpr=102+i,stck_lwpr=98+i,stck_clpr=100+i,
+                   prdy_vrss=1,prdy_vrss_sign='2',acml_vol=1000,acml_tr_pbmn=189000) for i,d in enumerate(dates)]
+        stock=dict(ticker='005930',market='KOSPI',close=189,traded_krw=189000)
+        args=(Mock(return_value={'output2':data}),stock,dates,{d:{'KOSPI':[100]} for d in dates})
+        self.assertGreater(technical(*args)['rs20'],0)
+        data[-1]['acml_tr_pbmn']=1
+        with self.assertRaises(k.QuoteError):technical(*args)
+        data.pop()
+        self.assertIn('issue',technical(*args))
+
+    def test_kis_scan(self):
+        import broker_screen as b
+        index={str(i):{} for i in range(100)}
+        stocks=[{'종목코드':str(i),'가격(원)':100,'거래대금(원)':500-i,'종목명':str(i)} for i in range(220)]
+        ranks=[stocks[:200],stocks[:100],stocks[120:]]
+        with patch.object(b,'closing_rank',side_effect=ranks),patch.object(b,'technical',return_value=dict(ret20=3,rs20=2)):
+            rank,idx,signals,leaders=b._scan(None,None,None,index,{})
+        self.assertEqual(len(rank['top200']),200)
+        self.assertEqual(rank['top200'][110]['market'],'KOSPI')
+        self.assertEqual(len(signals['rows']),200)
+        self.assertEqual(len(leaders['KOSDAQ']),20)
+        with patch.object(b,'closing_rank',side_effect=[stocks[:200],stocks[:100],stocks[:100]]):
+            with self.assertRaises(k.QuoteError):b._scan(None,None,None,index,{})
+
     def test_foreign_panel_sources_and_units(self):
         from market_brief_ui import select_row, row_html, NAMES
         today=NOW.date()

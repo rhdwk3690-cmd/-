@@ -45,7 +45,7 @@ def _sources_info():
         st.caption(f'KRX 현물 외국인 순매수 **{day}** · 코스피+코스닥 {net/1e8:+,.2f}억원 · 기타외국인 제외')
 
 
-def render_market_environment_compact(states, datasets, oneil_market_state, quality_reports=None):
+def render_market_environment_compact(states, datasets, oneil_market_state, quality_reports=None, *, preview=False, adr=None):
     """Compact, clickable environment headline. Detail opens only on request.
 
     Reuses the independent audits calculated by the market signal home;
@@ -62,8 +62,8 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
                     quality_reports[name] = {'status':'withheld', 'reason':type(exc).__name__}
     from market_signal_adr_ui import read_adr
     result = classify_environment(
-        states, quality_reports, read_adr()[0],
-        today=datetime.now(KST).date())
+        states, quality_reports, adr if preview else read_adr()[0],
+        today=datetime.now(KST).date(),preview=preview)
     label=result['status']
     from html import escape
     metrics=''
@@ -72,6 +72,7 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
                  f'<div><small>추세 조건</small><b>{result["price_flags"]} / 8</b></div>'
                  f'<div><small>유효 FTD</small><b>{result["ftd_count"]} / 2</b></div>')
     day=escape(str(result.get('date') or '기준일 확인 중'))
+    if preview:day='한투 잠정 · '+day
     st.html(f'<section class="regime {result["code"]}">'
             f'<div><small>시장 환경　·　{day}</small><strong>{escape(label)}</strong></div>'
             f'<div class="regime-stats">{metrics}</div></section>')

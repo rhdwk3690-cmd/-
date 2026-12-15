@@ -129,19 +129,25 @@ def _expand(version,day,rows,_cfg):
 @st.fragment(run_every=60)
 def ranking():
     if not granted(config()):return
-    value=read('rank')
-    data=result(value)
-    if not data:return
-    rows,day,stamp=data
+    from broker_screen import current
+    from scripts.kis_close import broker_day
     cfg=config()
     now=datetime.now(KST)
-    if day and not value[1] and len(rows)==30 and not market_window(now) and not market_window(stamp):
+    cached=current('kr_flow',rank_only=True)
+    if cached:
+        rows,day,stamp=cached,broker_day(now),now
+    else:
+        value=read('rank')
+        data=result(value)
+        if not data:return
+        rows,day,stamp=data
+    if not cached and day and not value[1] and len(rows)==30 and not market_window(now) and not market_window(stamp):
         rows,issue=_expand(cfg[-1],day,rows,cfg)
         if issue:st.caption(issue)
         elif len(rows)==200:note('장 마감 후 가격대별 합산 · 전체 상위 30개와 200위 경계 대조')
     st.markdown(f'**한투 거래대금 상위 {len(rows)}개**')
     status=f'1위 일봉 대조 {day}' if day else '기준일 미확인 · 조회 시각과 거래일은 다를 수 있습니다'
-    st.caption(f'{status} · {stamp:%m/%d %H:%M} 조회 · KRX 시장 · ETF·ETN 제외 요청')
+    st.caption(f'{day} · 한투 마감 잠정 · ETF·ETN 제외 요청' if cached else f'{status} · {stamp:%m/%d %H:%M} 조회 · KRX 시장 · ETF·ETN 제외 요청')
     if len(rows)<200:st.caption(f'한투가 반환한 {len(rows)}개만 표시합니다. 전체 TOP200은 KRX 순위에서 확인하세요.')
     term=st.text_input('한투 순위 검색',placeholder='종목명 또는 코드',key='kis_find').strip().casefold()
     shown=[{'순위':i,'종목명':r['종목명'],'거래대금(억원)':round(r['거래대금(원)']/1e8,2),**r}

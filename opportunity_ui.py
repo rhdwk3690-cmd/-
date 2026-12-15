@@ -20,13 +20,15 @@ def number(value):
     return type(value) in (int,float) and math.isfinite(value)
 
 
-def assemble(rank,idx,signals,dart):
+def assemble(rank,idx,signals,dart,*,preview=False):
     day=rank.get('date')
     stocks=rank.get('top200') or []
-    if not day or rank.get('status')!='verified' or rank.get('date_quality')!='official_requested_date':
+    expected=('preview','kis_close') if preview else ('verified','official_requested_date')
+    if not day or (rank.get('status'),rank.get('date_quality'))!=expected:
         raise ValueError('KRX 공식 거래대금 순위 수집 대기 중입니다.')
     from scripts.data_portal import SOURCE
-    if signals.get('source') not in ('KRX Open API',SOURCE) or signals.get('date')!=day or len(idx)<90 or signals.get('days')!=sorted(idx)[-90:] or max(idx)!=day:
+    sources=('KIS close',) if preview else ('KRX Open API',SOURCE)
+    if signals.get('source') not in sources or signals.get('date')!=day or len(idx)<90 or signals.get('days')!=sorted(idx)[-90:] or max(idx)!=day:
         raise ValueError(f'기준일 일치 대기 · TOP200 {day} / 지수 {max(idx,default="미수집")} / 추세 {signals.get("date","미수집")}')
     rows=signals.get('rows') or {}
     if len(stocks)!=200 or len(rows)!=200 or {r['ticker'] for r in stocks}!=set(rows):
@@ -118,8 +120,11 @@ def render():
     from portal_ui import technical_panel
     technical_panel()
     try:
-        prices=saved('kr_top_technicals')
-        data=assemble(saved('kr_flow'),saved('krx_indices'),prices,saved('kr_dart_quarters'))
+        from broker_screen import current
+        scan=current('kr_top_technicals')
+        label='한투 잠정' if scan else 'KRX'
+        rank,indices,prices=scan[:3] if scan else (saved('kr_flow'),saved('krx_indices'),saved('kr_top_technicals'))
+        data=assemble(rank,indices,prices,saved('kr_dart_quarters'),preview=bool(scan))
         day=prices['date']
         lag=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days
         if lag<0 or lag>4:
@@ -130,7 +135,7 @@ def render():
         return
     status=data['실적 자료']
     st.caption(f"OpenDART {data.attrs['target_period']} · 확인 {status.eq('확인').sum()}개 · 일부 {status.eq('일부').sum()}개 · 미확인 {status.eq('미확인').sum()}개")
-    st.caption(f'KRX {day} 종가 · 추세 확인 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
+    st.caption(f'{label} {day} 종가 · 추세 확인 {data["추세 자료"].eq("확인").sum()}/200개 · 거래대금 순위는 NXT 제외')
     result_slot=st.container()
     with st.expander('실적·상대강도·추세 조건 설정'):
         filters=st.container()
@@ -163,7 +168,7 @@ def render():
         st.write('동반 증가는 매출과 영업이익이 전년 동기와 전분기 대비 모두 증가한 경우입니다. 흑자전환은 전분기 기준입니다. 실적 조건 해제 시 미공시 종목도 포함합니다.')
         st.write('RS는 종목 수익률에서 같은 기간 코스피 또는 코스닥 수익률을 뺀 값입니다. 주가가 내려도 시장보다 덜 내리면 양수일 수 있습니다.')
         st.write('방향은 +DI와 −DI, 추세 강도는 ADX로 확인합니다. ATR은 일별 가격 변동폭을 나타내며 상한 필터는 ATR ÷ 종가 × 100을 사용합니다.')
-        st.caption(f'{prices["start"]}~{day} · KRX 비수정 90거래일 고가·저가·종가 · 14일 지수평활(가중치 1/14). 거래 공백·기준가 변경 시 보류합니다. 종목분석의 수정주가 기반 수치와 다를 수 있습니다. 공시 정정과 종목별 결산기 차이가 있을 수 있습니다.')
+        st.caption(f'{prices["start"]}~{day} · {label} 비수정 90거래일 고가·저가·종가 · 14일 지수평활(가중치 1/14). 거래 공백·기준가 변경 시 보류합니다. 종목분석의 수정주가 기반 수치와 다를 수 있습니다. 공시 정정과 종목별 결산기 차이가 있을 수 있습니다.')
     a,b=st.columns([2,1])
     query=a.text_input('종목명 또는 코드 · 검색 시 미충족 종목도 표시',key='scan_query').strip()
     display=b.selectbox('표시 범위',['조건 충족','전체 판정','추세 보류'],key='scan_view')
@@ -194,7 +199,7 @@ def render():
     st.subheader('한 종목 자세히 보기')
     options={f'{x["종목명"]} · {x["종목코드"]}':x for x in view.to_dict('records')}
     row=options[st.selectbox('종목',list(options),key='scan_detail')]
-    st.write(f'{row["판정"]} · {row["시장"]} 거래대금 표본 · KRX 전체 순위 {row["거래대금 순위"]}위')
+    st.write(f'{row["판정"]} · {row["시장"]} 거래대금 표본 · {label} 전체 순위 {row["거래대금 순위"]}위')
     st.caption(f'실적 {row["실적 자료"]} · {row["공시분기"] or "분기 미확인"} · {row["재무범위"]} · 공시일 {row["공시일"] or "미확인"} · 영업이익 전분기 {row["영업이익 전분기"]}')
     if row['공시 원문']:st.link_button('DART 분기 실적 원문 ↗',row['공시 원문'])
     if pd.notna(row['영업이익률(%)']):
