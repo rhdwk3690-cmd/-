@@ -63,8 +63,13 @@ def _broker_reports():
             cells = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', c)).strip()
                      for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', row, re.S)]
             link = re.search(r'/analysis/downpdf\?report_idx=(\d+)', row)
-            if len(cells) >= 5 and link and cells[0][:2] == '20':
-                title = cells[2]
+            if len(cells) >= 4 and link and cells[0][:2] == '20':
+                # Filtered lists omit the 분류 column.
+                if cells[1] in ('기업', '산업', '시장', '경제'):
+                    label, title, author, broker = cells[1], cells[2], cells[3], cells[4]
+                else:
+                    label = {'CO': '기업', 'IN': '산업', 'MA': '시장'}[kind]
+                    title, author, broker = cells[1], cells[2], cells[3]
                 # Title cell repeats the headline; keep the first copy.
                 half = len(title) // 2
                 if title[:20] and title.find(title[:20], 10) > 0:
@@ -72,8 +77,8 @@ def _broker_reports():
                 if link.group(1) in seen:
                     continue
                 seen.add(link.group(1))
-                out.append({'날짜': cells[0], '분류': cells[1], '제목': title,
-                            '작성자': cells[3], '증권사': cells[4],
+                out.append({'날짜': cells[0], '분류': label, '제목': title,
+                            '작성자': author, '증권사': broker,
                             'PDF': 'https://consensus.hankyung.com/analysis/downpdf?report_idx=' + link.group(1)})
     out.sort(key=lambda r: r['날짜'], reverse=True)
     return out
@@ -90,10 +95,11 @@ def _render_broker_reports():
     if not reports:
         st.info('표시할 리포트가 없습니다.')
         return
-    kinds = st.radio('분류', ['전체', '기업', '산업', '시장'], horizontal=True, key='report_kind')
+    kinds = st.radio('분류', ['전체', '종목', '산업', '시장'], horizontal=True, key='report_kind')
+    want = {'종목': '기업'}.get(kinds, kinds)
     query = st.text_input('종목·업종·증권사 검색', key='report_query').strip()
     shown = [r for r in reports
-             if (kinds == '전체' or r['분류'] == kinds)
+             if (kinds == '전체' or r['분류'] == want)
              and (not query or query in r['제목'] or query in r['증권사'])]
     st.caption(f'{len(shown)}건')
     for r in shown[:60]:
