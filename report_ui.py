@@ -41,7 +41,58 @@ def build_report():
     return day, ('\n'.join(lines), rows)
 
 
+@st.cache_data(ttl=1800, show_spinner=False)
+def _broker_reports():
+    """Recent brokerage research list from Hankyung Consensus (기업/산업/시장)."""
+    import re
+    import requests
+    out = []
+    for page in (1, 2, 3):
+        resp = requests.get('https://consensus.hankyung.com/analysis/list',
+                            params={'now_page': page}, timeout=10,
+                            headers={'User-Agent': 'Mozilla/5.0'})
+        resp.raise_for_status()
+        for row in re.findall(r'<tr[^>]*>(.*?)</tr>', resp.text, re.S):
+            cells = [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', c)).strip()
+                     for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', row, re.S)]
+            link = re.search(r'/analysis/downpdf\?report_idx=(\d+)', row)
+            if len(cells) >= 5 and link and cells[0][:2] == '20':
+                title = cells[2]
+                # Title cell repeats the headline; keep the first copy.
+                half = len(title) // 2
+                if title[:20] and title.find(title[:20], 10) > 0:
+                    title = title[:title.find(title[:20], 10)].strip()
+                out.append({'날짜': cells[0], '분류': cells[1], '제목': title,
+                            '작성자': cells[3], '증권사': cells[4],
+                            'PDF': 'https://consensus.hankyung.com/analysis/downpdf?report_idx=' + link.group(1)})
+    return out
+
+
+def _render_broker_reports():
+    st.subheader('증권사 리포트')
+    st.caption('출처 한경 컨센서스 · 제목을 누르면 원문 PDF가 열립니다.')
+    try:
+        reports = _broker_reports()
+    except Exception:
+        st.warning('리포트 목록을 불러오지 못했습니다. 잠시 뒤 새로고침하세요.')
+        return
+    if not reports:
+        st.info('표시할 리포트가 없습니다.')
+        return
+    kinds = st.radio('분류', ['전체', '기업', '산업', '시장'], horizontal=True, key='report_kind')
+    query = st.text_input('종목·업종·증권사 검색', key='report_query').strip()
+    shown = [r for r in reports
+             if (kinds == '전체' or r['분류'] == kinds)
+             and (not query or query in r['제목'] or query in r['증권사'])]
+    st.caption(f'{len(shown)}건')
+    for r in shown[:40]:
+        st.markdown(f"[{r['제목']}]({r['PDF']})")
+        st.caption(f"{r['날짜']} · {r['분류']} · {r['증권사']} · {r['작성자']}")
+
+
 def render():
+    _render_broker_reports()
+    st.divider()
     note('저장된 KRX 마감 자료로 만든 한 장 요약입니다.')
     day, report = build_report()
     if not report:

@@ -31,8 +31,10 @@ def etfs():
     pulse_ui.show_etf()
 
 def report():
-    from report_ui import render
-    render()
+    import importlib
+    import report_ui
+    importlib.reload(report_ui)
+    report_ui.render()
 
 def candidates():
     from opportunity_ui import render
