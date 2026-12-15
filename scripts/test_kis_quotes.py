@@ -244,7 +244,10 @@ class Activity(unittest.TestCase):
         self.assertGreater(technical(*args)['rs20'],0)
         data[-1]['acml_tr_pbmn']=1
         with self.assertRaises(k.QuoteError):technical(*args)
-        data.pop()
+        last=data.pop()
+        with self.assertRaises(k.QuoteError):technical(*args)
+        data.append(dict(last,acml_tr_pbmn=189000))
+        data.pop(0)
         self.assertIn('issue',technical(*args))
 
     def test_kis_scan(self):
@@ -260,6 +263,14 @@ class Activity(unittest.TestCase):
         self.assertEqual(len(leaders['KOSDAQ']),20)
         with patch.object(b,'closing_rank',side_effect=[stocks[:200],stocks[:100],stocks[:100]]):
             with self.assertRaises(k.QuoteError):b._scan(None,None,None,index,{})
+
+        state={}
+        with patch.object(b,'closing_rank',side_effect=ranks),patch.object(
+                b,'technical',side_effect=[b.CloseMismatch('mismatch')]+[dict(ret20=3,rs20=2)]*219):
+            b._run(None,None,None,index,state)
+        self.assertIn('failed',state)
+        self.assertNotIn('rankings',state)
+        self.assertNotIn('result',state)
 
     def test_foreign_panel_sources_and_units(self):
         from market_brief_ui import select_row, row_html, NAMES

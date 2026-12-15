@@ -4,6 +4,10 @@ from scripts.kis_quotes import KST, QuoteError
 from scripts.kis_activity import amount, dated, fetch, expanded_rank
 
 
+class CloseMismatch(QuoteError):
+    """The ranking and the latest daily quote disagree."""
+
+
 def broker_day(now):
     now = now.astimezone(KST)
     day = now.date() - timedelta(days=int(now.time() < time(15, 40)))
@@ -41,6 +45,11 @@ def technical(call, stock, days, index):
         FID_INPUT_DATE_1=days[0].replace('-',''), FID_INPUT_DATE_2=days[-1].replace('-',''),
         FID_PERIOD_DIV_CODE='D',FID_ORG_ADJ_PRC='1'))
     records = dict(dated(data['output2'],date.fromisoformat(days[-1])))
+    last=records.get(days[-1])
+    if last is None:
+        raise CloseMismatch('순위 기준일 일봉 누락')
+    if amount(last['stck_clpr'])!=stock['close'] or amount(last['acml_tr_pbmn'])!=stock['traded_krw']:
+        raise CloseMismatch('순위와 일봉 불일치')
     if sorted(records) != days:
         return dict(issue='90일 시세 부족 또는 거래 공백')
     bars=[]
@@ -51,6 +60,4 @@ def technical(call, stock, days, index):
         if not 0<l<=c<=h or amount(row['acml_vol'])<=0 or (sign==0) != (delta==0):
             raise ValueError('invalid bar')
         bars.append((h,l,c,sign*abs(delta)))
-    if c!=stock['close'] or amount(row['acml_tr_pbmn'])!=stock['traded_krw']:
-        raise QuoteError('순위와 일봉 불일치')
     return metrics(bars,[index[d][stock['market']][0] for d in days])

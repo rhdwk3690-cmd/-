@@ -7,13 +7,14 @@ import streamlit as st
 
 from scripts.kis_activity import request
 from scripts.kis_quotes import KST, QuoteError, market_window
-from scripts.kis_close import broker_day, closing_rank, technical
+from scripts.kis_close import CloseMismatch, broker_day, closing_rank, technical
 from kis_ui import config, granted, _feed
 from dashboard_quality import saved
 
 
 @st.cache_resource(max_entries=3,show_spinner=False)
 def _state(version):
+    # Cache only scans using per-stock closing date and value checks.
     return Lock(), ThreadPoolExecutor(max_workers=1,thread_name_prefix='kis-screen'), {}
 
 
@@ -24,7 +25,6 @@ def _scan(feed,key,secret,index,state):
     day=max(index)
     days=sorted(index)[-90:]
     rankings=closing_rank(call,now,day)
-    state['rankings']=rankings
     # A stock outside one market's first 100 may still be in the combined 200.
     # Infer its market only if the other market's prefix covers the cutoff.
     kospi=closing_rank(call,now,day,'0001',100)
@@ -61,6 +61,8 @@ def _scan(feed,key,secret,index,state):
         try:
             indicators=technical(call,stock,days,index)
             consecutive=0
+        except CloseMismatch:
+            raise
         except (ValueError,KeyError,TypeError,QuoteError,ArithmeticError):
             indicators=dict(issue='일봉 확인 대기')
             consecutive+=1
@@ -75,6 +77,7 @@ def _scan(feed,key,secret,index,state):
         leaders[m]=[{'종목명':r['종목명'],'종목코드':r['종목코드'],
                      '20일 수익률(%)':round(rows[r['종목코드']]['ret20'],2),
                      '20일 RS(%p)':round(rows[r['종목코드']]['rs20'],2)} for r in best]
+    state['rankings']=rankings
     top=[stocks[r['종목코드']] for r in rankings]
     return (dict(date=day,status='preview',date_quality='kis_close',top200=top),index,
             dict(source='KIS close',date=day,days=days,start=days[0],rows={s['ticker']:rows[s['ticker']] for s in top}),leaders)

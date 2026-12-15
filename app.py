@@ -12,6 +12,15 @@ st.set_page_config(page_title='광부 투자터미널', page_icon='⛏️', layo
 import terminal_ui as desk
 desk.theme()
 
+# Upgrade the shared scan as a unit when Streamlit keeps old imports alive.
+import importlib
+from scripts import kis_close
+if not hasattr(kis_close,'CloseMismatch'):
+    importlib.reload(kis_close)
+import broker_screen
+if getattr(broker_screen,'CloseMismatch',None) is not kis_close.CloseMismatch:
+    importlib.reload(broker_screen)
+
 
 def placeholder(title, description, next_steps):
     st.title(title)
@@ -37,8 +46,10 @@ def report():
     report_ui.render()
 
 def candidates():
-    from opportunity_ui import render
-    code=render()
+    import importlib, inspect, opportunity_ui
+    if 'preview' not in inspect.signature(opportunity_ui.assemble).parameters:
+        importlib.reload(opportunity_ui)
+    code=opportunity_ui.render()
     if code and st.button('선택 종목 분석 열기',icon=':material/arrow_forward:',key='scan_jump'):
         st.session_state['study_request']=code
         st.switch_page(pages[9])
@@ -273,6 +284,13 @@ def market_signal():
         import importlib as _il
         import index_cards_ui as _ic
         _il.reload(_ic)
+        # Streamlit can retain modules from the previous deployment.
+        import inspect, market_regime, market_regime_ui
+        if 'preview' not in inspect.signature(market_regime.classify_environment).parameters:
+            _il.reload(market_regime)
+        if ('preview' not in inspect.signature(market_regime_ui.render_market_environment_compact).parameters
+                or getattr(market_regime_ui,'classify_environment',None) is not market_regime.classify_environment):
+            _il.reload(market_regime_ui)
         live_pair, settled = _ic.live_pair, _ic.settled
         quote_config=kis_config()
         intraday=market_window(datetime.now(KST)) and not st.session_state.get('portal_snapshot')
