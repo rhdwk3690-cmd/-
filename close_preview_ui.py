@@ -12,6 +12,9 @@ import importlib
 from scripts import kis_breadth
 if not hasattr(kis_breadth,'_checked_counts'):
     importlib.reload(kis_breadth)
+import market_regime
+if not hasattr(market_regime,'breadth_sensitivity'):
+    importlib.reload(market_regime)
     import market_regime_ui
     importlib.reload(market_regime_ui)
 from kis_ui import _feed,config,granted

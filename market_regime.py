@@ -115,31 +115,70 @@ def classify_environment(states: dict, audits: dict, adr_obj: dict | None, *, to
             statuses[x]=q.get('market_status')
             if statuses[x] not in {'관찰','조정','랠리 시도','상승 확인','상승 압박'}:
                 return hold(f'{x}: 시장 상태 코드 미확인')
+        base.update(price_flags=score,dd_counts=dd_counts,ftd_count=ftd_count)
         adr,why=verified_adr20(adr_obj,as_of=price_date,preview=preview)
         if why:
             return hold(why)
         base.update(price_flags=score,dd_counts=dd_counts,ftd_count=ftd_count,adr20=adr)
         value=adr['value']
-        highdd=max(dd_counts.values())
-        # Precedence: risk overrides all positive labels.
-        if highdd>=4 or (score<=3 and value<80) or (score<=2 and value<100):
-            code,status='defensive','방어 우선'
-            reasons=['유효 DD 과다 또는 가격 추세 약세와 시장 폭 위축이 겹칩니다',
-                     f'추세 {score}/8, 최대 유효 DD {highdd}회, ADR20 {value:.2f}%']
-        elif (ftd_count==2 and score>=6 and highdd<=2 and value>=110
-              and all(statuses[x]=='상승 확인' for x in statuses)):
-            code,status='expansion','매수 확대 조건 검토'
-            reasons=['두 지수 모두 검증된 FTD 이후 상승 확인, 유효 DD≤2, 추세≥6/8, ADR20≥110% 조건',
-                     '종목별 이익 증가·RS·DI/ADX·ATR 통과를 별도로 요구합니다']
-        elif ftd_count>=1 and score>=4 and highdd<=2 and value>=90:
-            code,status='conditional','조건부 시험 진입 환경'
-            reasons=['검증된 FTD와 일부 가격·시장 폭 회복 신호가 함께 있습니다',
-                     '종목 단위 검증이 없으면 실제 매수로 연결하지 않습니다']
-        else:
-            code,status='watch','반등 관찰 · 신규 매수 신중'
-            reasons=['반등이나 지수 개선만으로 추세 회복을 확정하기 어렵습니다',
-                     f'추세 {score}/8, 최대 DD {highdd}회, FTD {ftd_count}개 지수, ADR20 {value:.2f}%']
+        code,status,reasons=_decision(score,dd_counts,ftd_count,statuses,value)
         base.update(code=code,status=status,reasons=reasons)
         return base
     except (KeyError,ValueError,TypeError,AttributeError,OverflowError) as exc:
         return hold(f'입력 데이터 검증 중 오류: {type(exc).__name__}')
+
+
+def _decision(score,dd_counts,ftd_count,statuses,value):
+    highdd=max(dd_counts.values())
+    # Precedence: risk overrides all positive labels.
+    if highdd>=4 or (score<=3 and value<80) or (score<=2 and value<100):
+        code,status='defensive','방어 우선'
+        reasons=['유효 DD 과다 또는 가격 추세 약세와 시장 폭 위축이 겹칩니다',
+                 f'추세 {score}/8, 최대 유효 DD {highdd}회, ADR20 {value:.2f}%']
+    elif (ftd_count==2 and score>=6 and highdd<=2 and value>=110
+          and all(statuses[x]=='상승 확인' for x in statuses)):
+        code,status='expansion','매수 확대 조건 검토'
+        reasons=['두 지수 모두 검증된 FTD 이후 상승 확인, 유효 DD≤2, 추세≥6/8, ADR20≥110% 조건',
+                 '종목별 이익 증가·RS·DI/ADX·ATR 통과를 별도로 요구합니다']
+    elif ftd_count>=1 and score>=4 and highdd<=2 and value>=90:
+        code,status='conditional','조건부 시험 진입 환경'
+        reasons=['검증된 FTD와 일부 가격·시장 폭 회복 신호가 함께 있습니다',
+                 '종목 단위 검증이 없으면 실제 매수로 연결하지 않습니다']
+    else:
+        code,status='watch','반등 관찰 · 신규 매수 신중'
+        reasons=['반등이나 지수 개선만으로 추세 회복을 확정하기 어렵습니다',
+                 f'추세 {score}/8, 최대 DD {highdd}회, FTD {ftd_count}개 지수, ADR20 {value:.2f}%']
+
+    return code,status,reasons
+
+
+def breadth_sensitivity(result, audits, days, width):
+    """Preview only. Do not create ADR observations or change the verified verdict."""
+    if result.get('reasons')!=['검증된 ADR20 저장 파일이 없습니다'] or result.get('price_flags') is None:
+        return None
+    if len(days)!=20 or days!=sorted(set(days)) or days[-1]!=result['date'] or sorted(width)[-19:]!=days[:-1]:
+        return None
+    try:
+        up=down=cap=0
+        markets=('KOSPI','KOSDAQ')
+        for d in days[:-1]:
+            for m in markets:
+                vals=width[d][m][:3]
+                if len(vals)!=3 or any(type(v)!=int or v<0 for v in vals) or sum(vals)<350:
+                    return None
+                up+=vals[0]
+                down+=vals[1]
+                if d==days[-2]:
+                    cap+=sum(vals)*115//100
+        if not down:return None
+        low=100*up/(down+cap)
+        high=100*(up+cap)/down
+        statuses={m:audits[m]['market_status'] for m in markets}
+        def scenario(x):
+            return _decision(result['price_flags'],result['dd_counts'],result['ftd_count'],statuses,round(x,2))[:2]
+        # All ADR cutoffs are monotone for fixed trend and DD/FTD inputs.
+        left,right=scenario(low),scenario(high)
+        return dict(low=low,high=high,cap=cap,up=up,down=down,
+                    status=left[1] if left==right else None,labels=(left[1],right[1]))
+    except (KeyError,TypeError,IndexError,ValueError):
+        return None

@@ -64,7 +64,13 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
     result = classify_environment(
         states, quality_reports, adr if preview else read_adr()[0],
         today=datetime.now(KST).date(),preview=preview)
+    bounds=None
     if preview and adr is None and result['code']=='withheld':
+        from market_regime import breadth_sensitivity
+        from dashboard_quality import saved
+        dates=[[str(d)[:10] for d in datasets[m].index[-20:]] for m in ('KOSPI','KOSDAQ')]
+        if dates[0]==dates[1]:
+            bounds=breadth_sensitivity(result,quality_reports,dates[0],saved('pulse_breadth'))
         issues=(st.session_state.get('_preview_observations') or (None,None,None))
         if issues[0]==result.get('date') and issues[2]:
             counts,reasons=issues[2]
@@ -72,11 +78,12 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
                      if counts.get(m,[None])[0] is None]
             if missing and result['reasons']==['검증된 ADR20 저장 파일이 없습니다']:
                 result['reasons']=['ADR20 산출 대기 · '+' · '.join(missing)]
-    label=result['status']
+    label=('조건부 분석 · '+bounds['status']) if bounds and bounds['status'] else result['status']
     from html import escape
     metrics=''
     if result['code']=='withheld' and preview and adr is None:
-        flags=sum(sum(s['flags']) for s in states.values())
+        flags=result.get('price_flags')
+        if flags is None:flags='—'
         metrics=f'<div><small>추세 조건</small><b>{flags} / 8</b></div><div><small>ADR20</small><b>확인 중</b></div>'
     if result['code']!='withheld':
         metrics=(f'<div><small>마감 ADR20</small><b>{result["adr20"]["value"]:.1f}%</b></div>'
@@ -87,9 +94,17 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
     st.html(f'<section class="regime {result["code"]}">'
             f'<div><small>시장 환경　·　{day}</small><strong>{escape(label)}</strong></div>'
             f'<div class="regime-stats">{metrics}</div></section>')
+    if bounds and bounds['status']:
+        st.caption('ADR20 미수신 · 마지막 날 종목 수가 전일의 115% 이내라면 등락과 관계없이 같은 결과입니다.')
     with st.expander('시장 환경 판정 근거와 기준',expanded=result['code']=='withheld'):
         if result['code'] == 'withheld':
-            st.warning('독립 검증이 통과되지 않아 시장 환경 판정을 보류합니다.')
+            if bounds:
+                st.write(f"추세 {result['price_flags']}/8 · 유효 DD 코스피 {result['dd_counts']['KOSPI']}회, 코스닥 {result['dd_counts']['KOSDAQ']}회 · FTD {result['ftd_count']}개 지수")
+                st.caption(f"직전 19거래일 상승 합계 {bounds['up']:,}개 · 하락 합계 {bounds['down']:,}개. 마지막 날 종목 수가 전일의 115% 이하({bounds['cap']:,}개)라는 가정입니다.")
+                st.write(f"전부 하락 가정 {bounds['low']:.2f}% → {bounds['labels'][0]} / 전부 상승 가정 {bounds['high']:.2f}% → {bounds['labels'][1]}")
+                st.caption('가정에 따른 ADR20 범위입니다. 실제 등락 수를 확인할 때까지 확정 판정과 기록은 보류합니다.')
+            else:
+                st.warning('독립 검증이 통과되지 않아 시장 환경 판정을 보류합니다.')
             for why in result.get('reasons', []):
                 st.write('• ' + str(why))
             st.caption('검증되지 않은 거래량이나 다른 날짜의 ADR을 임의 보정하지 않습니다.')

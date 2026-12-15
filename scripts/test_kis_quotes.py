@@ -479,6 +479,21 @@ class Activity(unittest.TestCase):
         width[day]['KOSDAQ']=[None]*5
         self.assertIsNone(adr_preview(CAL,width,day))
 
+    def test_sensitivity_is_separate_from_observed_adr(self):
+        from market_regime import breadth_sensitivity,classify_environment
+        markets=('KOSPI','KOSDAQ')
+        w={d:{m:[600,400,30] for m in markets} for d in CAL[:-1]}
+        states={m:dict(date=CAL[-1],flags=[True,False,False,False]) for m in markets}
+        audits={m:dict(date=CAL[-1],status='verified',dd_count=2,ftd=None,market_status='관찰') for m in markets}
+        result=classify_environment(states,audits,None,today=NOW.date(),preview=True)
+        self.assertIn('반등 관찰',breadth_sensitivity(result,audits,list(CAL),w)['status'])
+        self.assertIsNone(result['adr20'])
+        self.assertEqual(result['code'],'withheld')
+        w={d:{m:[500,500,30] for m in markets} for d in CAL[:-1]}
+        self.assertIsNone(breadth_sensitivity(result,audits,list(CAL),w)['status'])
+        w.pop(CAL[0])
+        self.assertIsNone(breadth_sensitivity(result,audits,list(CAL),w))
+
     def test_isolated_panels(self):
         from kis_activity_ui import _book
         _book.clear()
