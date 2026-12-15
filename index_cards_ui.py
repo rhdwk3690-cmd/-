@@ -13,7 +13,7 @@ MARKETS = ('KOSPI', 'KOSDAQ')
 def sparkline(frame, current=None):
     values=frame['Close'].tail(20).tolist()
     if len(values)!=20: return ''
-    label='최근 20거래일'
+    label='일봉 · 최근 20거래일'
     description='최근 20거래일 종가'
     if current is not None:
         values=values[1:]+[current]

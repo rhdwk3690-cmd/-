@@ -54,7 +54,7 @@
 .gain,.loss,.flat {margin:12px 0;flex-wrap:nowrap}
 .gain {color:#53dfb3}.loss {color:#ff8996}.flat {color:#cdd9ea}
 .desk-spark {width:38%;max-width:175px;text-align:right}
-.mini-plot {position:relative;width:100%;height:50px;margin-bottom:2px}
+.mini-plot {position:relative;width:100%;height:72px;margin-bottom:2px}
 .mini-plot i {display:block;position:absolute;inset:0;background:currentColor}
 .mini-plot b {position:absolute;right:-3px;border-radius:50%;width:7px;height:7px;transform:translateY(-50%);background:currentColor}
 .desk-spark small {font-size:.75rem}
@@ -216,7 +216,7 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
   .desk-number {font-size:1.72rem}
   .desk-delta {font-size:.92rem}
   .desk-spark {width:35%}
-  .mini-plot {height:34px}
+  .mini-plot {height:56px}
   .desk-spark small {font-size:.7rem}
   .desk-foot {padding-top:7px;margin-top:8px}
   .regime {gap:10px;padding:11px 14px;flex-wrap:wrap}
