@@ -178,15 +178,16 @@ def risk_preview(cfg,day,merged,raw,cards):
         note('직전 19거래일 KRX와 한투 등락 종목 수를 합산했습니다. 집계 범위에 따라 확정값과 차이가 날 수 있습니다.')
     else:
         st.caption('시장 환경 · '+(f"ADR20 {adr['adr20']['value_pct']:.2f}% · DD·FTD 검산 대기" if adr else '두 시장 등락 종목 수 확인 전까지 ADR20·종합판정 보류'))
-    st.markdown(f'**급락 위험 점검 · {day} 잠정**')
     detail=[]
+    _lights=[]
     for col,m in zip(st.columns(2),CODES):
         try:r=evaluate(m,merged,series,audits[m],day,today,preview=True)
         except FAILED:
             col.caption(m+' · 매도 압력 및 거래일 확인 대기')
             continue
-        col.markdown(f"**{m} · {r['level']}**")
-        col.caption(f"하루 {r['move']:+.2f}% · 20일 고점 대비 {r['draw']:+.2f}%")
+        _dot={'급락 발생':'🔴','경계':'🔴','주의':'🟠'}.get(r['level'],'🟢')
+        _lights.append(f"{_dot} {m} {r['level']}")
+        col.caption(f"{m} 하루 {r['move']:+.2f}% · 20일 고점 대비 {r['draw']:+.2f}%")
         if counts[m][0] is not None:
             u,l,f=counts[m][:3]
             col.caption(f'상승 {u:,} · 하락 {l:,} · 보합 {f:,}')
@@ -196,6 +197,7 @@ def risk_preview(cfg,day,merged,raw,cards):
         if missing:col.caption('미확인 · '+' · '.join(missing))
         for name,flag,value,rule in r['evidence']:
             detail.append(dict(시장=m,조건=name,판정='미확인' if flag is None else '해당' if flag else '미해당',관측값=value,기준=rule))
+    st.markdown('**급락 위험 · 한투 잠정**　'+'　·　'.join(_lights))
     if issues:st.caption(' · '.join(f'{m} {msg}' for m,msg in issues.items()))
     if detail:
         with st.expander('잠정 위험 조건과 계산 근거'):
