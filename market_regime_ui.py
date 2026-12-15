@@ -64,9 +64,20 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
     result = classify_environment(
         states, quality_reports, adr if preview else read_adr()[0],
         today=datetime.now(KST).date(),preview=preview)
+    if preview and adr is None and result['code']=='withheld':
+        issues=(st.session_state.get('_preview_observations') or (None,None,None))
+        if issues[0]==result.get('date') and issues[2]:
+            counts,reasons=issues[2]
+            missing=[m+' '+reasons.get(m,'종목 수 미확인') for m in ('KOSPI','KOSDAQ')
+                     if counts.get(m,[None])[0] is None]
+            if missing and result['reasons']==['검증된 ADR20 저장 파일이 없습니다']:
+                result['reasons']=['ADR20 산출 대기 · '+' · '.join(missing)]
     label=result['status']
     from html import escape
     metrics=''
+    if result['code']=='withheld' and preview and adr is None:
+        flags=sum(sum(s['flags']) for s in states.values())
+        metrics=f'<div><small>추세 조건</small><b>{flags} / 8</b></div><div><small>ADR20</small><b>확인 중</b></div>'
     if result['code']!='withheld':
         metrics=(f'<div><small>마감 ADR20</small><b>{result["adr20"]["value"]:.1f}%</b></div>'
                  f'<div><small>추세 조건</small><b>{result["price_flags"]} / 8</b></div>'

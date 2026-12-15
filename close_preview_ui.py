@@ -6,6 +6,14 @@ from dashboard_notes import note
 from scripts.kis_activity import request,dated,amount
 from scripts.kis_quotes import KST,QuoteError
 from scripts.kis_close import broker_day, common_day
+
+# Refresh cached close dependencies when the Streamlit worker survives a deploy.
+import importlib
+from scripts import kis_breadth
+if not hasattr(kis_breadth,'_checked_counts'):
+    importlib.reload(kis_breadth)
+    import market_regime_ui
+    importlib.reload(market_regime_ui)
 from kis_ui import _feed,config,granted
 
 def extend(history, raw, day):
@@ -130,7 +138,7 @@ def render(snapshot,engine,integrated=False):
         width=saved('pulse_breadth')
         rank=saved('kr_flow')
         listing={r['ticker']:r['market'] for r in rank.get('top200',[])}
-        revision=(max(hist),max(width,default=''),rank.get('date'))
+        revision=(max(hist),max(width,default=''),rank.get('date'),'breadth-2')
         job=pending(cfg[-1],day,revision,_load_close,(_feed(cfg[-1]),cfg[0],cfg[1],day,width,listing))
         if not ready(job):
             return

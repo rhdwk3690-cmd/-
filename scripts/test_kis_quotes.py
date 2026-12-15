@@ -451,6 +451,19 @@ class Activity(unittest.TestCase):
         self.assertEqual(breadth_for(call,'KOSPI','2026-12-14',bar,921)[0],[501,395,32])
         self.assertEqual(call.call_args_list[0].args[1]['FID_INPUT_DATE_1'],'20261214')
 
+    def test_breadth_turnover_separation(self):
+        from scripts.kis_breadth import breadth_for
+        bar=dict(stck_bsop_date='20261214',acml_vol='700000',bstp_nmix_prpr='2000',acml_tr_pbmn='123456')
+        row=dict(bar,ascn_issu_cnt='501',down_issu_cnt='395',stnr_issu_cnt='32',acml_vol='701000')
+        def pair(other):
+            call=Mock(side_effect=[{'output2':[bar],'output1':row},{'output':other},{'output1':{}}])
+            return breadth_for(call,'KOSPI','2026-12-14',bar,921)[0]
+        self.assertEqual(pair(row),[501,395,32])
+        for bad in [dict(row,ascn_issu_cnt=502),dict(row,stck_bsop_date='20261211'),
+                    dict(row,bstp_nmix_prpr='1999'),dict(row,down_issu_cnt=-1)]:
+            self.assertIsNone(pair(bad))
+        self.assertEqual(bar['acml_vol'],'700000')
+
     def test_breadth_is_preview_only(self):
         from scripts.kis_breadth import adr_preview
         from market_regime import classify_environment

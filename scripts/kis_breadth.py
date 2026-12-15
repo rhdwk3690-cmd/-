@@ -8,19 +8,25 @@ CODES={'KOSPI':'0001','KOSDAQ':'1001'}
 FAILED=(KeyError,TypeError,ValueError,IndexError,ArithmeticError,QuoteError)
 
 
-def matching_counts(row, bar, recent):
+def _checked_counts(row, bar, recent):
     if isinstance(row,list) and len(row)==1:row=row[0]
     if not isinstance(row,dict):raise ValueError('missing')
     if row.get('stck_bsop_date') and row['stck_bsop_date']!=bar['stck_bsop_date']:raise ValueError('date')
     close=float(row['bstp_nmix_prpr'])
     if not isfinite(close) or abs(close-float(bar['bstp_nmix_prpr']))>.005:raise ValueError('price')
+    counts=[amount(row[field+'_issu_cnt']) for field in ('ascn','down','stnr')]
+    if min(counts)<0 or not .85*recent<=sum(counts)<=1.15*recent or sum(counts[:2])<.25*recent:
+        raise ValueError('count')
+    return counts
+
+
+def matching_counts(row, bar, recent):
+    counts=_checked_counts(row,bar,recent)
+    if isinstance(row,list):row=row[0]
     volume=amount(row['acml_vol'])
     if volume!=amount(bar['acml_vol']) or volume<=0:raise ValueError('volume')
     if row.get('acml_tr_pbmn') and bar.get('acml_tr_pbmn'):
         if amount(row['acml_tr_pbmn'])!=amount(bar['acml_tr_pbmn']):raise ValueError('amount')
-    counts=[amount(row[field+'_issu_cnt']) for field in ('ascn','down','stnr')]
-    if min(counts)<0 or not .85*recent<=sum(counts)<=1.15*recent or sum(counts[:2])<.25*recent:
-        raise ValueError('count')
     return counts
 
 
@@ -32,18 +38,37 @@ def breadth_for(call,market,day,bar,recent):
              ('indexcategory',dict(args,FID_COND_SCR_DIV_CODE='20214',
                 FID_MRKT_CLS_CODE='K' if market=='KOSPI' else 'Q',FID_BLNG_CLS_CODE='0'),'output1')]
     errors=[]
+    confirmed=[]
+    if bar.get('stck_bsop_date')!=day.replace('-',''):
+        return None,'일봉 날짜 불일치'
     for kind,params,key in sources:
         try:
             body=call(kind,params)
             if kind=='indexdaily':
                 pair=dict(dated(body['output2'],date.fromisoformat(day)))[day]
                 if 'ascn_issu_cnt' in pair:
-                    try:return matching_counts(pair,bar,recent),''
+                    try:
+                        # A dated daily observation directly identifies the close.
+                        return _checked_counts(pair,bar,recent),''
                     except FAILED:pass
-            return matching_counts(body[key],bar,recent),''
-        except QuoteError as error:return None,str(error)
+            row=body[key]
+            if isinstance(row,list) and len(row)==1:row=row[0]
+            counts=_checked_counts(row,bar,recent)
+            try:
+                return matching_counts(row,bar,recent),''
+            except FAILED as exc:
+                errors.append(str(exc))
+            # Never substitute quote turnover for chart turnover. Require two
+            # distinct quote endpoints to agree on the exact breadth tuple.
+            confirmed.append((kind,counts))
+            if len(confirmed)>=2:
+                if any(x!=counts for _,x in confirmed):
+                    return None,'한투 등락 종목 수 불일치'
+                return counts,''
+        except QuoteError as error:errors.append(str(error))
         except FAILED as error:
             errors.append(str(error))
+    if confirmed:return None,'종가 일치 · 등락 종목 수 교차 확인 대기'
     if 'count' in errors:return None,'등락 종목 수 미확인'
     if 'volume' in errors or 'amount' in errors:return None,'일봉과 누적 거래량·대금 불일치'
     if 'price' in errors or 'date' in errors:return None,'마감일과 지수 시세 불일치'
