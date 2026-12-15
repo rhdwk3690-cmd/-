@@ -46,12 +46,15 @@ def header(page, groups):
                     st.page_link(link,label=short,icon=link.icon,width='stretch')
     with st.container(horizontal=True,vertical_alignment='center',key='desk_head',gap='small'):
         with st.container(key='desk_menu',width='content'):
-            with st.popover('메뉴',icon=':material/menu:'):
-                notes_toggle(st, "menu")
-                for group,links in groups.items():
-                    st.caption(group)
-                    for link in links:
-                        st.page_link(link,label=link.title,icon=link.icon)
+            # Mount a fresh menu on navigation so an open overlay never covers
+            # the destination. Toggling explanations keeps the same menu.
+            with st.container(key=f'desk_section_{page.title}',width='content'):
+                with st.popover('메뉴',icon=':material/menu:'):
+                    notes_toggle(st, "menu")
+                    for group,links in groups.items():
+                        st.caption(group)
+                        for link in links:
+                            st.page_link(link,label=link.title,icon=link.icon)
         with st.container(key='desk_title'):
             group_name = next((g for g, items in groups.items() if any(p.title==page.title for p in items)), '')
             st.html(f'<div class="desk-path">광부 투자터미널 <span>/</span> {escape(group_name)}</div>'

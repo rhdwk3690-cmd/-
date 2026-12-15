@@ -106,6 +106,8 @@ try:
                 else:
                     page.get_by_role('link',name='계좌 방어',exact=True).first.click()
                 page.get_by_text('추천 현금 비중',exact=True).first.wait_for()
+                if width==320:
+                    expect(page.get_by_role('dialog',name='메뉴',exact=True)).to_be_hidden()
                 page.get_by_text('시가·장중·종가 전체 CSV',exact=True).first.wait_for()
                 page.get_by_role('tab',name='백테스트',exact=True).last.click()
                 page.get_by_text('반등 참여율',exact=True).first.wait_for()
