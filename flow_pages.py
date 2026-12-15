@@ -271,18 +271,13 @@ def cashflow():
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
-    market_view, sample_view, inputs=st.tabs(['시장 전체','TOP200 표본','자료 연결'])
-    if day:
-        from krx_connect_ui import connections
-        with inputs:
-            connections(saved('kr_flow'))
-            show_market_import(day)
+    market_view, sample_view=st.tabs(['시장 전체','TOP200 표본'])
     with market_view:
         from kis_activity_ui import flows,funds
         flows()
         funds()
         if not show_market_values(day):
-            note('KRX 원자료로 대조하려면 ‘자료 연결’에서 현물·선물 거래실적을 불러오세요.')
+            pass
         history=saved('pulse_breadth')
         if history:
             values=pd.DataFrame([{'기준일':k, **{m:round(v[m][4]/1e8,1) for m in ('KOSPI','KOSDAQ')}} for k,v in sorted(history.items())])
@@ -303,8 +298,6 @@ def cashflow():
                               font=dict(color='#e5edf6'))
             st.plotly_chart(fig,use_container_width=True)
             st.download_button('시장별 거래대금 CSV',values.to_csv(index=False).encode('utf-8-sig'),'market_turnover.csv','text/csv')
-    with inputs:
-        csv_panel()
     with sample_view:
         note('표본 합계는 시장 전체 수급과 다르며, 두 자료는 서로 다른 거래일일 수 있습니다.')
         summary, flow, issue = _summary_data()
