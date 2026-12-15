@@ -72,9 +72,12 @@ def intraday(version,day,_cfg):
     out={}
     for m,c in [('KOSPI','0001'),('KOSDAQ','1001')]:
         try:
-            rows=call('indexminute',dict(FID_ETC_CLS_CODE='0',FID_COND_MRKT_DIV_CODE='U',
-                FID_INPUT_ISCD=c,FID_INPUT_HOUR_1='090000',FID_PW_DATA_INCU_YN='N',FID_FAKE_TICK_INCU_YN='N'))['output2']
-            vals=[float(r.get('bstp_nmix_prpr') or r.get('stck_prpr')) for r in reversed(rows) if (r.get('bstp_nmix_prpr') or r.get('stck_prpr'))]
+            vals=[]
+            for _h in ('153000','143000','133000','123000','113000','103000','093000'):
+                rows=call('indexminute',dict(FID_ETC_CLS_CODE='0',FID_COND_MRKT_DIV_CODE='U',
+                    FID_INPUT_ISCD=c,FID_INPUT_HOUR_1=_h,FID_PW_DATA_INCU_YN='N',FID_FAKE_TICK_INCU_YN='N'))['output2']
+                vals=[float(r.get('bstp_nmix_prpr') or r.get('stck_prpr')) for r in reversed(rows) if (r.get('bstp_nmix_prpr') or r.get('stck_prpr'))]+vals
+                if len(vals)>300:break
             if len(vals)>10:out[m]=vals
         except Exception as e:
             out['_err']=str(e)[:120]
