@@ -305,3 +305,8 @@ section.watch {background:var(--panel);border:1px solid var(--edge);padding:15px
 
 /* Keep content clear of the fixed bottom dock */
 .stApp .block-container {padding-bottom:150px!important}
+
+/* No duplicate sidebar: the menu popover is the only navigation */
+.stApp [data-testid="stSidebar"],
+.stApp [data-testid="stSidebarCollapsedControl"],
+.stApp [data-testid="collapsedControl"] {display:none!important}
