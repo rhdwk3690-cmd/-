@@ -1,6 +1,5 @@
 {
-  "date": "2026-12-15",
-  "collected_at_kst": "2026-12-16T11:35:04.772383+09:00",
+  "collected_at_kst": "2026-12-16T13:29:46.633907+09:00",
   "status": "verified",
   "top200": [
     {
@@ -1804,11 +1803,12 @@
       "institution_net_krw": null
     }
   ],
+  "date": "2026-12-15",
   "date_quality": "official_requested_date",
-  "source_url": "https://data.krx.co.kr/",
   "source": "KRX Open API (authenticated daily stock trades)",
+  "source_url": "https://data.krx.co.kr/",
   "verification": {
-    "universe_rule": "KRX 주식시장 STK/KSQ; ETF/ETN 제외"
+    "universe_rule": "KRX 주식시장 STK/KSQ; ETF/ETN 시세 API 아님"
   },
   "unified": {
     "status": "awaiting_same_date_nxt",
@@ -1819,6 +1819,8 @@
     "latest_nxt_date": "2026-12-14"
   },
   "market_flows": {},
-  "errors": [],
-  "notice": "KRX daily stock turnover only. No investor net purchases."
+  "errors": [
+    "KRX 2026-12-16: DataValidationError: KRX KOSPI: 빈/비정상 API 응답"
+  ],
+  "notice": "T+1 EOD stocks only. Trade date verified from source, not collection time. Foreign and institutional investor net purchases are NOT in this file. aikstockdata license: attribution, noncommercial use only."
 }
