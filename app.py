@@ -331,11 +331,15 @@ def market_signal():
                 p_audits={m:c[1] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 p_frames={m:c[2] for m,c in zip(('KOSPI','KOSDAQ'),cards)}
                 from scripts.kis_breadth import adr_preview
-                width={**saved('pulse_breadth'),preview_day:st.session_state['_preview_counts']}
+                width={**saved('pulse_breadth'),preview_day:st.session_state.get('_preview_counts')}
                 with headline:
                     from market_regime_ui import render_market_environment_compact
-                    render_market_environment_compact(p_states,p_frames,oneil_market_state,p_audits,
-                        preview=True,adr=adr_preview(merged,width,preview_day))
+                    try:
+                        render_market_environment_compact(p_states,p_frames,oneil_market_state,p_audits,
+                            preview=True,adr=adr_preview(merged,width,preview_day))
+                    except Exception:
+                        # Preview must never blank the environment card.
+                        render_market_environment_compact(states,datasets,oneil_market_state,quality_reports)
                 gauge_states=p_states
                 settled(p_states,p_frames,p_audits,tag='한투 잠정 '+preview_day[5:],counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
                 try:

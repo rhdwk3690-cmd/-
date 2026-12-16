@@ -36,17 +36,20 @@ def sparkline(frame, current=None, intraday=None):
 
 
 def flow_line(name):
+    # KIS only (Naver collection retired). Dated row, 억원.
     try:
-        d=saved('kr_market_total_flow')
-        h=d['history'][-1]; f=h[name]
-        def eok(v):
-            c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
-            return f'<b style="color:{c}">{v/1e8:+,.0f}억</b>'
-        return (f'<div class="desk-line"><span>수급 {h["date"][5:]}　개인 {eok(f["individual_net_krw"])}'
-                f'<br>외국인 {eok(f["foreign_net_krw"])}　기관 {eok(f["institution_net_krw"])}</span></div>')
+        from kis_activity_ui import read
+        value=read('market',name)
+        if value and value[0]:
+            rows,_,_=value[0]; top=rows[0]
+            def eok(v):
+                c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
+                return f'<b style="color:{c}">{v:+,.0f}억</b>'
+            return (f'<div class="desk-line"><span>수급 {top["기준일"][5:]} · 한투　개인 {eok(top["개인"])}'
+                    f'<br>외국인 {eok(top["외국인"])}　기관 {eok(top["기관"])}</span></div>')
     except Exception:
-        return ''
-
+        pass
+    return '<div class="desk-line"><span>수급 · 한투 수신 대기</span></div>'
 
 def futures_line(name):
     if name!='KOSPI':return ''
