@@ -3058,6 +3058,10 @@
       {
         "date": "2026-12-14",
         "close": 5131.24
+      },
+      {
+        "date": "2026-12-15",
+        "close": 5010.04
       }
     ],
     "KOSDAQ": [
@@ -6108,6 +6112,10 @@
       {
         "date": "2026-12-14",
         "close": 734.17
+      },
+      {
+        "date": "2026-12-15",
+        "close": 740.52
       }
     ]
   },
@@ -6193,7 +6201,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 31,
+          "completed_sessions": 32,
           "needed_sessions": 60
         }
       }
@@ -6283,7 +6291,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 30,
+          "completed_sessions": 31,
           "needed_sessions": 60
         }
       }
@@ -6373,7 +6381,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 29,
+          "completed_sessions": 30,
           "needed_sessions": 60
         }
       }
@@ -6463,7 +6471,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 28,
+          "completed_sessions": 29,
           "needed_sessions": 60
         }
       }
@@ -6553,7 +6561,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 27,
+          "completed_sessions": 28,
           "needed_sessions": 60
         }
       }
@@ -6643,7 +6651,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 26,
+          "completed_sessions": 27,
           "needed_sessions": 60
         }
       }
@@ -6733,7 +6741,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 25,
+          "completed_sessions": 26,
           "needed_sessions": 60
         }
       }
@@ -6823,7 +6831,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 24,
+          "completed_sessions": 25,
           "needed_sessions": 60
         }
       }
@@ -6913,7 +6921,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 23,
+          "completed_sessions": 24,
           "needed_sessions": 60
         }
       }
@@ -7003,7 +7011,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 22,
+          "completed_sessions": 23,
           "needed_sessions": 60
         }
       }
@@ -7093,7 +7101,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 21,
+          "completed_sessions": 22,
           "needed_sessions": 60
         }
       }
@@ -7183,7 +7191,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 20,
+          "completed_sessions": 21,
           "needed_sessions": 60
         }
       }
@@ -7255,13 +7263,25 @@
           }
         },
         "20": {
-          "status": "pending",
-          "completed_sessions": 19,
-          "needed_sessions": 20
+          "status": "mature",
+          "exit_date": "2026-12-15",
+          "sessions": 20,
+          "KOSPI": {
+            "entry_close": 4968.47998,
+            "exit_close": 5010.04,
+            "return_pct": 0.8365,
+            "max_drawdown_pct": -9.21
+          },
+          "KOSDAQ": {
+            "entry_close": 650.059998,
+            "exit_close": 740.52,
+            "return_pct": 13.9156,
+            "max_drawdown_pct": -7.2078
+          }
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 19,
+          "completed_sessions": 20,
           "needed_sessions": 60
         }
       }
@@ -7334,12 +7354,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 18,
+          "completed_sessions": 19,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 18,
+          "completed_sessions": 19,
           "needed_sessions": 60
         }
       }
@@ -7412,12 +7432,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 17,
+          "completed_sessions": 18,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 17,
+          "completed_sessions": 18,
           "needed_sessions": 60
         }
       }
@@ -7490,12 +7510,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 16,
+          "completed_sessions": 17,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 16,
+          "completed_sessions": 17,
           "needed_sessions": 60
         }
       }
@@ -7568,12 +7588,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 15,
+          "completed_sessions": 16,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 15,
+          "completed_sessions": 16,
           "needed_sessions": 60
         }
       }
@@ -7646,12 +7666,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 14,
+          "completed_sessions": 15,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 14,
+          "completed_sessions": 15,
           "needed_sessions": 60
         }
       }
@@ -7724,12 +7744,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 13,
+          "completed_sessions": 14,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 13,
+          "completed_sessions": 14,
           "needed_sessions": 60
         }
       }
@@ -7802,12 +7822,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 12,
+          "completed_sessions": 13,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 12,
+          "completed_sessions": 13,
           "needed_sessions": 60
         }
       }
@@ -7880,12 +7900,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 11,
+          "completed_sessions": 12,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 11,
+          "completed_sessions": 12,
           "needed_sessions": 60
         }
       }
@@ -7958,12 +7978,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 9,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 9,
           "needed_sessions": 60
         }
       }
@@ -8020,6 +8040,73 @@
       "forward": {
         "5": {
           "status": "pending",
+          "completed_sessions": 1,
+          "needed_sessions": 5
+        },
+        "20": {
+          "status": "pending",
+          "completed_sessions": 1,
+          "needed_sessions": 20
+        },
+        "60": {
+          "status": "pending",
+          "completed_sessions": 1,
+          "needed_sessions": 60
+        }
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "code": "watch",
+      "environment": "반등 관찰 · 신규 매수 신중",
+      "rule_version": "experiment-v2-krx-2026-12",
+      "price_flags": 1,
+      "dd_counts": {
+        "KOSPI": 3,
+        "KOSDAQ": 2
+      },
+      "ftd_count": 1,
+      "adr20_date": "2026-12-15",
+      "adr20_value": 115.34,
+      "reasons": [
+        "반등이나 지수 개선만으로 추세 회복을 확정하기 어렵습니다",
+        "추세 1/8, 최대 DD 3회, FTD 1개 지수, ADR20 115.34%"
+      ],
+      "index_close": {
+        "KOSPI": 5010.04,
+        "KOSDAQ": 740.52
+      },
+      "qa": {
+        "KOSPI": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-15",
+          "dd_count": 3,
+          "ftd": null,
+          "market_status": "조정",
+          "source": "KRX Open API · KOSPI",
+          "matched": 222
+        },
+        "KOSDAQ": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-15",
+          "dd_count": 2,
+          "ftd": "2026-12-03",
+          "market_status": "상승 확인",
+          "source": "KRX Open API · KOSDAQ",
+          "matched": 222
+        }
+      },
+      "source_date_verified": {
+        "KOSPI": "2026-12-15",
+        "KOSDAQ": "2026-12-15"
+      },
+      "source": "KRX Open API",
+      "observed_at_kst": "2026-12-16T11:35:04.772383+09:00",
+      "forward": {
+        "5": {
+          "status": "pending",
           "completed_sessions": 0,
           "needed_sessions": 5
         },
@@ -8036,5 +8123,5 @@
       }
     }
   ],
-  "updated_at_kst": "2026-12-15T11:41:37.418220+09:00"
+  "updated_at_kst": "2026-12-16T11:35:04.772383+09:00"
 }
