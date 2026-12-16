@@ -1,5 +1,5 @@
 {
-  "collected_at_kst": "2026-12-16T14:03:04.811165+09:00",
+  "collected_at_kst": "2026-12-17T04:34:40.792018+09:00",
   "status": "verified",
   "top200": [
     {
@@ -3624,6 +3624,7 @@
   },
   "market_flows": {},
   "errors": [
+    "KRX 2026-12-17: DataValidationError: KRX KOSPI: 빈/비정상 API 응답",
     "KRX 2026-12-16: DataValidationError: KRX KOSPI: 빈/비정상 API 응답"
   ],
   "notice": "T+1 EOD stocks only. Trade date verified from source, not collection time. Foreign and institutional investor net purchases are NOT in this file. aikstockdata license: attribution, noncommercial use only."
