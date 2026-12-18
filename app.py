@@ -306,9 +306,12 @@ def market_signal():
             quality_reports[name] = {'status': 'withheld', 'reason': f'독립검산 오류 ({type(exc).__name__})'}
 
     if view == '종합':
+        gate_shown=False
         try:
-            from action_gate import render_action_gate
-            render_action_gate()
+            import action_gate as _gate
+            __import__('importlib').reload(_gate)
+            _gate.render_action_gate()
+            gate_shown=True
         except Exception as exc:
             st.caption(f'행동 게이트 표시 보류 · {type(exc).__name__}')
         import kis_ui as _kis_ui
@@ -323,7 +326,7 @@ def market_signal():
         import inspect, market_regime, market_regime_ui
         if 'preview' not in inspect.signature(market_regime.classify_environment).parameters:
             _il.reload(market_regime)
-        if ('preview' not in inspect.signature(market_regime_ui.render_market_environment_compact).parameters
+        if ('show_card' not in inspect.signature(market_regime_ui.render_market_environment_compact).parameters
                 or getattr(market_regime_ui,'classify_environment',None) is not market_regime.classify_environment):
             _il.reload(market_regime_ui)
         live_pair, settled = _ic.live_pair, _ic.settled
@@ -365,10 +368,10 @@ def market_signal():
                     from market_regime_ui import render_market_environment_compact
                     try:
                         render_market_environment_compact(p_states,p_frames,oneil_market_state,p_audits,
-                            preview=True,adr=adr_preview(merged,width,preview_day))
+                            preview=True,adr=adr_preview(merged,width,preview_day),show_card=not gate_shown)
                     except Exception:
                         # Preview must never blank the environment card.
-                        render_market_environment_compact(states,datasets,oneil_market_state,quality_reports)
+                        render_market_environment_compact(states,datasets,oneil_market_state,quality_reports,show_card=not gate_shown)
                 gauge_states=p_states
                 _tag='한투 잠정 '+preview_day[5:]
                 try:
@@ -386,7 +389,7 @@ def market_signal():
             else:
                 with headline:
                     from market_regime_ui import render_market_environment_compact
-                    render_market_environment_compact(states,datasets,oneil_market_state,quality_reports)
+                    render_market_environment_compact(states,datasets,oneil_market_state,quality_reports,show_card=not gate_shown)
                 if not paired:
                     settled(states,datasets,quality_reports)
         if paired:

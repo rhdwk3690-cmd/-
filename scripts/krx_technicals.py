@@ -13,11 +13,15 @@ CACHE=Path('.krx-daily-v1')
 OUT=ROOT/'kr_top_technicals.json'
 
 def load_day(day,market):
+    # bar = [high, low, close, delta, open, amount, name, market]
+    # (H1/H2 계속 실험 원장이 시가·거래대금·종목명을 함께 쓴다)
     path=CACHE/(day+'-'+market+'.json')
     if path.exists():
         data=json.loads(path.read_text())
-        if data['day']==day and data['market']==market and len(data['rows'])>=350:
-            return data['rows']
+        rows=data.get('rows') or {}
+        if data.get('day')==day and data.get('market')==market and len(rows)>=350 \
+                and all(isinstance(v,list) and len(v)==8 for v in rows.values()):
+            return rows
     api={'KOSPI':'stk','KOSDAQ':'ksq'}[market]
     rows=get('sto/'+api+'_bydd_trd',day)
     if len(rows)<400:
@@ -28,11 +32,13 @@ def load_day(day,market):
         if len(code)!=6 or not code.isalnum(): continue
         if code in result: raise ValueError('duplicate security')
         try:
-            high,low,close,delta,value=[int(str(r[k]).replace(',','')) for k in
-                ('TDD_HGPRC','TDD_LWPRC','TDD_CLSPRC','CMPPREVDD_PRC','ACC_TRDVAL')]
+            high,low,close,delta,open_,value=[int(str(r[k]).replace(',','')) for k in
+                ('TDD_HGPRC','TDD_LWPRC','TDD_CLSPRC','CMPPREVDD_PRC',
+                 'TDD_OPNPRC','ACC_TRDVAL')]
         except (ValueError,TypeError): continue
-        if high>=close>=low>0 and value>0:
-            result[code]=[high,low,close,delta]
+        if high>=max(open_,close)>=min(open_,close)>=low>0 and value>0:
+            result[code]=[high,low,close,delta,open_,value,
+                          str(r.get('ISU_NM') or '').strip(),market]
     if len(result)<350: raise ValueError(f'{day} {market} insufficient quotes')
     path.write_text(json.dumps(dict(day=day,market=market,rows=result),separators=(',',':')))
     return result
@@ -40,11 +46,12 @@ def load_day(day,market):
 def metrics(bars,idx):
     if len(bars)!=90 or len(idx)!=90 or any(x is None for x in bars):
         return dict(issue='90일 시세 부족 또는 거래 공백')
-    high,low,prev,_=bars[0]
+    high,low,prev=bars[0][0],bars[0][1],bars[0][2]
     atr=high-low
     up=down=0.
     adx=None
-    for i,(h,l,c,delta) in enumerate(bars[1:],1):
+    for i,bar in enumerate(bars[1:],1):
+        h,l,c,delta=bar[0],bar[1],bar[2],bar[3]
         if c-delta!=prev:
             return dict(issue='기준가 변경 · 비수정 시세 비교 보류')
         a,b=h-high,low-l
@@ -93,17 +100,24 @@ def main():
     if not 0<=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days<=5:
         raise ValueError('stale ranking')
     if len(stocks)!=200 or len({r['ticker'] for r in stocks})!=200: raise ValueError('invalid TOP200')
+    # H1/H2 계속 실험은 신호일 이전 125거래일이 필요해 전체 지수 구간을 받는다.
+    all_days=[d for d in sorted(indices) if d<=day]
     CACHE.mkdir(exist_ok=True)
     for path in CACHE.glob('*.json'):
-        if path.name[:10] not in days: path.unlink()
+        if path.name[:10] not in all_days: path.unlink()
     history={r['ticker']:[] for r in stocks}
     sessions={'KOSPI':[],'KOSDAQ':[]}
-    for d in days:
+    ledger_sessions=[]
+    for d in all_days:
+        merged={}
         for m in ('KOSPI','KOSDAQ'):
             quotes=load_day(d,m)
-            if d>=days[-55]: sessions[m].append(quotes)
-            for r in stocks:
-                if r['market']==m: history[r['ticker']].append(quotes.get(r['ticker']))
+            merged.update(quotes)
+            if d in days:
+                if d>=days[-55]: sessions[m].append(quotes)
+                for r in stocks:
+                    if r['market']==m: history[r['ticker']].append(quotes.get(r['ticker']))
+        ledger_sessions.append(merged)
         print('OK',d,flush=True)
     rows={}
     for r in stocks:
@@ -118,6 +132,31 @@ def main():
     print('MA50 participation',day,breadth,flush=True)
     payload=dict(date=day,start=days[0],source='KRX Open API',days=days,rows=rows,
                  breadth50=breadth)
+    # H1/H2 계속 실험 원장: 이 파일이 매일 커밋되므로 원장을 여기에 내장해
+    # 누적하고, 같은 내용을 data/h1_h2_events.json에도 쓴다.
+    try:
+        try:
+            from h1_h2_live import (load_dart_rows, load_prev_events,
+                                    update_ledger, write_events_file)
+        except ImportError:
+            from scripts.h1_h2_live import (load_dart_rows, load_prev_events,
+                                            update_ledger, write_events_file)
+        ledger=update_ledger(all_days,ledger_sessions,load_prev_events(),
+                             load_dart_rows())
+        payload['h1_h2']=ledger
+        write_events_file(ledger)
+        print(f"H1/H2 ledger asof {ledger['asof']} events {len(ledger['events'])} "
+              f"new {ledger['new_signals']}",flush=True)
+    except Exception as exc:
+        # 원장 실패가 기술지표 발행을 막지 않되, 실패를 숨기지 않는다.
+        print(f'::warning::H1/H2 ledger update failed: {type(exc).__name__}: {exc}',
+              flush=True)
+        try:
+            prev=json.loads(OUT.read_text(encoding='utf-8')).get('h1_h2')
+        except (OSError,ValueError,AttributeError):
+            prev=None
+        payload['h1_h2']=prev or {'status':'error','events':[],
+                                  'error':type(exc).__name__}
     OUT.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=1)+'\n',encoding='utf-8')
 
 if __name__=='__main__': main()

@@ -45,7 +45,7 @@ def _sources_info():
         st.caption(f'KRX 현물 외국인 순매수 **{day}** · 코스피+코스닥 {net/1e8:+,.2f}억원 · 기타외국인 제외')
 
 
-def render_market_environment_compact(states, datasets, oneil_market_state, quality_reports=None, *, preview=False, adr=None):
+def render_market_environment_compact(states, datasets, oneil_market_state, quality_reports=None, *, preview=False, adr=None, show_card=True):
     """Compact, clickable environment headline. Detail opens only on request.
 
     Reuses the independent audits calculated by the market signal home;
@@ -91,11 +91,14 @@ def render_market_environment_compact(states, datasets, oneil_market_state, qual
                  f'<div><small>유효 FTD</small><b>{result["ftd_count"]} / 2</b></div>')
     day=escape(str(result.get('date') or '기준일 확인 중'))
     if preview:day='한투 잠정 · '+day
-    st.html(f'<section class="regime {result["code"]}">'
-            f'<div><small>시장 환경　·　{day}</small><strong>{escape(label)}</strong></div>'
-            f'<div class="regime-stats">{metrics}</div></section>')
-    if bounds and bounds['status']:
-        st.caption('ADR20 미수신 · 마지막 날 종목 수가 전일의 115% 이내라면 등락과 관계없이 같은 결과입니다.')
+    # 행동 게이트가 위에 있으면 같은 판정을 카드로 또 보여주지 않는다.
+    # 판정 근거 펼침은 그대로 유지한다.
+    if show_card:
+        st.html(f'<section class="regime {result["code"]}">'
+                f'<div><small>시장 환경　·　{day}</small><strong>{escape(label)}</strong></div>'
+                f'<div class="regime-stats">{metrics}</div></section>')
+        if bounds and bounds['status']:
+            st.caption('ADR20 미수신 · 마지막 날 종목 수가 전일의 115% 이내라면 등락과 관계없이 같은 결과입니다.')
     with st.expander('시장 환경 판정 근거와 기준',expanded=result['code']=='withheld'):
         if result['code'] == 'withheld':
             if bounds:

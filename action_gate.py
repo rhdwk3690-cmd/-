@@ -108,10 +108,9 @@ def render_action_gate():
         f'<div style="font-size:34px;font-weight:800;line-height:1.25">{dot} {label}'
         f'<span style="font-size:17px;font-weight:600;margin-left:12px">{cash_text}</span></div>'
         f'<div style="font-size:15px">{ev_html}</div>'
+        f'<div style="font-size:12px;opacity:.65;margin-top:4px">'
+        f'권장 현금 구간은 실험 규칙으로 백테스트 검증 전 · 판정 근거는 아래 펼침에서 확인</div>'
         f'</section>')
-    if state['reasons']:
-        st.caption('근거: ' + ' · '.join(state['reasons'][:2])
-                   + ' · 권장 현금 구간은 실험 규칙으로 백테스트 검증 전입니다.')
     return state
 
 

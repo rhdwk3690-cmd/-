@@ -1,7 +1,9 @@
-"""Read-only, source-linked snapshots of Miner H1/H2 experimental event studies.
+"""Miner H1/H2 실험: 계속 누적되는 라이브 원장 + 과거 일회성 실험 스냅샷.
 
-No live trading instructions. No DART keys, no external requests, no implicit backtest.
-Results are from the publicly auditable GitHub Actions run logs on 2026-11-02.
+라이브 원장은 매일 KRX 수집(scripts/krx_technicals.py)이 새 H1 신호를
+탐지해 data/kr_top_technicals.json 안에 내장하고, 같은 내용이
+data/h1_h2_events.json에도 저장된다. 과거 스냅샷은 2026-11-02
+GitHub Actions 실행 기록 기준이다. 실전 매수 신호가 아니다.
 """
 from __future__ import annotations
 
@@ -45,41 +47,91 @@ COLUMNS = ['기간','거래일','실험군','발생 신호','평가 완료','평
            '승률(%)','평균 최대역행(MAE,%)','하위 10% 수익률(%)']
 
 
-def render_target_stocks(period):
-    """H1/H2 실험 대상 종목. 저장 파일이 있을 때만 목록을 표시한다."""
-    st.markdown('#### 실험 대상 종목')
-    path = Path(__file__).resolve().parent / 'data' / 'h1_h2_events.json'
-    events = None
-    if path.exists():
+def _load_ledger():
+    """라이브 원장: 내장본(kr_top_technicals.json) 우선, 없으면 이벤트 파일."""
+    base = Path(__file__).resolve().parent / 'data'
+    for path, key in ((base / 'kr_top_technicals.json', 'h1_h2'),
+                      (base / 'h1_h2_events.json', None)):
         try:
             obj = json.loads(path.read_text(encoding='utf-8'))
-            events = obj.get('events') if isinstance(obj, dict) else obj
-        except (OSError, ValueError):
-            events = None
-    if events:
-        frame = pd.DataFrame(events)
-        st.dataframe(frame, hide_index=True, width='stretch')
-        st.download_button('📥 H1/H2 실험 대상 종목 CSV',
-                           frame.to_csv(index=False).encode('utf-8-sig'),
-                           file_name='miner_h1_h2_events.csv', mime='text/csv',
-                           key='miner_h1_h2_events_csv')
+            ledger = obj.get(key) if key else obj
+            if isinstance(ledger, dict) and isinstance(ledger.get('events'), list):
+                return ledger
+        except (OSError, ValueError, AttributeError):
+            continue
+    return None
+
+
+def _h2_label(event):
+    if event.get('h2_c'):
+        return 'H2-C 동시충족'
+    if event.get('h2_a'):
+        return 'H2-A 매출성장'
+    if event.get('h2_b'):
+        return 'H2-B 이익률개선'
+    if event.get('h2_a') is False:
+        return 'H1만 (재무 확인)'
+    return 'H1만 (재무 미확인)'
+
+
+def render_live_ledger():
+    """계속 누적되는 H1/H2 실험 대상 종목과 진행 중/완료 결과."""
+    st.markdown('#### 계속 실험 원장 · 실험 대상 종목')
+    ledger = _load_ledger()
+    if not ledger or not ledger['events']:
+        st.info('아직 누적된 라이브 신호가 없습니다. 매일 장 마감 후 KRX 수집이 '
+                '새 H1 신호를 탐지해 여기에 종목별로 쌓습니다. '
+                '(과거 일회성 실험은 종목별 목록이 저장돼 있지 않아 아래 집계만 표시합니다.)')
+        st.caption('선정 기준: H1 = 유동성 상위 200종목 중 55일 돌파 + 건전한 조정 조건 · '
+                   'H2-A = 분기 매출 YoY 10% 이상 · H2-B = 영업이익률 YoY +2%p 이상 · '
+                   'H2-C = 두 조건 동시 충족 · 진입은 신호일 다음 거래일 시가')
         return
-    counts = {(r[0], r[2]): r[3] for r in RESULTS if r[1] == 20}
-    st.info(
-        f'{period} 실험은 종목별 목록이 대시보드에 저장돼 있지 않아 집계 결과만 표시합니다. '
-        f"H1 신호 {counts.get((period, 'H1 전체'), '—')}건 · "
-        f"H2-A {counts.get((period, 'H2-A 매출성장'), '—')}건 · "
-        f"H2-B {counts.get((period, 'H2-B 이익률개선'), '—')}건 · "
-        f"H2-C {counts.get((period, 'H2-C 동시충족'), '—')}건. "
-        '종목·날짜별 원본은 아래 실험 원본 링크(GitHub Actions 실행 기록)에서 확인할 수 있습니다.')
-    st.caption('선정 기준: H1 = 유동성 상위 200종목 중 55일 돌파 + 건전한 조정 조건 · '
-               'H2-A = 분기 매출 YoY 10% 이상 · H2-B = 영업이익률 YoY +2%p 이상 · '
-               'H2-C = 두 조건 동시 충족 · 진입은 신호일 다음 거래일 시가')
+    events = ledger['events']
+    done20 = sum(e['outcomes']['20']['status'] == 'mature' for e in events)
+    done60 = sum(e['outcomes']['60']['status'] == 'mature' for e in events)
+    st.caption(f"기준일 {ledger.get('asof') or '—'} · 누적 신호 {len(events)}건 · "
+               f"20거래일 평가 완료 {done20}건 · 60거래일 평가 완료 {done60}건 · "
+               f"라이브 기록 시작 {ledger.get('live_start') or '—'}")
+    summary = ledger.get('summary') or []
+    if summary:
+        frame = pd.DataFrame(summary).rename(columns={
+            'horizon': '평가 기간(거래일)', 'group': '실험군', 'signals': '신호',
+            'mature': '평가 완료', 'mean_net_pct': '평균 순수익률(%)',
+            'median_net_pct': '중앙값(%)', 'win_pct': '승률(%)'})
+        st.dataframe(frame, hide_index=True, width='stretch')
+    rows = []
+    for e in events:
+        row = {'신호일': e['signal_date'], '종목': e['name'], '코드': e['code'],
+               '시장': e['market'], '구분': _h2_label(e),
+               '매출 YoY(%)': e.get('revenue_yoy_pct'),
+               '이익률 변화(%p)': e.get('margin_yoy_pp'),
+               '실적 공시일': e.get('dart_filing_date'),
+               '진입일': e['outcomes']['20'].get('entry_date'),
+               '진입 시가': e['outcomes']['20'].get('entry_open')}
+        for horizon in (20, 60):
+            out = e['outcomes'][str(horizon)]
+            row[f'{horizon}일 상태'] = {'mature': '완료', 'pending': '진행 중',
+                                       'halted_or_missing': '거래 공백·제외',
+                                       'corporate_action_or_price_gap': '기업행사·제외'
+                                       }.get(out['status'], out['status'])
+            row[f'{horizon}일 수익률(%)'] = out.get('return_net_pct')
+        rows.append(row)
+    frame = pd.DataFrame(rows)
+    st.dataframe(frame, hide_index=True, width='stretch')
+    st.download_button('📥 H1/H2 계속 실험 원장 CSV',
+                       frame.to_csv(index=False).encode('utf-8-sig'),
+                       file_name='miner_h1_h2_events.csv', mime='text/csv',
+                       key='miner_h1_h2_events_csv')
+    st.caption('재무 미확인은 조건 불충족이 아니라 신호일 이전 공시 실적을 '
+               '확인할 수 없었다는 뜻입니다. 수익률은 편도 비용 0.15% 가정, '
+               '기업행사·거래 공백 이벤트는 제외로 표시합니다.')
 
 
 def render():
-    note('가치 × 추세 · H1/H2 과거 실험 · 실전 매수 신호 아님 · 2026-11-02 확인 결과', short='가치 × 추세 · 과거 실험 · 2026-11-02')
+    note('가치 × 추세 · H1/H2 계속 실험 · 실전 매수 신호 아님 · 매일 장 마감 후 새 신호 누적', short='가치 × 추세 · 계속 실험')
     note('H1: 건전한 조정 후 돌파 / H2-A: 분기 매출 YoY 10% 이상 / H2-B: 영업이익률 YoY +2%p 이상 / H2-C: 두 조건 동시 충족')
+    render_live_ledger()
+    st.markdown('#### 과거 일회성 실험 (2026-11-02 스냅샷)')
 
     data = pd.DataFrame(RESULTS, columns=COLUMNS)
     period = st.selectbox('실험 기간', ['2025~2026','2022~2024'], key='miner_research_period')
@@ -102,7 +154,6 @@ def render():
     st.dataframe(view.drop(columns=['기간','거래일']), hide_index=True, width='stretch')
     st.download_button('📥 전체 H1/H2 연구 요약 CSV', data.to_csv(index=False).encode('utf-8-sig'),
                        file_name='miner_h1_h2_study_snapshot_20261102.csv', mime='text/csv',key='miner_study_snapshot_csv')
-    render_target_stocks(period)
     st.markdown(f'[H1 과거 전종목 실험 원본]({H1_URL}) · [H2 OpenDART 실험 원본]({H2_URL})')
 
     with st.expander('실험 규칙·해석 시 주의할 점', expanded=False):
