@@ -68,6 +68,12 @@ def render():
             st.session_state['miner_study_stock']=match
         else:
             st.warning('선택한 종목이 현재 TOP200에 없습니다. 목록에서 다시 선택하세요.')
+    with st.expander('⭐ 관심종목 신호등', expanded=False):
+        try:
+            from watchlist_ui import render_watchlist
+            render_watchlist()
+        except Exception as exc:
+            st.caption(f'관심종목 표시 보류 · {type(exc).__name__}')
     name = st.selectbox('거래대금 TOP200 종목 검색', list(options), key='miner_study_stock')
     row = options[name]
     code, market = row['ticker'], row['market']
@@ -160,6 +166,11 @@ def render():
             else:
                 st.info('RS 비교를 위한 공통 거래일이 부족합니다.')
             st.line_chart(stock['Close'].tail(120),height=250)
+            try:
+                from watchlist_ui import entry_calculator
+                entry_calculator(float(stock['Close'].iloc[-1]), dmi['atr_pct'])
+            except Exception as exc:
+                st.caption(f'진입 계산기 표시 보류 · {type(exc).__name__}')
         except (ValueError, KeyError, TypeError) as exc:
             st.warning(f'추세 데이터가 아직 준비되지 않았습니다: {exc}')
         except Exception as exc:

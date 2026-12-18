@@ -68,6 +68,11 @@ def report():
     report_ui.render()
 
 def candidates():
+    try:
+        from action_gate import render_risk_banner
+        render_risk_banner('종목 발굴')
+    except Exception:
+        pass
     import importlib, inspect, opportunity_ui
     if 'preview' not in inspect.signature(opportunity_ui.assemble).parameters:
         importlib.reload(opportunity_ui)
@@ -301,6 +306,11 @@ def market_signal():
             quality_reports[name] = {'status': 'withheld', 'reason': f'독립검산 오류 ({type(exc).__name__})'}
 
     if view == '종합':
+        try:
+            from action_gate import render_action_gate
+            render_action_gate()
+        except Exception as exc:
+            st.caption(f'행동 게이트 표시 보류 · {type(exc).__name__}')
         import kis_ui as _kis_ui
         if not hasattr(_kis_ui, 'live_pair_snapshot'):
             _il0 = __import__('importlib'); _il0.reload(_kis_ui)
@@ -964,6 +974,11 @@ def sectors():
     sector_ui.render()
 
 def rotation():
+    try:
+        from action_gate import render_risk_banner
+        render_risk_banner('주도주 찾기')
+    except Exception:
+        pass
     import rotation_ui
     _reload_if_changed(rotation_ui)
     rotation_ui.render()

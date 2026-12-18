@@ -39,6 +39,21 @@ def render_journal_history():
     st.caption(f'기록 {len(records)}개 날짜 · 유효 판정 {len(valid)}개 · 판정 보류 {len(records)-len(valid)}개 · 최종 업데이트 {j.get("updated_at_kst","-")}')
     if any(r.get('source')!='KRX Open API' for r in records):
         st.caption('이전 자료로 기록한 판정과 종가는 당시 값으로 유지합니다. 자료 출처가 바뀐 구간의 수익률은 KRX 종가만 사용한 결과와 다를 수 있습니다.')
+    # 신호 적중률: 방어·관망은 이후 수익률<=0, 선별·확대는 >0이면 적중으로 본다.
+    st.markdown('**판단 적중률 (성숙된 관측만)**')
+    hit_rows=[]
+    for h in (5,20):
+        for market in MARKETS:
+            judged=[r for r in valid if r['forward'][str(h)]['status']=='mature']
+            hits=0
+            for r in judged:
+                ret=r['forward'][str(h)][market]['return_pct']
+                hits += (ret<=0) if r['code'] in ('defensive','watch') else (ret>0)
+            hit_rows.append({'기간':f'{h}거래일','시장':market,'성숙 표본':len(judged),
+                             '적중':hits if judged else None,
+                             '적중률(%)':round(100*hits/len(judged),1) if judged else None})
+    st.dataframe(pd.DataFrame(hit_rows),hide_index=True,use_container_width=True)
+    st.caption('적중 기준: 방어·관망 판정 뒤 지수가 오르지 않음, 선별·확대 판정 뒤 지수가 오름. 표본이 쌓이기 전에는 적중률로 신호를 단정하지 마세요.')
     summary=[]
     for r in reversed(records):
         item={'판정일':r['date'],'출처':r.get('source','이전 자료'),'관측시각':r.get('observed_at_kst'),

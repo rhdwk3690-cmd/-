@@ -13,6 +13,11 @@ import yfinance as yf
 from defense_ui import control, history, historical_prices, gap_table
 
 st.caption('수동 입력 · 계좌번호와 인증정보는 입력하지 마세요.')
+try:
+    from action_gate import render_cash_default
+    render_cash_default()
+except Exception as _exc:
+    st.caption(f'시장 연동 권장 현금 표시 보류 · {type(_exc).__name__}')
 
 KNOWN = {
     '삼성전자': '005930.KS', '삼성전자우': '005935.KS',

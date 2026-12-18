@@ -157,6 +157,13 @@ def quality_rows():
     add('종목별 수급',obj.get('date'),f'KRX CSV · 세션 내 {count}개 확인' if obj else 'TOP 200에서 KRX 종목별 순매수 불러오기')
     if not obj:rows[-1]['상태']='CSV 대기'
     elif count<200 and rows[-1]['상태']=='확인':rows[-1]['상태']=f'확인 {count}/200'
+    # 오래된 보관 파일: 화면 판단 경로에서 분리됐음을 한곳에 표시한다.
+    for key,label in [('kr_futures_flow','선물 수급(보관)'),('kr_investor_flow','종목 수급(보관)'),
+                      ('kr_market_adr20','ADR20 구파일(보관)'),('kr_market_total_flow','시장 전체 수급(보관)')]:
+        obj=saved(key)
+        day=obj.get('date') or obj.get('latest_date')
+        rows.append({'자료':label,'기준일':day or '—','상태':'화면 미사용·보관',
+                     '범위와 출처':'수집 중단·한투/KRX 경로로 대체됨 · 판단에 사용하지 않음'})
     daily={'거래대금 TOP200','시장 폭','ETF','지수 거래량','계좌 방어','관심 업종','공식 업종지수','주도주 교체','종목 발굴'}
     for row in rows:
         if row['자료'] in daily and row['상태']=='확인' and row['기준일']<target:
@@ -165,7 +172,7 @@ def quality_rows():
 
 def panel():
     table=quality_rows()
-    problems=table[table['상태']!='확인']
+    problems=table[~table['상태'].isin(['확인','화면 미사용·보관'])]
     with st.expander(f'데이터 기준일 확인 · 점검 필요 {len(problems)}건'):
         st.caption('거래일과 비공식 수급 출처를 구분합니다. 거래대금 자료일과 다르거나 4일 초과(금투협 5일 초과) 시 표시합니다. 휴장일도 포함합니다.')
         st.dataframe(table,hide_index=True,use_container_width=True)

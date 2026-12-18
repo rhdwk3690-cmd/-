@@ -5,6 +5,9 @@ Results are from the publicly auditable GitHub Actions run logs on 2026-11-02.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 from dashboard_notes import note
@@ -42,6 +45,38 @@ COLUMNS = ['기간','거래일','실험군','발생 신호','평가 완료','평
            '승률(%)','평균 최대역행(MAE,%)','하위 10% 수익률(%)']
 
 
+def render_target_stocks(period):
+    """H1/H2 실험 대상 종목. 저장 파일이 있을 때만 목록을 표시한다."""
+    st.markdown('#### 실험 대상 종목')
+    path = Path(__file__).resolve().parent / 'data' / 'h1_h2_events.json'
+    events = None
+    if path.exists():
+        try:
+            obj = json.loads(path.read_text(encoding='utf-8'))
+            events = obj.get('events') if isinstance(obj, dict) else obj
+        except (OSError, ValueError):
+            events = None
+    if events:
+        frame = pd.DataFrame(events)
+        st.dataframe(frame, hide_index=True, width='stretch')
+        st.download_button('📥 H1/H2 실험 대상 종목 CSV',
+                           frame.to_csv(index=False).encode('utf-8-sig'),
+                           file_name='miner_h1_h2_events.csv', mime='text/csv',
+                           key='miner_h1_h2_events_csv')
+        return
+    counts = {(r[0], r[2]): r[3] for r in RESULTS if r[1] == 20}
+    st.info(
+        f'{period} 실험은 종목별 목록이 대시보드에 저장돼 있지 않아 집계 결과만 표시합니다. '
+        f"H1 신호 {counts.get((period, 'H1 전체'), '—')}건 · "
+        f"H2-A {counts.get((period, 'H2-A 매출성장'), '—')}건 · "
+        f"H2-B {counts.get((period, 'H2-B 이익률개선'), '—')}건 · "
+        f"H2-C {counts.get((period, 'H2-C 동시충족'), '—')}건. "
+        '종목·날짜별 원본은 아래 실험 원본 링크(GitHub Actions 실행 기록)에서 확인할 수 있습니다.')
+    st.caption('선정 기준: H1 = 유동성 상위 200종목 중 55일 돌파 + 건전한 조정 조건 · '
+               'H2-A = 분기 매출 YoY 10% 이상 · H2-B = 영업이익률 YoY +2%p 이상 · '
+               'H2-C = 두 조건 동시 충족 · 진입은 신호일 다음 거래일 시가')
+
+
 def render():
     note('가치 × 추세 · H1/H2 과거 실험 · 실전 매수 신호 아님 · 2026-11-02 확인 결과', short='가치 × 추세 · 과거 실험 · 2026-11-02')
     note('H1: 건전한 조정 후 돌파 / H2-A: 분기 매출 YoY 10% 이상 / H2-B: 영업이익률 YoY +2%p 이상 / H2-C: 두 조건 동시 충족')
@@ -67,6 +102,7 @@ def render():
     st.dataframe(view.drop(columns=['기간','거래일']), hide_index=True, width='stretch')
     st.download_button('📥 전체 H1/H2 연구 요약 CSV', data.to_csv(index=False).encode('utf-8-sig'),
                        file_name='miner_h1_h2_study_snapshot_20261102.csv', mime='text/csv',key='miner_study_snapshot_csv')
+    render_target_stocks(period)
     st.markdown(f'[H1 과거 전종목 실험 원본]({H1_URL}) · [H2 OpenDART 실험 원본]({H2_URL})')
 
     with st.expander('실험 규칙·해석 시 주의할 점', expanded=False):
