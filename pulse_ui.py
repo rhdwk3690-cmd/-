@@ -237,7 +237,8 @@ def show_etf():
     sort_col={'거래대금':t,'5일 누적':'5일 누적 순설정(억)','20일 누적':'20일 누적 순설정(억)'}.get(order,f)
     now=now.sort_values(sort_col,ascending=order=='순환매',na_position='last')
     visible=['ETF',sort_col]+[c for c in now if c not in ('ETF',sort_col)]
-    st.dataframe(now[visible].round(2),hide_index=True,width='stretch',
+    show_n=st.selectbox('표시 행수',[50,100,300],key='etf_rows')
+    st.dataframe(now[visible].head(show_n).round(2),hide_index=True,width='stretch',
                  column_config={'ETF':st.column_config.TextColumn('ETF',pinned=True,width='medium')})
     download(now,'etf_rank','기준일 순위 CSV')
     download(sub,'etf_history','기간 전체 CSV')

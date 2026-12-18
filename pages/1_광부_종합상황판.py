@@ -273,6 +273,35 @@ def navigate(target):
     st.rerun()
 
 
+@st.fragment(run_every=5)
+def domestic_pair():
+    """KOSPI/KOSDAQ tiles from the live KIS feed only.
+
+    Refreshes every 5 seconds during the session (the feed itself polls
+    KIS at most every 4 seconds). On a KIS failure the last dated snapshot
+    stays on screen with its received time; no other source substitutes
+    for the domestic indices.
+    """
+    from kis_ui import live_pair_snapshot
+    snap, issue = live_pair_snapshot()
+    columns = st.columns(2, gap='small')
+    for i, col in enumerate(columns):
+        name = MARKETS[i][0]
+        with col:
+            if snap:
+                q = snap.indices[i]
+                stamp = snap.sessions[-1][5:].replace('-', '.') if snap.sessions else '거래일 미확인'
+                state = '수신 대기 · 마지막 수신' if issue else '한투 라이브'
+                label = (f'{name}  {chr(10)}**{q.price:,.2f}**  {chr(10)}'
+                         f'{q.change:+.2f}%  {chr(10)}{state} {stamp} {snap.received:%H:%M:%S}')
+            else:
+                label = f'{name}  {chr(10)}한투 수신 대기'
+            if st.button(label, key=f'overview_tile_{i}', use_container_width=True):
+                navigate(f'market:{i}')
+    if issue:
+        st.caption(f'국내 지수 한투 수신 대기 · {issue}')
+
+
 if 'miner_overview_page' not in st.session_state:
     st.session_state[
         'miner_overview_page'
@@ -296,10 +325,11 @@ if page == 'home':
         if st.button('',icon=':material/refresh:',help='시세 새로 조회',key='overview_reload'):
             load.clear()
             st.rerun()
-    note('국내 지수는 한투 당일 시세 우선 · 그 외 Yahoo Finance 일봉 · 시장별 기준일 상이 · 지연 가능')
-    from kis_ui import public_pair
+    note('국내 지수는 한투 라이브 · 그 외 Yahoo Finance 일봉 · 시장별 기준일 상이 · 지연 가능')
     indices = ranges[region]
-    pair = public_pair() if 0 in indices else None
+    if 0 in indices:
+        domestic_pair()
+        indices = tuple(i for i in indices if i >= 2)
     size = 6 if len(indices)==6 else 4
     for start in range(0,len(indices),size):
         group = indices[start:start+size]
@@ -308,13 +338,6 @@ if page == 'home':
             name, ticker = MARKETS[i]
 
             with col:
-                if i < 2 and pair:
-                    q=pair.indices[i]
-                    label=(f'{name}  {chr(10)}**{q.price:,.2f}**  {chr(10)}'
-                           f'{q.change:+.2f}%  {chr(10)}한투 {pair.received:%m.%d %H:%M}')
-                    if st.button(label,key=f'overview_tile_{i}',use_container_width=True):
-                        navigate(f'market:{i}')
-                    continue
                 loading=st.empty()
                 loading.caption(f'{name} 조회 중…')
                 try:

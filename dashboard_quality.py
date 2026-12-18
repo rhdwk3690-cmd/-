@@ -9,9 +9,19 @@ import pandas as pd
 DATA=Path(__file__).resolve().parent/'data'
 SOURCE='KRX Open API · KOSPI+KOSDAQ · 거래대금 양수 종목'
 
-@st.cache_data(show_spinner=False,ttl=300)
+@st.cache_data(show_spinner=False,ttl=3600,max_entries=64)
 def _load(path,stamp):
     return json.loads(path.read_text(encoding='utf-8'))
+
+def cached_json(path):
+    """Parse a JSON file once per (path, mtime); reruns reuse the cache."""
+    path = Path(path)
+    try:
+        value = _load(path, path.stat().st_mtime_ns)
+        return value if isinstance(value, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
 
 def saved(name):
     live=st.session_state.get('portal_snapshot') or {}

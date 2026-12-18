@@ -24,7 +24,8 @@ def read_futures():
     if not DATA.is_file():
         return None, '선물 수급 자료가 아직 없습니다. GitHub Actions의 Collect KOSPI200 futures investor flow를 실행하세요.'
     try:
-        v = json.loads(DATA.read_text(encoding='utf-8'))
+        from dashboard_quality import cached_json
+        v = cached_json(DATA)
         if (v.get('status') != 'verified' or v.get('source') != SOURCE or
                 v.get('unit') != 'contracts' or v.get('nominal_unit') != 'KRW' or
                 v.get('nominal_quality') != 'estimated_from_Npay_trade_prices_million_krw' or
@@ -68,7 +69,8 @@ def spot_same_day(day):
     if not SPOT_DATA.is_file():
         return None
     try:
-        payload = json.loads(SPOT_DATA.read_text(encoding='utf-8'))
+        from dashboard_quality import cached_json
+        payload = cached_json(SPOT_DATA)
         if payload.get('status') != 'verified':
             return None
         for r in payload.get('history', []):

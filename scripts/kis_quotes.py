@@ -223,8 +223,8 @@ class Feed:
             except Exception:
                 self.problem = '한투 응답 검증 보류 · 실전투자 설정을 확인하세요.'
             self.retry_after = monotonic() + 65
-            self.last = None
-            return None, self.problem
+            # Keep the last dated snapshot for labelled fallback display.
+            return self.last, self.problem
 
 
 def pending_trend(snapshot, history):

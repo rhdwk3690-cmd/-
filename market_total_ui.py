@@ -27,7 +27,8 @@ def read_verified_market_total():
     if not DATA.is_file():
         return None, '시장 전체 수급 수집 파일이 없습니다. GitHub Actions의 시장 전체 현물 수급 수집을 실행하세요.'
     try:
-        obj = json.loads(DATA.read_text(encoding='utf-8'))
+        from dashboard_quality import cached_json
+        obj = cached_json(DATA)
         if obj.get('status') != 'verified' or obj.get('source') not in VALID_SOURCES:
             raise ValueError('수급 출처 또는 검증 상태가 맞지 않음')
         hist = obj.get('history')

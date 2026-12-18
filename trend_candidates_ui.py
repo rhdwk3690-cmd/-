@@ -32,7 +32,8 @@ def load_stock_names():
     by_symbol, by_code, by_name = {}, {}, {}
     source_date = "미확인"
     try:
-        obj = json.loads((ROOT / "data" / "kr_flow.json").read_text(encoding="utf-8"))
+        from dashboard_quality import saved
+        obj = saved('kr_flow')
         if obj.get("status") != "verified" or not isinstance(obj.get("top200"), list):
             raise ValueError("종목명 목록 상태 미검증")
         source_date = str(obj.get("date") or "미확인")

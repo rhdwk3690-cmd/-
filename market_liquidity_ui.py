@@ -21,7 +21,8 @@ def read_liquidity():
     if not DATA.exists():
         return None, '아직 예탁금·신용잔고 데이터 파일이 없습니다. GitHub Actions의 「Collect KR market liquidity & activate UI」를 실행하세요.'
     try:
-        obj=json.loads(DATA.read_text(encoding='utf-8'))
+        from dashboard_quality import cached_json
+        obj=cached_json(DATA)
         if (obj.get('status')!='source_validated' or obj.get('source')!=SOURCE
             or obj.get('unit_assumption')!='100M_KRW_per_raw_integer'):
             raise ValueError('출처·단위 가정·검증 상태 불일치')

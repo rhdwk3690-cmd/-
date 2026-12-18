@@ -6,7 +6,6 @@ import pandas as pd
 import numpy as np
 import streamlit as st
 from dashboard_notes import note, show_notes
-import plotly.graph_objects as go
 
 st.set_page_config(page_title='광부 투자터미널', page_icon='⛏️', layout='wide', initial_sidebar_state='auto')
 import terminal_ui as desk
@@ -28,6 +27,25 @@ if getattr(broker_screen,'CloseMismatch',None) is not kis_close.CloseMismatch:
     importlib.reload(broker_screen)
 
 
+def _reload_if_changed(module):
+    """Reload a page module only when its file changed since last load.
+
+    fileWatcher is off, so a deploy can leave stale modules in a long-lived
+    worker; checking mtime keeps that protection without paying a reload
+    on every page entry.
+    """
+    import importlib, os
+    try:
+        stamp = os.stat(module.__file__).st_mtime_ns
+    except (OSError, TypeError, AttributeError):
+        return module
+    key = '_reload_stamp_' + module.__name__
+    if st.session_state.get(key) != stamp:
+        importlib.reload(module)
+        st.session_state[key] = stamp
+    return module
+
+
 def placeholder(title, description, next_steps):
     st.title(title)
     st.caption('⛏️ MINER’S TERMINAL | 단계별 기능 개발')
@@ -40,15 +58,13 @@ def placeholder(title, description, next_steps):
 
 def etfs():
     # fileWatcher is off, so imported modules can stay stale after a push.
-    import importlib
     import pulse_ui
-    importlib.reload(pulse_ui)
+    _reload_if_changed(pulse_ui)
     pulse_ui.show_etf()
 
 def report():
-    import importlib
     import report_ui
-    importlib.reload(report_ui)
+    _reload_if_changed(report_ui)
     report_ui.render()
 
 def candidates():
@@ -92,14 +108,14 @@ def research():
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from html import escape
-import yfinance as yf
 
 SIGNAL_TICKERS = {'KOSPI': '^KS11', 'KOSDAQ': '^KQ11'}
 KST = ZoneInfo('Asia/Seoul')
 
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def load_signal_data(ticker):
+    import yfinance as yf
     raw = yf.download(
         ticker, period='3y', interval='1d', auto_adjust=False,
         progress=False, threads=False,
@@ -537,6 +553,7 @@ def market_signal():
             st.info('지수 자료 조회 대기')
         else:
             df = datasets[name]
+            import plotly.graph_objects as go
             fig = go.Figure()
             for key, label, color in [('Close','지수','#dceffb'),('MA20','MA20','#4ad0e2'),
                                       ('MA50','MA50','#e5a75d'),('MA200','MA200','#d68ca9')]:
@@ -932,15 +949,13 @@ load_signal_data, signal_volume_ok, oneil_market_state = install_market_volume(
 from flow_pages import cashflow, top200 as render_top200
 
 def sectors():
-    import importlib
     import sector_ui
-    importlib.reload(sector_ui)
+    _reload_if_changed(sector_ui)
     sector_ui.render()
 
 def rotation():
-    import importlib
     import rotation_ui
-    importlib.reload(rotation_ui)
+    _reload_if_changed(rotation_ui)
     rotation_ui.render()
 
 def top200():

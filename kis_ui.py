@@ -57,6 +57,20 @@ def lock():
     st.session_state.pop('_kis_until', None)
 
 
+def live_pair_snapshot():
+    """KIS index pair for granted viewers (public mode or unlocked owner).
+
+    Returns (snapshot, issue). On a KIS failure the snapshot is the last
+    dated one received, so callers can show it with its date/time label
+    instead of substituting another source.
+    """
+    cfg = config()
+    if not granted(cfg):
+        return None, '한투 연결 대기'
+    snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1])
+    return snap, issue
+
+
 def public_pair():
     """Only use a dated, public, same-day pair. Reuse the existing server feed."""
     cfg = config()
@@ -64,7 +78,7 @@ def public_pair():
         return None
     snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1])
     now = datetime.now(KST)
-    if (issue or not snap or not snap.sessions or snap.sessions[-1] != now.date().isoformat()
+    if (not snap or not snap.sessions or snap.sessions[-1] != now.date().isoformat()
             or snap.received.date() != now.date()
             or (market_window(now) and (now-snap.received).total_seconds()>20)):
         return None
@@ -118,9 +132,11 @@ def live():
                     return
             refresh = st.session_state.pop('_kis_first',False) or refresh
         snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1],refresh)
-        if issue or not snap:
+        if not snap:
             st.warning(issue or '시세 확인 중')
             return
+        if issue:
+            st.warning(f'한투 수신 대기 · {issue} · 아래는 마지막 수신값입니다.')
         now = datetime.now(KST)
         today = now.date().isoformat()
         day = snap.sessions[-1] if snap.sessions else None

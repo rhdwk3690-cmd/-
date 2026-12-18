@@ -327,8 +327,7 @@ def show_unified_top200():
         try:
             meta = _saved('kr_flow')
             info = meta.get('unified') or {}
-            nxt_path = ROOT / 'data' / 'nxt_trades_eod.json'
-            nxt = json.loads(nxt_path.read_text(encoding='utf-8')) if nxt_path.is_file() else {}
+            nxt = _saved('nxt_trades_eod')
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             st.warning(f'통합 원자료를 확인할 수 없습니다: {exc}')
             return
@@ -371,7 +370,8 @@ def show_unified_top200():
                         df['ticker'].str.contains(term, case=False, regex=False, na=False)]
         cols = ['통합 순위','name','ticker','market','close','KRX 거래대금(억)',
                 'NXT 거래대금(억)','통합 거래대금(억)','거래 기준일']
-        st.dataframe(df[cols], hide_index=True, use_container_width=True)
+        show_n = st.selectbox('표시 행수', [50, 100, 200], key='miner_unified_rows')
+        st.dataframe(df[cols].head(show_n), hide_index=True, use_container_width=True)
         st.download_button('📥 통합 TOP 200 CSV', df[cols].to_csv(index=False).encode('utf-8-sig'),
                            file_name='miner_combined_top200.csv', mime='text/csv',
                            key='miner_combined_top200_csv')
@@ -503,7 +503,8 @@ def _screen_top():
         '수급':first+['확인상태','외국인 순매수(억)','기관 순매수(억)','개인 순매수(억)','수급강도(%)','수급 분류','수급 기준일','수급 출처','ticker'],
         '전체 열':cols,
     }
-    st.dataframe(frame[views[section]],hide_index=True,width='stretch',
+    show_n=st.selectbox('표시 행수',[50,100,200],key='miner_top200_rows')
+    st.dataframe(frame[views[section]].head(show_n),hide_index=True,width='stretch',
                  column_config={'name':st.column_config.TextColumn('종목명',pinned=True),'ticker':'종목코드',
                                 'market':'시장','close':st.column_config.NumberColumn('종가',format='localized')})
     st.download_button('필터 결과 전체 열 CSV', frame[cols].to_csv(index=False).encode('utf-8-sig'),
