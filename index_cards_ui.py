@@ -134,7 +134,7 @@ def card(market, quote, trend, state, frame, audit):
                  f'<span>20일선 {state["ma20"]:,.0f}　200일선 {state["ma200"]:,.0f}</span></div>'
                  f'{signal_footer(audit)}</div>')
     return f"""<section class="desk-index pair-live">
-    <div class="desk-line"><strong>{title} <small>{market}</small></strong><span class="pair-tag">한투 장중</span></div>
+    <div class="desk-line"><strong>{title} <small>{market}</small></strong><span class="pair-tag">한투 라이브</span></div>
     <div class="desk-line desk-quote {tone}">
     <div class="desk-value"><div class="desk-number">{quote.price:,.2f}</div><b class="desk-delta">{quote.change:+.2f}%</b></div>
     {plot}</div>
@@ -152,7 +152,8 @@ def combined(snap, states, frames, audits, history, breadth):
     adr_text = f'{adr:.1f}%' if adr is not None else '보류'
     tiles = [card(m,snap.indices[i],trend[i] if trend else None,
                   states.get(m),frames.get(m),audits.get(m,{})) for i,m in enumerate(MARKETS)]
-    return (f'<div class="pair-summary"><span>한투 {snap.received:%m/%d %H:%M:%S} 조회</span>'
+    _day=snap.sessions[-1][5:] if snap.sessions else '거래일 미확인'
+    return (f'<div class="pair-summary"><span>한투 라이브 · {_day} · {snap.received:%H:%M:%S} 수신</span>'
             f'<span>장중 ADR20 추정 <b>{adr_text}</b></span></div>'
             '<div class="desk-pair">'+''.join(tiles)+'</div>')
 

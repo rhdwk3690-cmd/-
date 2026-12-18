@@ -282,8 +282,12 @@ def domestic_pair():
     stays on screen with its received time; no other source substitutes
     for the domestic indices.
     """
-    from kis_ui import live_pair_snapshot
-    snap, issue = live_pair_snapshot()
+    import importlib
+    import kis_ui
+    if not hasattr(kis_ui, 'live_pair_snapshot'):
+        # Long-lived worker kept a pre-deploy kis_ui module; refresh it.
+        importlib.reload(kis_ui)
+    snap, issue = kis_ui.live_pair_snapshot()
     columns = st.columns(2, gap='small')
     for i, col in enumerate(columns):
         name = MARKETS[i][0]

@@ -301,6 +301,9 @@ def market_signal():
             quality_reports[name] = {'status': 'withheld', 'reason': f'독립검산 오류 ({type(exc).__name__})'}
 
     if view == '종합':
+        import kis_ui as _kis_ui
+        if not hasattr(_kis_ui, 'live_pair_snapshot'):
+            _il0 = __import__('importlib'); _il0.reload(_kis_ui)
         from kis_ui import render as render_kis, config as kis_config, granted
         from scripts.kis_quotes import market_window
         import importlib as _il
@@ -357,7 +360,14 @@ def market_signal():
                         # Preview must never blank the environment card.
                         render_market_environment_compact(states,datasets,oneil_market_state,quality_reports)
                 gauge_states=p_states
-                settled(p_states,p_frames,p_audits,tag='한투 잠정 '+preview_day[5:],counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
+                _tag='한투 잠정 '+preview_day[5:]
+                try:
+                    _snap,_issue=_kis_ui.live_pair_snapshot()
+                    if _snap and _snap.sessions and _snap.sessions[-1]==preview_day:
+                        _tag=f'한투 라이브 · {preview_day[5:]} · {_snap.received:%H:%M:%S} 수신'
+                except Exception:
+                    pass
+                settled(p_states,p_frames,p_audits,tag=_tag,counts=st.session_state.get('_preview_counts'),intraday=st.session_state.get('_preview_intraday'))
                 try:
                     with st.container(border=True):
                         preview_risk=risk_preview(cfg,preview_day,merged,raw,[(c[0],c[1]) for c in cards])
@@ -946,7 +956,7 @@ load_signal_data, signal_volume_ok, oneil_market_state = install_market_volume(
     load_signal_data, oneil_market_state
 )
 
-from flow_pages import cashflow, top200 as render_top200
+import flow_pages as _flow_pages
 
 def sectors():
     import sector_ui
@@ -958,8 +968,13 @@ def rotation():
     _reload_if_changed(rotation_ui)
     rotation_ui.render()
 
+def cashflow():
+    _reload_if_changed(_flow_pages)
+    _flow_pages.cashflow()
+
 def top200():
-    code=render_top200()
+    _reload_if_changed(_flow_pages)
+    code=_flow_pages.top200()
     if code:
         st.session_state['study_request']=code
         st.switch_page(pages[9])
