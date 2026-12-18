@@ -83,8 +83,10 @@ def candidates():
 
 def individual():
     try:
-        from stock_analysis_ui import render
-        render()
+        import stock_analysis_ui, watchlist_ui
+        _reload_if_changed(watchlist_ui)
+        _reload_if_changed(stock_analysis_ui)
+        stock_analysis_ui.render()
     except Exception as exc:
         st.error(f'종목분석 화면 오류: {type(exc).__name__}: {str(exc)[:150]}')
         note('종합 상황판 및 수급 메뉴는 영향을 받지 않습니다.')
@@ -100,10 +102,11 @@ def research():
             study({code+'.KS':.25 for code in ('005930','000660','009150','000150')},0)
             return
         if tab=='TOP200 모의투자':
-            from backtest_ui import render
+            import backtest_ui as _research_module
         else:
-            from strategy_research_ui import render
-        render()
+            import strategy_research_ui as _research_module
+        _reload_if_changed(_research_module)
+        _research_module.render()
     except Exception as exc:
         st.error(f'전략 연구실 결과 화면 표시 오류: {type(exc).__name__}')
         st.caption('연구실 부가 모듈에 오류가 발생했습니다. 시장 신호·종합상황판은 계속 사용할 수 있습니다.')

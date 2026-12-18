@@ -68,7 +68,7 @@ def render():
             st.session_state['miner_study_stock']=match
         else:
             st.warning('선택한 종목이 현재 TOP200에 없습니다. 목록에서 다시 선택하세요.')
-    with st.expander('⭐ 관심종목 신호등', expanded=False):
+    with st.expander('⭐ 관심종목 신호등', expanded=True):
         try:
             from watchlist_ui import render_watchlist
             render_watchlist()
@@ -165,12 +165,12 @@ def render():
                 note('RS = 종목 60거래일 수익률 − 비교지수 60거래일 수익률. DI/ADX와 결합해도 매수 신호로 검증된 것은 아닙니다.')
             else:
                 st.info('RS 비교를 위한 공통 거래일이 부족합니다.')
-            st.line_chart(stock['Close'].tail(120),height=250)
             try:
                 from watchlist_ui import entry_calculator
                 entry_calculator(float(stock['Close'].iloc[-1]), dmi['atr_pct'])
             except Exception as exc:
                 st.caption(f'진입 계산기 표시 보류 · {type(exc).__name__}')
+            st.line_chart(stock['Close'].tail(120),height=250)
         except (ValueError, KeyError, TypeError) as exc:
             st.warning(f'추세 데이터가 아직 준비되지 않았습니다: {exc}')
         except Exception as exc:
