@@ -176,7 +176,7 @@ def render(snapshot,engine,integrated=False):
         st.caption('한투 마감 분석 대기 · '+str(exc))
         return
     except Exception:
-        st.caption('한투 마감 자료 확인 대기 · KRX 종가 표시')
+        st.caption('한투 마감 자료 확인 대기 · 마지막 한투 수신값 표시')
         return
     st.session_state['_preview_observations']=(day,cfg[-1],observations)
     st.session_state['_preview_counts']=observations[0]

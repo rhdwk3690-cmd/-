@@ -68,6 +68,13 @@ def live_pair_snapshot():
     if not granted(cfg):
         return None, '한투 연결 대기'
     snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1])
+    import kis_last_store as _store
+    if snap:
+        _store.save_snapshot(cfg[-1], snap)
+    else:
+        snap = _store.load_snapshot(cfg[-1])
+        if snap:
+            issue = issue or '마지막 수신값 표시 중'
     return snap, issue
 
 
@@ -132,6 +139,13 @@ def live():
                     return
             refresh = st.session_state.pop('_kis_first',False) or refresh
         snap, issue = _feed(cfg[-1]).get(cfg[0],cfg[1],refresh)
+        import kis_last_store as _store
+        if snap:
+            _store.save_snapshot(cfg[-1], snap)
+        else:
+            snap = _store.load_snapshot(cfg[-1])
+            if snap:
+                issue = issue or '마지막 수신값 표시 중'
         if not snap:
             st.warning(issue or '시세 확인 중')
             return

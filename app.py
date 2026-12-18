@@ -394,7 +394,14 @@ def market_signal():
                     from market_regime_ui import render_market_environment_compact
                     render_market_environment_compact(states,datasets,oneil_market_state,quality_reports,show_card=not gate_shown)
                 if not paired:
-                    settled(states,datasets,quality_reports)
+                    if quote_config:
+                        # Index cards are KIS-only: show the last received
+                        # KIS snapshot (persisted across sessions) while
+                        # the close lookup runs, never the KRX close.
+                        _snap,_issue=_kis_ui.live_pair_snapshot()
+                        _ic.last_tiles(_snap,_issue)
+                    else:
+                        settled(states,datasets,quality_reports)
         if paired:
             live_pair(states,datasets,quality_reports)
         if len(gauge_states) == 2 and len({s['date'] for s in gauge_states.values()})==1:

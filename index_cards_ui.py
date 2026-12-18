@@ -37,19 +37,37 @@ def sparkline(frame, current=None, intraday=None):
 
 def flow_line(name):
     # KIS only (Naver collection retired). Dated row, 억원.
+    # Last received flow is persisted so a new session shows it (with its
+    # receive time) instead of '수신 대기' while a fresh lookup runs.
+    def render(rows, stamp=None):
+        top=rows[0]
+        def eok(v):
+            c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
+            return f'<b style="color:{c}">{v:+,.0f}억</b>'
+        when=f' · {stamp:%H:%M} 수신' if stamp else ''
+        return (f'<div class="desk-line"><span>수급 {top["기준일"][5:]} · 한투{when}　개인 {eok(top["개인"])}'
+                f'<br>외국인 {eok(top["외국인"])}　기관 {eok(top["기관"])}</span></div>')
+    cfg=config()
     try:
         from kis_activity_ui import read
         value=read('market',name)
         if value and value[0]:
-            rows,_,_=value[0]; top=rows[0]
-            def eok(v):
-                c='#ff6b6b' if v>0 else '#5b8cff' if v<0 else 'inherit'
-                return f'<b style="color:{c}">{v:+,.0f}억</b>'
-            return (f'<div class="desk-line"><span>수급 {top["기준일"][5:]} · 한투　개인 {eok(top["개인"])}'
-                    f'<br>외국인 {eok(top["외국인"])}　기관 {eok(top["기관"])}</span></div>')
+            rows,_,stamp=value[0]
+            if cfg:
+                import kis_last_store as _store
+                _store.save_flow(cfg[-1], name, rows, stamp)
+            return render(rows)
     except Exception:
         pass
-    return '<div class="desk-line"><span>수급 · 한투 수신 대기</span></div>'
+    if cfg:
+        try:
+            import kis_last_store as _store
+            stored=_store.load_flow(cfg[-1], name)
+            if stored:
+                return render(stored[0], stored[1])
+        except Exception:
+            pass
+    return '<div class="desk-line"><span>수급 · 한투 조회 중</span></div>'
 
 def futures_line(name):
     if name!='KOSPI':return ''
@@ -123,12 +141,10 @@ def card(market, quote, trend, state, frame, audit):
         averages = '<div class="pair-ma">장중 추세 · 직전 종가 대조 대기</div>'
     if quote.divergence:
         warning = '<div class="pair-alert">지수 상승 중에도 하락 종목이 더 많아요.</div>'
-    close = '<div class="pair-close">KRX 마감 자료 확인 대기</div>'
+    close = ''
     if state is not None:
         short,long = state['short'],state['long']
-        close = (f'<div class="pair-close"><div class="desk-line">'
-                 f'<time>KRX {state["date"]:%m/%d} 종가</time>'
-                 f'<span>{state["close"]:,.2f}　{state["pct"]:+.2f}%</span></div>'
+        close = (f'<div class="pair-close">'
                  f'<div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　'
                  f'장기 <b style="color:{long[1]}">{long[0]}</b></span>'
                  f'<span>20일선 {state["ma20"]:,.0f}　200일선 {state["ma200"]:,.0f}</span></div>'
@@ -158,6 +174,34 @@ def combined(snap, states, frames, audits, history, breadth):
             '<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 
+def last_tiles(snap, issue=None):
+    """Index tiles from the last received KIS snapshot (never KRX close)."""
+    if not snap:
+        tiles = ''.join(
+            f'<section class="desk-index"><strong>{title} <small>{m}</small></strong>'
+            f'<p>한투 조회 중</p>{flow_line(m)}{futures_line(m)}</section>'
+            for m, title in (('KOSPI', '코스피'), ('KOSDAQ', '코스닥')))
+        st.html('<div class="desk-pair">' + tiles + '</div>')
+        return
+    day = snap.sessions[-1][5:] if snap.sessions else '거래일 미확인'
+    tiles = []
+    for m, title, q in zip(MARKETS, ('코스피', '코스닥'), snap.indices):
+        tone = 'gain' if q.change > 0 else 'loss' if q.change < 0 else 'flat'
+        tiles.append(
+            f'<section class="desk-index">'
+            f'<div class="desk-line"><strong>{title} <small>{m}</small></strong>'
+            f'<time>한투 {day} · {snap.received:%H:%M:%S} 수신</time></div>'
+            f'<div class="desk-line desk-quote {tone}"><div class="desk-value">'
+            f'<div class="desk-number">{q.price:,.2f}</div>'
+            f'<b class="desk-delta">{q.change:+.2f}%</b></div></div>'
+            f'<div class="desk-line"><span>상승 <b style="color:#ff6b6b">{q.up:,}</b>　'
+            f'보합 <b>{q.flat:,}</b>　하락 <b style="color:#5b8cff">{q.down:,}</b></span></div>'
+            f'{flow_line(m)}{futures_line(m)}</section>')
+    if issue:
+        st.caption('한투 갱신 조회 중 · 아래는 마지막 수신값입니다.')
+    st.html('<div class="desk-pair">' + ''.join(tiles) + '</div>')
+
+
 @st.fragment(run_every=5)
 def live_pair(states, frames, audits):
     cfg=config()
@@ -174,9 +218,13 @@ def live_pair(states, frames, audits):
                 return
         refresh=st.session_state.pop('_kis_first',False) or refresh
     snap,issue=_feed(cfg[-1]).get(cfg[0],cfg[1],refresh)
+    import kis_last_store as _store
+    if snap:
+        _store.save_snapshot(cfg[-1], snap)
+    else:
+        snap=_store.load_snapshot(cfg[-1])
     if issue or not current(snap,datetime.now(KST)):
-        st.caption('한투 장중 시세 대기 · '+(issue or '당일 지수 확인 중')+' · 아래는 KRX 마감 기준입니다.')
-        settled(states,frames,audits)
+        last_tiles(snap, issue or '당일 지수 확인 중')
         return
     sharp=[f'{m} {q.change:+.2f}%' for m,q in zip(MARKETS,snap.indices) if abs(q.change)>=2]
     if sharp:
