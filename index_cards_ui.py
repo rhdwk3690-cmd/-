@@ -48,17 +48,21 @@ def flow_line(name):
         return (f'<div class="desk-line"><span>수급 {top["기준일"][5:]} · 한투{when}　개인 {eok(top["개인"])}'
                 f'<br>외국인 {eok(top["외국인"])}　기관 {eok(top["기관"])}</span></div>')
     cfg=config()
+    error=''
     try:
         from kis_activity_ui import read
-        value=read('market',name)
-        if value and value[0]:
-            rows,_,stamp=value[0]
-            if cfg:
-                import kis_last_store as _store
-                _store.save_flow(cfg[-1], name, rows, stamp)
-            return render(rows)
-    except Exception:
-        pass
+        # kis_activity.MARKETS keys are Korean; the card names are English.
+        value=read('market',{'KOSPI':'코스피','KOSDAQ':'코스닥'}[name])
+        if value:
+            error=value[1] or ''
+            if value[0]:
+                rows,_,stamp=value[0]
+                if cfg:
+                    import kis_last_store as _store
+                    _store.save_flow(cfg[-1], name, rows, stamp)
+                return render(rows)
+    except Exception as exc:
+        error=str(exc) or type(exc).__name__
     if cfg:
         try:
             import kis_last_store as _store
@@ -67,6 +71,8 @@ def flow_line(name):
                 return render(stored[0], stored[1])
         except Exception:
             pass
+    if error:
+        return f'<div class="desk-line"><span>수급 · 한투 {escape(error)}</span></div>'
     return '<div class="desk-line"><span>수급 · 한투 조회 중</span></div>'
 
 def futures_line(name):
