@@ -1,19 +1,19 @@
 {
-  "collected_at_utc": "2026-12-23T05:50:08.732072+00:00",
-  "collected_at_kst": "2026-12-23T14:50:08.732072+09:00",
+  "collected_at_utc": "2026-12-23T13:35:28.348844+00:00",
+  "collected_at_kst": "2026-12-23T22:35:28.348844+09:00",
   "markets": {
     "KOSPI": {
       "ticker": "^KS11",
-      "price": 5220.66016,
-      "change_pct": -1.317,
+      "price": 5223.43994,
+      "change_pct": -1.265,
       "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "KOSDAQ": {
       "ticker": "^KQ11",
-      "price": 739.20001,
-      "change_pct": -2.633,
+      "price": 740.53003,
+      "change_pct": -2.458,
       "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
@@ -38,41 +38,41 @@
     },
     "USD/KRW": {
       "ticker": "KRW=X",
-      "price": 1339.34998,
-      "change_pct": 0.589,
+      "price": 1338.68005,
+      "change_pct": 0.538,
       "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "WTI": {
       "ticker": "CL=F",
-      "price": 83.73,
-      "change_pct": -0.723,
+      "price": 82.03,
+      "change_pct": -2.739,
       "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "BRENT": {
       "ticker": "BZ=F",
-      "price": 90.54,
-      "change_pct": -3.578,
+      "price": 89.03,
+      "change_pct": -5.186,
       "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "US10Y": {
       "ticker": "^TNX",
-      "price": 5.011,
-      "change_pct": 0.02,
-      "price_date": "2026-12-22",
+      "price": 5.022,
+      "change_pct": 0.24,
+      "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     },
     "VIX": {
       "ticker": "^VIX",
-      "price": 17.35,
-      "change_pct": 2.059,
-      "price_date": "2026-12-22",
+      "price": 17.18,
+      "change_pct": 1.059,
+      "price_date": "2026-12-23",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
     }
