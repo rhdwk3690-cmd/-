@@ -1,16 +1,16 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-25T03:59:36.329514+09:00",
+  "collected_at_kst": "2026-12-26T03:52:53.127697+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
-  "universe_asof": "2026-12-23",
+  "universe_asof": "2026-12-24",
   "coverage": {
     "in_top200": 200,
     "universe": 200,
     "latest_batch_count": 12,
-    "last_successes": 12,
+    "last_successes": 11,
     "last_failures": 0,
-    "api_calls": 35
+    "api_calls": 29
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -138,7 +138,7 @@
       "status": "no_corp_code",
       "name": "삼성전자우",
       "code": "005935",
-      "checked_at": "2026-12-13T17:49:43.122775+09:00"
+      "checked_at": "2026-12-26T03:52:49.045100+09:00"
     },
     "402340": {
       "status": "ok",
@@ -543,7 +543,7 @@
       "code": "032830",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:50:37.766790+09:00"
+      "checked_at": "2026-12-26T03:52:52.143359+09:00"
     },
     "055550": {
       "status": "missing_financials",
@@ -2439,28 +2439,29 @@
       "checked_at": "2026-12-23T04:32:39.163043+09:00"
     },
     "098460": {
-      "status": "partial",
+      "status": "ok",
       "code": "098460",
       "name": "고영",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
       "receipt": "20261116001027",
+      "receipt_source": "list",
       "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001027",
       "fs_div": "CFS",
       "sales_krw": 106576863999,
       "operating_income_krw": 19348363984,
       "margin_pct": 18.15,
       "revenue_yoy_pct": 76.78,
-      "revenue_qoq_pct": null,
+      "revenue_qoq_pct": 20.07,
       "op_yoy_pct": 311.99,
       "op_yoy_status": "증가",
-      "op_qoq_pct": null,
-      "op_qoq_status": "미확인",
+      "op_qoq_pct": 32.96,
+      "op_qoq_status": "증가",
       "margin_yoy_pp": 10.36,
-      "margin_qoq_pp": null,
+      "margin_qoq_pp": 1.75,
       "yoy_base_available": true,
-      "qoq_base_available": false,
-      "checked_at": "2026-12-12T12:04:42.151098+09:00"
+      "qoq_base_available": true,
+      "checked_at": "2026-12-26T03:52:47.837390+09:00"
     },
     "058470": {
       "status": "ok",
@@ -4148,28 +4149,29 @@
       "checked_at": "2026-11-23T19:54:40.094789+09:00"
     },
     "004170": {
-      "status": "partial",
+      "status": "ok",
       "code": "004170",
       "name": "신세계",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
       "receipt": "20261116001775",
+      "receipt_source": "list",
       "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001775",
       "fs_div": "CFS",
       "sales_krw": 1656199665768,
       "operating_income_krw": 164310150410,
       "margin_pct": 9.92,
       "revenue_yoy_pct": 1.23,
-      "revenue_qoq_pct": null,
+      "revenue_qoq_pct": -6.98,
       "op_yoy_pct": 64.72,
       "op_yoy_status": "증가",
-      "op_qoq_pct": null,
-      "op_qoq_status": "미확인",
+      "op_qoq_pct": -1.69,
+      "op_qoq_status": "감소",
       "margin_yoy_pp": 3.82,
-      "margin_qoq_pp": null,
+      "margin_qoq_pp": 0.53,
       "yoy_base_available": true,
-      "qoq_base_available": false,
-      "checked_at": "2026-12-13T17:49:05.613049+09:00"
+      "qoq_base_available": true,
+      "checked_at": "2026-12-26T03:52:49.045035+09:00"
     },
     "365330": {
       "status": "ok",
@@ -4595,7 +4597,7 @@
       "code": "016360",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:49:26.325311+09:00"
+      "checked_at": "2026-12-26T03:52:50.226415+09:00"
     },
     "028670": {
       "status": "ok",
@@ -5254,28 +5256,29 @@
       "checked_at": "2026-11-20T19:52:50.732797+09:00"
     },
     "036540": {
-      "status": "partial",
+      "status": "ok",
       "code": "036540",
       "name": "SFA반도체",
       "period": "2026Q3",
       "filing_date": "2026-11-12",
       "receipt": "20261112000221",
+      "receipt_source": "list",
       "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000221",
       "fs_div": "CFS",
       "sales_krw": 148150695920,
       "operating_income_krw": -6577387163,
       "margin_pct": -4.44,
       "revenue_yoy_pct": 53.57,
-      "revenue_qoq_pct": null,
+      "revenue_qoq_pct": 17.31,
       "op_yoy_pct": null,
       "op_yoy_status": "적자지속",
       "op_qoq_pct": null,
-      "op_qoq_status": "미확인",
+      "op_qoq_status": "적자지속",
       "margin_yoy_pp": 2.09,
-      "margin_qoq_pp": null,
+      "margin_qoq_pp": 0.43,
       "yoy_base_available": true,
-      "qoq_base_available": false,
-      "checked_at": "2026-12-13T17:50:03.082698+09:00"
+      "qoq_base_available": true,
+      "checked_at": "2026-12-26T03:52:53.127635+09:00"
     },
     "218410": {
       "status": "ok",
@@ -7348,7 +7351,7 @@
       "code": "027360",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:48:32.544953+09:00"
+      "checked_at": "2026-12-26T03:52:51.107249+09:00"
     },
     "209640": {
       "status": "ok",
@@ -11089,7 +11092,7 @@
       "status": "no_original_filing",
       "name": "엔키화이트햇",
       "code": "0091L0",
-      "checked_at": "2026-12-13T17:52:21.874949+09:00"
+      "checked_at": "2026-12-26T03:52:49.333838+09:00"
     },
     "0035S0": {
       "status": "partial",
@@ -13202,6 +13205,87 @@
       "yoy_base_available": true,
       "qoq_base_available": true,
       "checked_at": "2026-12-25T03:59:34.251739+09:00"
+    },
+    "0158J0": {
+      "status": "no_original_filing",
+      "name": "제논",
+      "code": "0158J0",
+      "checked_at": "2026-12-26T03:52:43.797861+09:00"
+    },
+    "090460": {
+      "status": "ok",
+      "code": "090460",
+      "name": "비에이치",
+      "period": "2026Q3",
+      "filing_date": "2026-11-13",
+      "receipt": "20261113000897",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000897",
+      "fs_div": "CFS",
+      "sales_krw": 432041227172,
+      "operating_income_krw": 30509493802,
+      "margin_pct": 7.06,
+      "revenue_yoy_pct": -23.19,
+      "revenue_qoq_pct": 4.3,
+      "op_yoy_pct": -11.52,
+      "op_yoy_status": "감소",
+      "op_qoq_pct": 286.63,
+      "op_qoq_status": "증가",
+      "margin_yoy_pp": 0.93,
+      "margin_qoq_pp": 5.16,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-26T03:52:44.977759+09:00"
+    },
+    "092200": {
+      "status": "ok",
+      "code": "092200",
+      "name": "디아이씨",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116001331",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001331",
+      "fs_div": "CFS",
+      "sales_krw": 171951265195,
+      "operating_income_krw": 4898472051,
+      "margin_pct": 2.85,
+      "revenue_yoy_pct": -8.94,
+      "revenue_qoq_pct": -12.55,
+      "op_yoy_pct": 4.08,
+      "op_yoy_status": "증가",
+      "op_qoq_pct": -43.89,
+      "op_qoq_status": "감소",
+      "margin_yoy_pp": 0.36,
+      "margin_qoq_pp": -1.59,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-26T03:52:45.881536+09:00"
+    },
+    "138080": {
+      "status": "ok",
+      "code": "138080",
+      "name": "오이솔루션",
+      "period": "2026Q3",
+      "filing_date": "2026-11-13",
+      "receipt": "20261113000341",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000341",
+      "fs_div": "CFS",
+      "sales_krw": 21706398807,
+      "operating_income_krw": 140209108,
+      "margin_pct": 0.65,
+      "revenue_yoy_pct": 66.09,
+      "revenue_qoq_pct": 10.46,
+      "op_yoy_pct": null,
+      "op_yoy_status": "흑자전환",
+      "op_qoq_pct": null,
+      "op_qoq_status": "흑자전환",
+      "margin_yoy_pp": 23.0,
+      "margin_qoq_pp": 5.08,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-26T03:52:46.942267+09:00"
     }
   }
 }
