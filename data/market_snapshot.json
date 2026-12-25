@@ -1,6 +1,6 @@
 {
-  "collected_at_utc": "2026-12-25T05:46:56.479544+00:00",
-  "collected_at_kst": "2026-12-25T14:46:56.479544+09:00",
+  "collected_at_utc": "2026-12-25T13:32:57.301843+00:00",
+  "collected_at_kst": "2026-12-25T22:32:57.301843+09:00",
   "markets": {
     "KOSPI": {
       "ticker": "^KS11",
@@ -36,8 +36,8 @@
     },
     "USD/KRW": {
       "ticker": "KRW=X",
-      "price": 1333.06995,
-      "change_pct": -0.238,
+      "price": 1342.14001,
+      "change_pct": 0.441,
       "price_date": "2026-12-25",
       "source": "Yahoo Finance (daily close)",
       "status": "daily_close"
