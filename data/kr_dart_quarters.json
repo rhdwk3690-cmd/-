@@ -1,6 +1,6 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-26T03:52:53.127697+09:00",
+  "collected_at_kst": "2026-12-29T07:50:59.132090+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
   "universe_asof": "2026-12-24",
@@ -10,7 +10,7 @@
     "latest_batch_count": 12,
     "last_successes": 11,
     "last_failures": 0,
-    "api_calls": 29
+    "api_calls": 30
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -343,7 +343,7 @@
       "code": "105560",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:50:17.353510+09:00"
+      "checked_at": "2026-12-29T07:49:51.152294+09:00"
     },
     "036930": {
       "status": "ok",
@@ -551,7 +551,7 @@
       "code": "055550",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:50:55.202343+09:00"
+      "checked_at": "2026-12-29T07:49:29.134417+09:00"
     },
     "009830": {
       "status": "ok",
@@ -1585,7 +1585,7 @@
       "code": "000810",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-17T06:15:54.196203+09:00"
+      "checked_at": "2026-12-29T07:50:59.132010+09:00"
     },
     "017900": {
       "status": "ok",
@@ -3243,7 +3243,7 @@
       "code": "138040",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:48:49.483296+09:00"
+      "checked_at": "2026-12-29T07:50:07.265065+09:00"
     },
     "126340": {
       "status": "ok",
@@ -3927,28 +3927,29 @@
       "checked_at": "2026-12-01T08:05:24.493676+09:00"
     },
     "192820": {
-      "status": "partial",
+      "status": "ok",
       "code": "192820",
       "name": "코스맥스",
       "period": "2026Q3",
       "filing_date": "2026-11-13",
       "receipt": "20261113001208",
+      "receipt_source": "list",
       "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113001208",
       "fs_div": "CFS",
       "sales_krw": 875777156106,
       "operating_income_krw": 83288399119,
       "margin_pct": 9.51,
       "revenue_yoy_pct": 49.55,
-      "revenue_qoq_pct": null,
+      "revenue_qoq_pct": 10.18,
       "op_yoy_pct": 94.93,
       "op_yoy_status": "증가",
-      "op_qoq_pct": null,
-      "op_qoq_status": "미확인",
+      "op_qoq_pct": 12.96,
+      "op_qoq_status": "증가",
       "margin_yoy_pp": 2.21,
-      "margin_qoq_pp": null,
+      "margin_qoq_pp": 0.23,
       "yoy_base_available": true,
-      "qoq_base_available": false,
-      "checked_at": "2026-12-13T17:49:43.122717+09:00"
+      "qoq_base_available": true,
+      "checked_at": "2026-12-29T07:50:20.716098+09:00"
     },
     "489790": {
       "status": "ok",
@@ -4026,7 +4027,7 @@
       "status": "no_corp_code",
       "name": "현대차2우B",
       "code": "005387",
-      "checked_at": "2026-12-17T06:15:51.075449+09:00"
+      "checked_at": "2026-12-29T07:50:59.132086+09:00"
     },
     "089590": {
       "status": "ok",
@@ -4395,7 +4396,7 @@
       "code": "071050",
       "period": "2026Q3",
       "filing_date": "2026-11-13",
-      "checked_at": "2026-12-13T17:49:35.661923+09:00"
+      "checked_at": "2026-12-29T07:49:37.721451+09:00"
     },
     "119850": {
       "status": "ok",
@@ -5453,7 +5454,7 @@
       "status": "no_original_filing",
       "name": "SV인베스트먼트",
       "code": "289080",
-      "checked_at": "2026-12-15T19:16:10.172357+09:00"
+      "checked_at": "2026-12-29T07:50:41.799089+09:00"
     },
     "425420": {
       "status": "ok",
@@ -7968,6 +7969,7 @@
       "period": "2026Q3",
       "filing_date": "2026-11-23",
       "receipt": "20261123000239",
+      "receipt_source": "list",
       "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000239",
       "fs_div": "OFS",
       "sales_krw": 4178766200,
@@ -7983,7 +7985,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-13T17:50:27.461460+09:00"
+      "checked_at": "2026-12-29T07:50:33.920884+09:00"
     },
     "175330": {
       "status": "missing_financials",
@@ -9213,7 +9215,7 @@
       "code": "310210",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-13T17:48:58.812422+09:00"
+      "checked_at": "2026-12-29T07:50:29.795132+09:00"
     },
     "048770": {
       "status": "ok",
@@ -11575,7 +11577,7 @@
       "margin_qoq_pp": 8.79,
       "yoy_base_available": false,
       "qoq_base_available": true,
-      "checked_at": "2026-12-15T19:15:10.301068+09:00"
+      "checked_at": "2026-12-29T07:50:41.321331+09:00"
     },
     "0227D0": {
       "status": "no_original_filing",
@@ -11831,7 +11833,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-16T15:05:22.554196+09:00"
+      "checked_at": "2026-12-29T07:50:46.391873+09:00"
     },
     "029780": {
       "status": "missing_financials",
