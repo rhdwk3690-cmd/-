@@ -1,16 +1,16 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-29T07:50:59.132090+09:00",
+  "collected_at_kst": "2026-12-30T05:16:35.952358+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
-  "universe_asof": "2026-12-24",
+  "universe_asof": "2026-12-28",
   "coverage": {
     "in_top200": 200,
     "universe": 200,
     "latest_batch_count": 12,
-    "last_successes": 11,
+    "last_successes": 12,
     "last_failures": 0,
-    "api_calls": 30
+    "api_calls": 32
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -1481,7 +1481,7 @@
       "code": "086790",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-19T02:51:31.642224+09:00"
+      "checked_at": "2026-12-30T05:16:32.514936+09:00"
     },
     "080220": {
       "status": "ok",
@@ -5092,25 +5092,26 @@
       "status": "ok",
       "code": "011780",
       "name": "금호석유화학",
-      "period": "2026Q2",
-      "filing_date": "2026-08-14",
-      "receipt": "20260814002302",
-      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814002302",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116001188",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001188",
       "fs_div": "CFS",
-      "sales_krw": 2268152062130,
-      "operating_income_krw": 338998286912,
-      "margin_pct": 14.95,
-      "revenue_yoy_pct": 27.9,
-      "revenue_qoq_pct": 27.43,
-      "op_yoy_pct": 419.7,
-      "op_yoy_status": "증가",
-      "op_qoq_pct": 470.67,
-      "op_qoq_status": "증가",
-      "margin_yoy_pp": 11.27,
-      "margin_qoq_pp": 11.61,
+      "sales_krw": 1921452147129,
+      "operating_income_krw": -20827382699,
+      "margin_pct": -1.08,
+      "revenue_yoy_pct": 16.89,
+      "revenue_qoq_pct": -15.29,
+      "op_yoy_pct": null,
+      "op_yoy_status": "적자전환",
+      "op_qoq_pct": null,
+      "op_qoq_status": "적자전환",
+      "margin_yoy_pp": -6.22,
+      "margin_qoq_pp": -16.03,
       "yoy_base_available": true,
       "qoq_base_available": true,
-      "checked_at": "2026-11-09T19:51:03.796147+09:00"
+      "checked_at": "2026-12-30T05:15:59.033410+09:00"
     },
     "241710": {
       "status": "ok",
@@ -5973,7 +5974,7 @@
       "code": "001450",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-17T06:15:52.219263+09:00"
+      "checked_at": "2026-12-30T05:16:13.508957+09:00"
     },
     "051600": {
       "status": "ok",
@@ -8475,7 +8476,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-17T06:15:53.062515+09:00"
+      "checked_at": "2026-12-30T05:16:17.096484+09:00"
     },
     "439090": {
       "status": "ok",
@@ -8768,13 +8769,14 @@
     "088980": {
       "status": "no_original_filing",
       "name": "맥쿼리인프라",
-      "code": "088980"
+      "code": "088980",
+      "checked_at": "2026-12-30T05:15:59.338933+09:00"
     },
     "498150": {
       "status": "no_original_filing",
       "name": "엠비디",
       "code": "498150",
-      "checked_at": "2026-12-17T06:15:49.344349+09:00"
+      "checked_at": "2026-12-30T05:16:17.399575+09:00"
     },
     "004990": {
       "status": "ok",
@@ -11119,7 +11121,7 @@
       "margin_qoq_pp": null,
       "yoy_base_available": true,
       "qoq_base_available": false,
-      "checked_at": "2026-12-23T04:33:10.977207+09:00"
+      "checked_at": "2026-12-30T05:16:35.952301+09:00"
     },
     "126640": {
       "status": "ok",
@@ -12563,7 +12565,7 @@
       "status": "no_original_filing",
       "name": "다비오",
       "code": "0012G0",
-      "checked_at": "2026-12-22T06:14:11.686960+09:00"
+      "checked_at": "2026-12-30T05:16:32.823867+09:00"
     },
     "0015S0": {
       "status": "ok",
@@ -13288,6 +13290,106 @@
       "yoy_base_available": true,
       "qoq_base_available": true,
       "checked_at": "2026-12-26T03:52:46.942267+09:00"
+    },
+    "0088M0": {
+      "status": "ok",
+      "code": "0088M0",
+      "name": "메쥬",
+      "period": "2026Q3",
+      "filing_date": "2026-11-13",
+      "receipt": "20261113000903",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000903",
+      "fs_div": "OFS",
+      "sales_krw": 6098173612,
+      "operating_income_krw": 2093343526,
+      "margin_pct": 34.33,
+      "revenue_yoy_pct": 163.59,
+      "revenue_qoq_pct": 7.58,
+      "op_yoy_pct": null,
+      "op_yoy_status": "흑자전환",
+      "op_qoq_pct": 139.32,
+      "op_qoq_status": "증가",
+      "margin_yoy_pp": 66.06,
+      "margin_qoq_pp": 18.9,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-30T05:15:25.261060+09:00"
+    },
+    "024060": {
+      "status": "ok",
+      "code": "024060",
+      "name": "흥구석유",
+      "period": "2026Q3",
+      "filing_date": "2026-11-12",
+      "receipt": "20261112000311",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000311",
+      "fs_div": "OFS",
+      "sales_krw": 27554279174,
+      "operating_income_krw": 336250410,
+      "margin_pct": 1.22,
+      "revenue_yoy_pct": 6.98,
+      "revenue_qoq_pct": 0.59,
+      "op_yoy_pct": 22.0,
+      "op_yoy_status": "증가",
+      "op_qoq_pct": null,
+      "op_qoq_status": "흑자전환",
+      "margin_yoy_pp": 0.15,
+      "margin_qoq_pp": 3.74,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-30T05:15:31.382788+09:00"
+    },
+    "065450": {
+      "status": "ok",
+      "code": "065450",
+      "name": "빅텍",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116000392",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000392",
+      "fs_div": "CFS",
+      "sales_krw": 21785527153,
+      "operating_income_krw": 1633251879,
+      "margin_pct": 7.5,
+      "revenue_yoy_pct": -11.02,
+      "revenue_qoq_pct": -3.49,
+      "op_yoy_pct": 14.54,
+      "op_yoy_status": "증가",
+      "op_qoq_pct": 161.59,
+      "op_qoq_status": "증가",
+      "margin_yoy_pp": 1.68,
+      "margin_qoq_pp": 4.73,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-30T05:15:39.705717+09:00"
+    },
+    "081150": {
+      "status": "ok",
+      "code": "081150",
+      "name": "티플랙스",
+      "period": "2026Q3",
+      "filing_date": "2026-11-13",
+      "receipt": "20261113000563",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000563",
+      "fs_div": "OFS",
+      "sales_krw": 69125203317,
+      "operating_income_krw": 1256530291,
+      "margin_pct": 1.82,
+      "revenue_yoy_pct": 31.6,
+      "revenue_qoq_pct": -3.29,
+      "op_yoy_pct": 14.99,
+      "op_yoy_status": "증가",
+      "op_qoq_pct": -41.71,
+      "op_qoq_status": "감소",
+      "margin_yoy_pp": -0.26,
+      "margin_qoq_pp": -1.2,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-30T05:15:47.086957+09:00"
     }
   }
 }
