@@ -3094,6 +3094,10 @@
       {
         "date": "2026-12-28",
         "close": 5139.09
+      },
+      {
+        "date": "2026-12-29",
+        "close": 5238.44
       }
     ],
     "KOSDAQ": [
@@ -6180,6 +6184,10 @@
       {
         "date": "2026-12-28",
         "close": 737.7
+      },
+      {
+        "date": "2026-12-29",
+        "close": 761.8
       }
     ]
   },
@@ -6265,7 +6273,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 40,
+          "completed_sessions": 41,
           "needed_sessions": 60
         }
       }
@@ -6355,7 +6363,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 39,
+          "completed_sessions": 40,
           "needed_sessions": 60
         }
       }
@@ -6445,7 +6453,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 38,
+          "completed_sessions": 39,
           "needed_sessions": 60
         }
       }
@@ -6535,7 +6543,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 37,
+          "completed_sessions": 38,
           "needed_sessions": 60
         }
       }
@@ -6625,7 +6633,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 36,
+          "completed_sessions": 37,
           "needed_sessions": 60
         }
       }
@@ -6715,7 +6723,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 35,
+          "completed_sessions": 36,
           "needed_sessions": 60
         }
       }
@@ -6805,7 +6813,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 34,
+          "completed_sessions": 35,
           "needed_sessions": 60
         }
       }
@@ -6895,7 +6903,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 33,
+          "completed_sessions": 34,
           "needed_sessions": 60
         }
       }
@@ -6985,7 +6993,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 32,
+          "completed_sessions": 33,
           "needed_sessions": 60
         }
       }
@@ -7075,7 +7083,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 31,
+          "completed_sessions": 32,
           "needed_sessions": 60
         }
       }
@@ -7165,7 +7173,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 30,
+          "completed_sessions": 31,
           "needed_sessions": 60
         }
       }
@@ -7255,7 +7263,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 29,
+          "completed_sessions": 30,
           "needed_sessions": 60
         }
       }
@@ -7345,7 +7353,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 28,
+          "completed_sessions": 29,
           "needed_sessions": 60
         }
       }
@@ -7435,7 +7443,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 27,
+          "completed_sessions": 28,
           "needed_sessions": 60
         }
       }
@@ -7525,7 +7533,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 26,
+          "completed_sessions": 27,
           "needed_sessions": 60
         }
       }
@@ -7615,7 +7623,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 25,
+          "completed_sessions": 26,
           "needed_sessions": 60
         }
       }
@@ -7705,7 +7713,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 24,
+          "completed_sessions": 25,
           "needed_sessions": 60
         }
       }
@@ -7795,7 +7803,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 23,
+          "completed_sessions": 24,
           "needed_sessions": 60
         }
       }
@@ -7885,7 +7893,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 22,
+          "completed_sessions": 23,
           "needed_sessions": 60
         }
       }
@@ -7975,7 +7983,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 21,
+          "completed_sessions": 22,
           "needed_sessions": 60
         }
       }
@@ -8065,7 +8073,7 @@
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 20,
+          "completed_sessions": 21,
           "needed_sessions": 60
         }
       }
@@ -8138,12 +8146,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 17,
+          "completed_sessions": 18,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 17,
+          "completed_sessions": 18,
           "needed_sessions": 60
         }
       }
@@ -8217,12 +8225,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 9,
+          "completed_sessions": 10,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 9,
+          "completed_sessions": 10,
           "needed_sessions": 60
         }
       }
@@ -8296,12 +8304,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 9,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 8,
+          "completed_sessions": 9,
           "needed_sessions": 60
         }
       }
@@ -8375,12 +8383,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 7,
+          "completed_sessions": 8,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 7,
+          "completed_sessions": 8,
           "needed_sessions": 60
         }
       }
@@ -8454,12 +8462,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 6,
+          "completed_sessions": 7,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 6,
+          "completed_sessions": 7,
           "needed_sessions": 60
         }
       }
@@ -8533,12 +8541,12 @@
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 5,
+          "completed_sessions": 6,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 5,
+          "completed_sessions": 6,
           "needed_sessions": 60
         }
       }
@@ -8594,18 +8602,30 @@
       "observed_at_kst": "2026-12-22T12:41:48.658325+09:00",
       "forward": {
         "5": {
-          "status": "pending",
-          "completed_sessions": 4,
-          "needed_sessions": 5
+          "status": "mature",
+          "exit_date": "2026-12-29",
+          "sessions": 5,
+          "KOSPI": {
+            "entry_close": 5290.34,
+            "exit_close": 5238.44,
+            "return_pct": -0.981,
+            "max_drawdown_pct": -2.859
+          },
+          "KOSDAQ": {
+            "entry_close": 759.19,
+            "exit_close": 761.8,
+            "return_pct": 0.3438,
+            "max_drawdown_pct": -2.8926
+          }
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 4,
+          "completed_sessions": 5,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 4,
+          "completed_sessions": 5,
           "needed_sessions": 60
         }
       }
@@ -8662,17 +8682,17 @@
       "forward": {
         "5": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 4,
           "needed_sessions": 5
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 4,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 3,
+          "completed_sessions": 4,
           "needed_sessions": 60
         }
       }
@@ -8729,17 +8749,17 @@
       "forward": {
         "5": {
           "status": "pending",
-          "completed_sessions": 2,
+          "completed_sessions": 3,
           "needed_sessions": 5
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 2,
+          "completed_sessions": 3,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 2,
+          "completed_sessions": 3,
           "needed_sessions": 60
         }
       }
@@ -8796,17 +8816,17 @@
       "forward": {
         "5": {
           "status": "pending",
-          "completed_sessions": 1,
+          "completed_sessions": 2,
           "needed_sessions": 5
         },
         "20": {
           "status": "pending",
-          "completed_sessions": 1,
+          "completed_sessions": 2,
           "needed_sessions": 20
         },
         "60": {
           "status": "pending",
-          "completed_sessions": 1,
+          "completed_sessions": 2,
           "needed_sessions": 60
         }
       }
@@ -8863,6 +8883,73 @@
       "forward": {
         "5": {
           "status": "pending",
+          "completed_sessions": 1,
+          "needed_sessions": 5
+        },
+        "20": {
+          "status": "pending",
+          "completed_sessions": 1,
+          "needed_sessions": 20
+        },
+        "60": {
+          "status": "pending",
+          "completed_sessions": 1,
+          "needed_sessions": 60
+        }
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "code": "watch",
+      "environment": "반등 관찰 · 신규 매수 신중",
+      "rule_version": "experiment-v2-krx-2026-12",
+      "price_flags": 3,
+      "dd_counts": {
+        "KOSPI": 1,
+        "KOSDAQ": 2
+      },
+      "ftd_count": 1,
+      "adr20_date": "2026-12-29",
+      "adr20_value": 108.41,
+      "reasons": [
+        "반등이나 지수 개선만으로 추세 회복을 확정하기 어렵습니다",
+        "추세 3/8, 최대 DD 2회, FTD 1개 지수, ADR20 108.41%"
+      ],
+      "index_close": {
+        "KOSPI": 5238.44,
+        "KOSDAQ": 761.8
+      },
+      "qa": {
+        "KOSPI": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-29",
+          "dd_count": 1,
+          "ftd": null,
+          "market_status": "랠리 시도",
+          "source": "KRX Open API · KOSPI",
+          "matched": 231
+        },
+        "KOSDAQ": {
+          "status": "verified",
+          "reason": "검증된 최근 거래량과 두 독립 산식이 일치",
+          "date": "2026-12-29",
+          "dd_count": 2,
+          "ftd": "2026-12-03",
+          "market_status": "상승 확인",
+          "source": "KRX Open API · KOSDAQ",
+          "matched": 231
+        }
+      },
+      "source_date_verified": {
+        "KOSPI": "2026-12-29",
+        "KOSDAQ": "2026-12-29"
+      },
+      "source": "KRX Open API",
+      "observed_at_kst": "2026-12-30T11:51:09.938044+09:00",
+      "forward": {
+        "5": {
+          "status": "pending",
           "completed_sessions": 0,
           "needed_sessions": 5
         },
@@ -8879,5 +8966,5 @@
       }
     }
   ],
-  "updated_at_kst": "2026-12-29T09:15:11.893397+09:00"
+  "updated_at_kst": "2026-12-30T11:51:09.938044+09:00"
 }
