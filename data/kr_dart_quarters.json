@@ -1,16 +1,16 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2026-12-30T05:16:35.952358+09:00",
+  "collected_at_kst": "2026-12-31T04:49:45.840349+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
-  "universe_asof": "2026-12-28",
+  "universe_asof": "2026-12-29",
   "coverage": {
     "in_top200": 200,
     "universe": 200,
     "latest_batch_count": 12,
     "last_successes": 12,
     "last_failures": 0,
-    "api_calls": 32
+    "api_calls": 33
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -1329,7 +1329,7 @@
       "code": "316140",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-23T04:32:59.646139+09:00"
+      "checked_at": "2026-12-31T04:49:45.537104+09:00"
     },
     "010170": {
       "status": "ok",
@@ -2122,7 +2122,7 @@
       "code": "005830",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-23T04:33:26.362461+09:00"
+      "checked_at": "2026-12-31T04:49:30.704104+09:00"
     },
     "327260": {
       "status": "ok",
@@ -4920,28 +4920,29 @@
       "checked_at": "2026-12-01T08:08:23.122437+09:00"
     },
     "089030": {
-      "status": "partial",
+      "status": "ok",
       "code": "089030",
       "name": "테크윙",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
       "receipt": "20261116000236",
+      "receipt_source": "list",
       "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000236",
       "fs_div": "CFS",
       "sales_krw": 87783766445,
       "operating_income_krw": 18144137212,
       "margin_pct": 20.67,
       "revenue_yoy_pct": 110.18,
-      "revenue_qoq_pct": null,
+      "revenue_qoq_pct": 54.61,
       "op_yoy_pct": 155.15,
       "op_yoy_status": "증가",
-      "op_qoq_pct": null,
-      "op_qoq_status": "미확인",
+      "op_qoq_pct": 45.06,
+      "op_qoq_status": "증가",
       "margin_yoy_pp": 3.64,
-      "margin_qoq_pp": null,
+      "margin_qoq_pp": -1.36,
       "yoy_base_available": true,
-      "qoq_base_available": false,
-      "checked_at": "2026-12-12T12:00:04.626508+09:00"
+      "qoq_base_available": true,
+      "checked_at": "2026-12-31T04:48:58.135900+09:00"
     },
     "023160": {
       "status": "ok",
@@ -6493,7 +6494,7 @@
       "code": "493410",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-22T06:15:36.088663+09:00"
+      "checked_at": "2026-12-31T04:49:15.406561+09:00"
     },
     "451760": {
       "status": "ok",
@@ -10610,7 +10611,7 @@
       "code": "358570",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-11T12:00:08.597552+09:00"
+      "checked_at": "2026-12-31T04:48:51.436807+09:00"
     },
     "038680": {
       "status": "ok",
@@ -12434,7 +12435,7 @@
       "code": "088350",
       "period": "2026Q3",
       "filing_date": "2026-11-12",
-      "checked_at": "2026-12-19T02:50:31.076431+09:00"
+      "checked_at": "2026-12-31T04:49:11.555541+09:00"
     },
     "183300": {
       "status": "ok",
@@ -12796,7 +12797,7 @@
       "status": "no_original_filing",
       "name": "인터엑스",
       "code": "480200",
-      "checked_at": "2026-12-23T04:32:18.706759+09:00"
+      "checked_at": "2026-12-31T04:49:45.840289+09:00"
     },
     "493280": {
       "status": "ok",
@@ -13390,6 +13391,131 @@
       "yoy_base_available": true,
       "qoq_base_available": true,
       "checked_at": "2026-12-30T05:15:47.086957+09:00"
+    },
+    "0053F0": {
+      "status": "partial",
+      "code": "0053F0",
+      "name": "티앤이코리아",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116001817",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001817",
+      "fs_div": "CFS",
+      "sales_krw": 10891845738,
+      "operating_income_krw": 1145018452,
+      "margin_pct": 10.51,
+      "revenue_yoy_pct": 35.83,
+      "revenue_qoq_pct": null,
+      "op_yoy_pct": 438.99,
+      "op_yoy_status": "증가",
+      "op_qoq_pct": null,
+      "op_qoq_status": "미확인",
+      "margin_yoy_pp": 7.86,
+      "margin_qoq_pp": null,
+      "yoy_base_available": true,
+      "qoq_base_available": false,
+      "checked_at": "2026-12-31T04:48:17.137702+09:00"
+    },
+    "047400": {
+      "status": "ok",
+      "code": "047400",
+      "name": "유니온머티리얼",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116001718",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001718",
+      "fs_div": "CFS",
+      "sales_krw": 25660714246,
+      "operating_income_krw": -1979311053,
+      "margin_pct": -7.71,
+      "revenue_yoy_pct": 5.97,
+      "revenue_qoq_pct": -4.62,
+      "op_yoy_pct": null,
+      "op_yoy_status": "적자지속",
+      "op_qoq_pct": null,
+      "op_qoq_status": "적자전환",
+      "margin_yoy_pp": -6.67,
+      "margin_qoq_pp": -10.36,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-31T04:48:23.993727+09:00"
+    },
+    "086040": {
+      "status": "ok",
+      "code": "086040",
+      "name": "바이오톡스텍",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116001445",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001445",
+      "fs_div": "CFS",
+      "sales_krw": 16061605913,
+      "operating_income_krw": 578953401,
+      "margin_pct": 3.6,
+      "revenue_yoy_pct": 34.96,
+      "revenue_qoq_pct": 11.05,
+      "op_yoy_pct": null,
+      "op_yoy_status": "흑자전환",
+      "op_qoq_pct": null,
+      "op_qoq_status": "흑자전환",
+      "margin_yoy_pp": 15.06,
+      "margin_qoq_pp": 4.86,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-31T04:48:31.170899+09:00"
+    },
+    "092300": {
+      "status": "ok",
+      "code": "092300",
+      "name": "현우산업",
+      "period": "2026Q3",
+      "filing_date": "2026-11-03",
+      "receipt": "20261103000043",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000043",
+      "fs_div": "CFS",
+      "sales_krw": 88468950951,
+      "operating_income_krw": 6269019547,
+      "margin_pct": 7.09,
+      "revenue_yoy_pct": 37.66,
+      "revenue_qoq_pct": 17.33,
+      "op_yoy_pct": 21.75,
+      "op_yoy_status": "증가",
+      "op_qoq_pct": 45.38,
+      "op_qoq_status": "증가",
+      "margin_yoy_pp": -0.92,
+      "margin_qoq_pp": 1.37,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-31T04:48:38.348191+09:00"
+    },
+    "450080": {
+      "status": "ok",
+      "code": "450080",
+      "name": "에코프로머티",
+      "period": "2026Q3",
+      "filing_date": "2026-11-16",
+      "receipt": "20261116000921",
+      "receipt_source": "list",
+      "dart_link": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116000921",
+      "fs_div": "CFS",
+      "sales_krw": 181148398681,
+      "operating_income_krw": -28970293802,
+      "margin_pct": -15.99,
+      "revenue_yoy_pct": 186.84,
+      "revenue_qoq_pct": 1.32,
+      "op_yoy_pct": null,
+      "op_yoy_status": "적자지속",
+      "op_qoq_pct": null,
+      "op_qoq_status": "적자지속",
+      "margin_yoy_pp": 23.82,
+      "margin_qoq_pp": -10.07,
+      "yoy_base_available": true,
+      "qoq_base_available": true,
+      "checked_at": "2026-12-31T04:48:48.171943+09:00"
     }
   }
 }
