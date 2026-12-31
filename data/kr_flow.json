@@ -1,13 +1,14 @@
 {
-  "collected_at_kst": "2026-12-31T03:28:43.858967+09:00",
+  "date": "2026-12-30",
+  "collected_at_kst": "2026-12-31T11:51:45.750920+09:00",
   "status": "verified",
   "top200": [
     {
       "ticker": "005930",
       "name": "삼성전자",
       "market": "KOSPI",
-      "close": 181100,
-      "traded_krw": 2573935004250,
+      "close": 176100,
+      "traded_krw": 1945185208350,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -15,215 +16,8 @@
       "ticker": "000660",
       "name": "SK하이닉스",
       "market": "KOSPI",
-      "close": 1157000,
-      "traded_krw": 2515640808500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0091L0",
-      "name": "엔키화이트햇",
-      "market": "KOSDAQ",
-      "close": 109500,
-      "traded_krw": 778088972000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "005935",
-      "name": "삼성전자우",
-      "market": "KOSPI",
-      "close": 150600,
-      "traded_krw": 749307711600,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0158J0",
-      "name": "제논",
-      "market": "KOSDAQ",
-      "close": 38600,
-      "traded_krw": 592039681525,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "053800",
-      "name": "안랩",
-      "market": "KOSDAQ",
-      "close": 379500,
-      "traded_krw": 590409886250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "009150",
-      "name": "삼성전기",
-      "market": "KOSPI",
-      "close": 921000,
-      "traded_krw": 427682584000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "006400",
-      "name": "삼성SDI",
-      "market": "KOSPI",
-      "close": 470500,
-      "traded_krw": 402252218500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "009830",
-      "name": "한화솔루션",
-      "market": "KOSPI",
-      "close": 27200,
-      "traded_krw": 350898101650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "480200",
-      "name": "인터엑스",
-      "market": "KOSDAQ",
-      "close": 14950,
-      "traded_krw": 295850724385,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "060720",
-      "name": "KH바텍",
-      "market": "KOSDAQ",
-      "close": 20750,
-      "traded_krw": 264579634120,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "178320",
-      "name": "서진시스템",
-      "market": "KOSDAQ",
-      "close": 35150,
-      "traded_krw": 235817109275,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "273940",
-      "name": "데스틴파워",
-      "market": "KOSDAQ",
-      "close": 10890,
-      "traded_krw": 233698646990,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "064400",
-      "name": "LG씨엔에스",
-      "market": "KOSPI",
-      "close": 102800,
-      "traded_krw": 230940418000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "402340",
-      "name": "SK스퀘어",
-      "market": "KOSPI",
-      "close": 707000,
-      "traded_krw": 206079826500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "005380",
-      "name": "현대차",
-      "market": "KOSPI",
-      "close": 318000,
-      "traded_krw": 197211083500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "356680",
-      "name": "엑스게이트",
-      "market": "KOSDAQ",
-      "close": 27150,
-      "traded_krw": 173924816000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "018260",
-      "name": "삼성에스디에스",
-      "market": "KOSPI",
-      "close": 295500,
-      "traded_krw": 155856541000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0012G0",
-      "name": "다비오",
-      "market": "KOSDAQ",
-      "close": 16470,
-      "traded_krw": 155186665355,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "027360",
-      "name": "아주IB투자",
-      "market": "KOSDAQ",
-      "close": 5170,
-      "traded_krw": 138576493120,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "347700",
-      "name": "스피어",
-      "market": "KOSDAQ",
-      "close": 31250,
-      "traded_krw": 135569965250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "012450",
-      "name": "한화에어로스페이스",
-      "market": "KOSPI",
-      "close": 777000,
-      "traded_krw": 131452915500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "322000",
-      "name": "HD현대에너지솔루션",
-      "market": "KOSPI",
-      "close": 109200,
-      "traded_krw": 130858974900,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "010060",
-      "name": "OCI홀딩스",
-      "market": "KOSPI",
-      "close": 234000,
-      "traded_krw": 124029994450,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "036930",
-      "name": "주성엔지니어링",
-      "market": "KOSDAQ",
-      "close": 140600,
-      "traded_krw": 120049280400,
+      "close": 1124000,
+      "traded_krw": 1733023851000,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -231,467 +25,80 @@
       "ticker": "263860",
       "name": "지니언스",
       "market": "KOSDAQ",
-      "close": 77500,
-      "traded_krw": 111087304600,
+      "close": 91400,
+      "traded_krw": 602510388650,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "272210",
-      "name": "한화시스템",
+      "ticker": "005935",
+      "name": "삼성전자우",
       "market": "KOSPI",
-      "close": 79300,
-      "traded_krw": 109624126400,
+      "close": 146200,
+      "traded_krw": 492253332350,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "196170",
-      "name": "알테오젠",
+      "ticker": "0091L0",
+      "name": "엔키화이트햇",
       "market": "KOSDAQ",
-      "close": 188600,
-      "traded_krw": 107686427950,
+      "close": 115400,
+      "traded_krw": 478402723350,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "012330",
-      "name": "현대모비스",
-      "market": "KOSPI",
-      "close": 463000,
-      "traded_krw": 106296751500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "068270",
-      "name": "셀트리온",
-      "market": "KOSPI",
-      "close": 224500,
-      "traded_krw": 99894748250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "066570",
-      "name": "LG전자",
-      "market": "KOSPI",
-      "close": 170200,
-      "traded_krw": 96574844450,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "298040",
-      "name": "효성중공업",
-      "market": "KOSPI",
-      "close": 2303000,
-      "traded_krw": 92887337500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "034020",
-      "name": "두산에너빌리티",
-      "market": "KOSPI",
-      "close": 55900,
-      "traded_krw": 92183737550,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "028260",
-      "name": "삼성물산",
-      "market": "KOSPI",
-      "close": 310000,
-      "traded_krw": 89785550000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "035420",
-      "name": "NAVER",
-      "market": "KOSPI",
-      "close": 157700,
-      "traded_krw": 83856495750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "203650",
-      "name": "드림시큐리티",
+      "ticker": "053800",
+      "name": "안랩",
       "market": "KOSDAQ",
-      "close": 3725,
-      "traded_krw": 78509845455,
+      "close": 383000,
+      "traded_krw": 472062666000,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "0035S0",
-      "name": "빅웨이브로보틱스",
-      "market": "KOSDAQ",
-      "close": 26800,
-      "traded_krw": 76427723946,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "028050",
-      "name": "삼성E&A",
+      "ticker": "009150",
+      "name": "삼성전기",
       "market": "KOSPI",
-      "close": 71600,
-      "traded_krw": 74142228050,
+      "close": 888000,
+      "traded_krw": 469882107495,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "010120",
-      "name": "LS ELECTRIC",
+      "ticker": "480200",
+      "name": "인터엑스",
+      "market": "KOSDAQ",
+      "close": 18200,
+      "traded_krw": 307526753065,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "273940",
+      "name": "데스틴파워",
+      "market": "KOSDAQ",
+      "close": 12160,
+      "traded_krw": 290793551185,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "064400",
+      "name": "LG씨엔에스",
       "market": "KOSPI",
-      "close": 161600,
-      "traded_krw": 72630720250,
+      "close": 106600,
+      "traded_krw": 222998836300,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "373220",
-      "name": "LG에너지솔루션",
-      "market": "KOSPI",
-      "close": 354500,
-      "traded_krw": 71684821750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "267260",
-      "name": "HD현대일렉트릭",
-      "market": "KOSPI",
-      "close": 578000,
-      "traded_krw": 71136780538,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "158430",
-      "name": "아톤",
+      "ticker": "178320",
+      "name": "서진시스템",
       "market": "KOSDAQ",
-      "close": 8590,
-      "traded_krw": 71066503180,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "100790",
-      "name": "미래에셋벤처투자",
-      "market": "KOSDAQ",
-      "close": 24450,
-      "traded_krw": 69602931625,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "456010",
-      "name": "아이씨티케이",
-      "market": "KOSDAQ",
-      "close": 28000,
-      "traded_krw": 69081520000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "000250",
-      "name": "삼천당제약",
-      "market": "KOSDAQ",
-      "close": 233000,
-      "traded_krw": 69024848300,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "475150",
-      "name": "SK이터닉스",
-      "market": "KOSPI",
-      "close": 37300,
-      "traded_krw": 68613904700,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "229640",
-      "name": "LS에코에너지",
-      "market": "KOSPI",
-      "close": 57200,
-      "traded_krw": 65920014400,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "003670",
-      "name": "포스코퓨처엠",
-      "market": "KOSPI",
-      "close": 179600,
-      "traded_krw": 64665436200,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "000150",
-      "name": "두산",
-      "market": "KOSPI",
-      "close": 687000,
-      "traded_krw": 64197168500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "207940",
-      "name": "삼성바이오로직스",
-      "market": "KOSPI",
-      "close": 1467000,
-      "traded_krw": 62221284000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "486990",
-      "name": "노타",
-      "market": "KOSDAQ",
-      "close": 23700,
-      "traded_krw": 61559734950,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "466100",
-      "name": "클로봇",
-      "market": "KOSDAQ",
-      "close": 28700,
-      "traded_krw": 60953887750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "310210",
-      "name": "보로노이",
-      "market": "KOSDAQ",
-      "close": 234500,
-      "traded_krw": 60674457000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "307950",
-      "name": "현대오토에버",
-      "market": "KOSPI",
-      "close": 482000,
-      "traded_krw": 60420075000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "042510",
-      "name": "라온시큐어",
-      "market": "KOSDAQ",
-      "close": 25950,
-      "traded_krw": 60337965950,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "000270",
-      "name": "기아",
-      "market": "KOSPI",
-      "close": 109100,
-      "traded_krw": 59355752450,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "003490",
-      "name": "대한항공",
-      "market": "KOSPI",
-      "close": 29800,
-      "traded_krw": 59144358125,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "105560",
-      "name": "KB금융",
-      "market": "KOSPI",
-      "close": 144800,
-      "traded_krw": 58601816500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "079550",
-      "name": "LIG디펜스앤에어로스페이스",
-      "market": "KOSPI",
-      "close": 455500,
-      "traded_krw": 58070493500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "140410",
-      "name": "메지온",
-      "market": "KOSDAQ",
-      "close": 81900,
-      "traded_krw": 57698692250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "042700",
-      "name": "한미반도체",
-      "market": "KOSPI",
-      "close": 163900,
-      "traded_krw": 56596875050,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "226950",
-      "name": "올릭스",
-      "market": "KOSDAQ",
-      "close": 116500,
-      "traded_krw": 55548247600,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0015S0",
-      "name": "페스카로",
-      "market": "KOSDAQ",
-      "close": 12910,
-      "traded_krw": 55196795225,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "211270",
-      "name": "AP위성",
-      "market": "KOSDAQ",
-      "close": 14170,
-      "traded_krw": 55173584045,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "277810",
-      "name": "레인보우로보틱스",
-      "market": "KOSDAQ",
-      "close": 539000,
-      "traded_krw": 54861796000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "468530",
-      "name": "프로티나",
-      "market": "KOSDAQ",
-      "close": 108000,
-      "traded_krw": 53651020150,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "034730",
-      "name": "SK",
-      "market": "KOSPI",
-      "close": 526000,
-      "traded_krw": 52694935000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "086520",
-      "name": "에코프로",
-      "market": "KOSDAQ",
-      "close": 73600,
-      "traded_krw": 51231977100,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "471800",
-      "name": "에이엘로봇",
-      "market": "KOSDAQ",
-      "close": 30300,
-      "traded_krw": 50660487225,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "108490",
-      "name": "로보티즈",
-      "market": "KOSDAQ",
-      "close": 288000,
-      "traded_krw": 49140761750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "055550",
-      "name": "신한지주",
-      "market": "KOSPI",
-      "close": 87700,
-      "traded_krw": 48304615500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "039490",
-      "name": "키움증권",
-      "market": "KOSPI",
-      "close": 238500,
-      "traded_krw": 46564422250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "247540",
-      "name": "에코프로비엠",
-      "market": "KOSDAQ",
-      "close": 104400,
-      "traded_krw": 45664568650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "218410",
-      "name": "RFHIC",
-      "market": "KOSDAQ",
-      "close": 91600,
-      "traded_krw": 44379239700,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "329180",
-      "name": "HD현대중공업",
-      "market": "KOSPI",
-      "close": 283000,
-      "traded_krw": 43682163250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "125490",
-      "name": "한라캐스트",
-      "market": "KOSDAQ",
-      "close": 15410,
-      "traded_krw": 43331556525,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "006800",
-      "name": "미래에셋증권",
-      "market": "KOSPI",
-      "close": 27050,
-      "traded_krw": 43201312750,
+      "close": 37950,
+      "traded_krw": 219810239900,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -699,35 +106,161 @@
       "ticker": "054920",
       "name": "한컴위드",
       "market": "KOSDAQ",
-      "close": 6830,
-      "traded_krw": 43021092615,
+      "close": 8470,
+      "traded_krw": 202058544620,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "170920",
-      "name": "엘티씨",
+      "ticker": "0012G0",
+      "name": "다비오",
       "market": "KOSDAQ",
-      "close": 45000,
-      "traded_krw": 42903726900,
+      "close": 17920,
+      "traded_krw": 197503896155,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "353200",
-      "name": "대덕전자",
+      "ticker": "402340",
+      "name": "SK스퀘어",
       "market": "KOSPI",
-      "close": 80600,
-      "traded_krw": 42841997550,
+      "close": 684000,
+      "traded_krw": 195176768500,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "295310",
-      "name": "에이치브이엠",
+      "ticker": "018260",
+      "name": "삼성에스디에스",
+      "market": "KOSPI",
+      "close": 298000,
+      "traded_krw": 193386650750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "207940",
+      "name": "삼성바이오로직스",
+      "market": "KOSPI",
+      "close": 1591000,
+      "traded_krw": 189319706200,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "006400",
+      "name": "삼성SDI",
+      "market": "KOSPI",
+      "close": 473500,
+      "traded_krw": 186495756750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "356680",
+      "name": "엑스게이트",
       "market": "KOSDAQ",
-      "close": 88400,
-      "traded_krw": 42552944550,
+      "close": 26850,
+      "traded_krw": 181665096350,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "068270",
+      "name": "셀트리온",
+      "market": "KOSPI",
+      "close": 232500,
+      "traded_krw": 169791811750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "100790",
+      "name": "미래에셋벤처투자",
+      "market": "KOSDAQ",
+      "close": 26950,
+      "traded_krw": 167813236075,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0015S0",
+      "name": "페스카로",
+      "market": "KOSDAQ",
+      "close": 15710,
+      "traded_krw": 163745069205,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "005380",
+      "name": "현대차",
+      "market": "KOSPI",
+      "close": 317500,
+      "traded_krw": 158520114250,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "028050",
+      "name": "삼성E&A",
+      "market": "KOSPI",
+      "close": 68100,
+      "traded_krw": 141243415950,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "053300",
+      "name": "한국정보인증",
+      "market": "KOSDAQ",
+      "close": 10490,
+      "traded_krw": 124085449150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "035420",
+      "name": "NAVER",
+      "market": "KOSPI",
+      "close": 155100,
+      "traded_krw": 120870736200,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "009830",
+      "name": "한화솔루션",
+      "market": "KOSPI",
+      "close": 27300,
+      "traded_krw": 117747432475,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "203650",
+      "name": "드림시큐리티",
+      "market": "KOSDAQ",
+      "close": 3965,
+      "traded_krw": 116614213187,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "450080",
+      "name": "에코프로머티",
+      "market": "KOSPI",
+      "close": 39850,
+      "traded_krw": 113639807375,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "086520",
+      "name": "에코프로",
+      "market": "KOSDAQ",
+      "close": 79000,
+      "traded_krw": 110999705100,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -735,35 +268,107 @@
       "ticker": "0126Z0",
       "name": "삼성에피스홀딩스",
       "market": "KOSPI",
-      "close": 454000,
-      "traded_krw": 42511412500,
+      "close": 490000,
+      "traded_krw": 110579519750,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "437730",
-      "name": "삼현",
-      "market": "KOSDAQ",
-      "close": 80200,
-      "traded_krw": 42084651450,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "488280",
-      "name": "에스투더블유",
-      "market": "KOSDAQ",
-      "close": 16800,
-      "traded_krw": 42026446910,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "015760",
-      "name": "한국전력",
+      "ticker": "373220",
+      "name": "LG에너지솔루션",
       "market": "KOSPI",
-      "close": 27550,
-      "traded_krw": 41830176175,
+      "close": 367000,
+      "traded_krw": 109015346750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0158J0",
+      "name": "제논",
+      "market": "KOSDAQ",
+      "close": 50100,
+      "traded_krw": 107224137075,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "247540",
+      "name": "에코프로비엠",
+      "market": "KOSDAQ",
+      "close": 114800,
+      "traded_krw": 106232550250,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "000250",
+      "name": "삼천당제약",
+      "market": "KOSDAQ",
+      "close": 261000,
+      "traded_krw": 105222693500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0035S0",
+      "name": "빅웨이브로보틱스",
+      "market": "KOSDAQ",
+      "close": 28900,
+      "traded_krw": 102492026525,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "028260",
+      "name": "삼성물산",
+      "market": "KOSPI",
+      "close": 299000,
+      "traded_krw": 96974503750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "322000",
+      "name": "HD현대에너지솔루션",
+      "market": "KOSPI",
+      "close": 113100,
+      "traded_krw": 91691408800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "012330",
+      "name": "현대모비스",
+      "market": "KOSPI",
+      "close": 462500,
+      "traded_krw": 89422541500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "042510",
+      "name": "라온시큐어",
+      "market": "KOSDAQ",
+      "close": 28050,
+      "traded_krw": 88347438550,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "066570",
+      "name": "LG전자",
+      "market": "KOSPI",
+      "close": 168200,
+      "traded_krw": 86888539950,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "105560",
+      "name": "KB금융",
+      "market": "KOSPI",
+      "close": 142400,
+      "traded_krw": 84112669150,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -771,80 +376,71 @@
       "ticker": "051910",
       "name": "LG화학",
       "market": "KOSPI",
-      "close": 279500,
-      "traded_krw": 41693771000,
+      "close": 288000,
+      "traded_krw": 83713730500,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "354320",
-      "name": "알멕",
+      "ticker": "440110",
+      "name": "파두",
       "market": "KOSDAQ",
-      "close": 68800,
-      "traded_krw": 41428982000,
+      "close": 32950,
+      "traded_krw": 83684610150,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "278470",
-      "name": "에이피알",
-      "market": "KOSPI",
-      "close": 291500,
-      "traded_krw": 40662198000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "032830",
-      "name": "삼성생명",
-      "market": "KOSPI",
-      "close": 274500,
-      "traded_krw": 40380885250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "011070",
-      "name": "LG이노텍",
-      "market": "KOSPI",
-      "close": 358500,
-      "traded_krw": 40026224750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "010140",
-      "name": "삼성중공업",
-      "market": "KOSPI",
-      "close": 15870,
-      "traded_krw": 39964365015,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "010170",
-      "name": "대한광통신",
+      "ticker": "196170",
+      "name": "알테오젠",
       "market": "KOSDAQ",
-      "close": 13830,
-      "traded_krw": 39857574410,
+      "close": 190200,
+      "traded_krw": 82843762200,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "086790",
-      "name": "하나금융지주",
+      "ticker": "034020",
+      "name": "두산에너빌리티",
       "market": "KOSPI",
-      "close": 115100,
-      "traded_krw": 39336364300,
+      "close": 55800,
+      "traded_krw": 81811573200,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "038290",
-      "name": "마크로젠",
+      "ticker": "277810",
+      "name": "레인보우로보틱스",
       "market": "KOSDAQ",
-      "close": 27100,
-      "traded_krw": 38418971900,
+      "close": 555000,
+      "traded_krw": 80854488500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "272210",
+      "name": "한화시스템",
+      "market": "KOSPI",
+      "close": 81300,
+      "traded_krw": 80412502800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "347700",
+      "name": "스피어",
+      "market": "KOSDAQ",
+      "close": 31550,
+      "traded_krw": 73395325650,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "003670",
+      "name": "포스코퓨처엠",
+      "market": "KOSPI",
+      "close": 185800,
+      "traded_krw": 72693089450,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -852,107 +448,161 @@
       "ticker": "005490",
       "name": "POSCO홀딩스",
       "market": "KOSPI",
-      "close": 282500,
-      "traded_krw": 38088571000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "010130",
-      "name": "고려아연",
-      "market": "KOSPI",
-      "close": 952000,
-      "traded_krw": 37538365000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "000720",
-      "name": "현대건설",
-      "market": "KOSPI",
-      "close": 93300,
-      "traded_krw": 37259159150,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "457190",
-      "name": "이수스페셜티케미컬",
-      "market": "KOSPI",
-      "close": 90500,
-      "traded_krw": 36225840000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "039030",
-      "name": "이오테크닉스",
-      "market": "KOSDAQ",
       "close": 292500,
-      "traded_krw": 35640867000,
+      "traded_krw": 71898220500,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "095610",
-      "name": "테스",
+      "ticker": "000150",
+      "name": "두산",
+      "market": "KOSPI",
+      "close": 673000,
+      "traded_krw": 69603460000,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "108490",
+      "name": "로보티즈",
       "market": "KOSDAQ",
-      "close": 103700,
-      "traded_krw": 35511901100,
+      "close": 288500,
+      "traded_krw": 68722614750,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "047810",
-      "name": "한국항공우주",
-      "market": "KOSPI",
-      "close": 113500,
-      "traded_krw": 35393536200,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "003230",
-      "name": "삼양식품",
-      "market": "KOSPI",
-      "close": 1118000,
-      "traded_krw": 35379437000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "327260",
-      "name": "RF머트리얼즈",
+      "ticker": "036930",
+      "name": "주성엔지니어링",
       "market": "KOSDAQ",
-      "close": 40150,
-      "traded_krw": 35302769250,
+      "close": 142000,
+      "traded_krw": 68422318300,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "096770",
-      "name": "SK이노베이션",
+      "ticker": "012450",
+      "name": "한화에어로스페이스",
       "market": "KOSPI",
-      "close": 97000,
-      "traded_krw": 35295969450,
+      "close": 752000,
+      "traded_krw": 68337723500,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "042660",
-      "name": "한화오션",
-      "market": "KOSPI",
-      "close": 52600,
-      "traded_krw": 35234673650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "030530",
-      "name": "원익홀딩스",
+      "ticker": "060720",
+      "name": "KH바텍",
       "market": "KOSDAQ",
-      "close": 29650,
-      "traded_krw": 35023479350,
+      "close": 20950,
+      "traded_krw": 66243354800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "003490",
+      "name": "대한항공",
+      "market": "KOSPI",
+      "close": 29700,
+      "traded_krw": 66183791325,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "278470",
+      "name": "에이피알",
+      "market": "KOSPI",
+      "close": 303000,
+      "traded_krw": 62569523500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "032830",
+      "name": "삼성생명",
+      "market": "KOSPI",
+      "close": 270000,
+      "traded_krw": 60278596500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "353200",
+      "name": "대덕전자",
+      "market": "KOSPI",
+      "close": 77800,
+      "traded_krw": 60236132150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "352820",
+      "name": "하이브",
+      "market": "KOSPI",
+      "close": 191700,
+      "traded_krw": 59781544700,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "027360",
+      "name": "아주IB투자",
+      "market": "KOSDAQ",
+      "close": 5270,
+      "traded_krw": 57886142100,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "034730",
+      "name": "SK",
+      "market": "KOSPI",
+      "close": 520000,
+      "traded_krw": 57326285500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "271160",
+      "name": "하나에어로",
+      "market": "KOSDAQ",
+      "close": 7800,
+      "traded_krw": 55947717430,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "298040",
+      "name": "효성중공업",
+      "market": "KOSPI",
+      "close": 2231000,
+      "traded_krw": 54749495000,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "010060",
+      "name": "OCI홀딩스",
+      "market": "KOSPI",
+      "close": 233500,
+      "traded_krw": 54466343500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "079550",
+      "name": "LIG디펜스앤에어로스페이스",
+      "market": "KOSPI",
+      "close": 455000,
+      "traded_krw": 54152422750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "010120",
+      "name": "LS ELECTRIC",
+      "market": "KOSPI",
+      "close": 156600,
+      "traded_krw": 53636942300,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -960,35 +610,251 @@
       "ticker": "078600",
       "name": "대주전자재료",
       "market": "KOSDAQ",
-      "close": 115000,
-      "traded_krw": 34837777800,
+      "close": 121200,
+      "traded_krw": 53364993250,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "128940",
-      "name": "한미약품",
+      "ticker": "047050",
+      "name": "포스코인터내셔널",
       "market": "KOSPI",
-      "close": 440000,
-      "traded_krw": 34398586500,
+      "close": 58000,
+      "traded_krw": 51057814850,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "032620",
-      "name": "GC메디아이",
-      "market": "KOSDAQ",
-      "close": 4650,
-      "traded_krw": 33936759224,
+      "ticker": "267260",
+      "name": "HD현대일렉트릭",
+      "market": "KOSPI",
+      "close": 575000,
+      "traded_krw": 50024909000,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "092870",
-      "name": "엑시콘",
+      "ticker": "471800",
+      "name": "에이엘로봇",
       "market": "KOSDAQ",
-      "close": 70000,
-      "traded_krw": 33886503350,
+      "close": 30950,
+      "traded_krw": 49721765075,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "456010",
+      "name": "아이씨티케이",
+      "market": "KOSDAQ",
+      "close": 28400,
+      "traded_krw": 48928100525,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "307950",
+      "name": "현대오토에버",
+      "market": "KOSPI",
+      "close": 479000,
+      "traded_krw": 48797538750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "055550",
+      "name": "신한지주",
+      "market": "KOSPI",
+      "close": 86500,
+      "traded_krw": 48441833550,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "035720",
+      "name": "카카오",
+      "market": "KOSPI",
+      "close": 31600,
+      "traded_krw": 48006222300,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "158430",
+      "name": "아톤",
+      "market": "KOSDAQ",
+      "close": 8870,
+      "traded_krw": 47631741420,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "486990",
+      "name": "노타",
+      "market": "KOSDAQ",
+      "close": 23550,
+      "traded_krw": 47249684425,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "000270",
+      "name": "기아",
+      "market": "KOSPI",
+      "close": 108700,
+      "traded_krw": 46674088800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "039490",
+      "name": "키움증권",
+      "market": "KOSPI",
+      "close": 224000,
+      "traded_krw": 45892439750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "329180",
+      "name": "HD현대중공업",
+      "market": "KOSPI",
+      "close": 281000,
+      "traded_krw": 45839691750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "328130",
+      "name": "루닛",
+      "market": "KOSDAQ",
+      "close": 16160,
+      "traded_krw": 42707572935,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "035900",
+      "name": "JYP Ent.",
+      "market": "KOSDAQ",
+      "close": 53300,
+      "traded_krw": 42225179850,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "011200",
+      "name": "HMM",
+      "market": "KOSPI",
+      "close": 24700,
+      "traded_krw": 42084528800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "114190",
+      "name": "강원에너지",
+      "market": "KOSDAQ",
+      "close": 10490,
+      "traded_krw": 41930881210,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "058970",
+      "name": "엠로",
+      "market": "KOSDAQ",
+      "close": 21200,
+      "traded_krw": 41040787880,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "493410",
+      "name": "넥스아이",
+      "market": "KOSDAQ",
+      "close": 6480,
+      "traded_krw": 40735883895,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "222800",
+      "name": "심텍",
+      "market": "KOSDAQ",
+      "close": 98900,
+      "traded_krw": 40524052600,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "086790",
+      "name": "하나금융지주",
+      "market": "KOSPI",
+      "close": 113800,
+      "traded_krw": 40415268700,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "090460",
+      "name": "비에이치",
+      "market": "KOSPI",
+      "close": 21350,
+      "traded_krw": 39094663720,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "316140",
+      "name": "우리금융지주",
+      "market": "KOSPI",
+      "close": 30000,
+      "traded_krw": 38334881650,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "006340",
+      "name": "대원전선",
+      "market": "KOSPI",
+      "close": 11820,
+      "traded_krw": 37128562390,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "476830",
+      "name": "알지노믹스",
+      "market": "KOSDAQ",
+      "close": 37600,
+      "traded_krw": 37037232075,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "087010",
+      "name": "펩트론",
+      "market": "KOSDAQ",
+      "close": 114600,
+      "traded_krw": 36818393400,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "310210",
+      "name": "보로노이",
+      "market": "KOSDAQ",
+      "close": 226000,
+      "traded_krw": 36799943750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "095610",
+      "name": "테스",
+      "market": "KOSDAQ",
+      "close": 103500,
+      "traded_krw": 36230307700,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -997,97 +863,7 @@
       "name": "에스피지",
       "market": "KOSDAQ",
       "close": 111700,
-      "traded_krw": 33845059250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "316140",
-      "name": "우리금융지주",
-      "market": "KOSPI",
-      "close": 30550,
-      "traded_krw": 33526764925,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "000810",
-      "name": "삼성화재",
-      "market": "KOSPI",
-      "close": 602000,
-      "traded_krw": 33082181500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "340450",
-      "name": "지씨지놈",
-      "market": "KOSDAQ",
-      "close": 13570,
-      "traded_krw": 32776100195,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "448900",
-      "name": "한국피아이엠",
-      "market": "KOSDAQ",
-      "close": 89900,
-      "traded_krw": 32737099500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "087010",
-      "name": "펩트론",
-      "market": "KOSDAQ",
-      "close": 113700,
-      "traded_krw": 31364156600,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "053300",
-      "name": "한국정보인증",
-      "market": "KOSDAQ",
-      "close": 9890,
-      "traded_krw": 31231779925,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "035720",
-      "name": "카카오",
-      "market": "KOSPI",
-      "close": 31350,
-      "traded_krw": 31124067425,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "136540",
-      "name": "윈스테크넷",
-      "market": "KOSDAQ",
-      "close": 21900,
-      "traded_krw": 31023630750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "222800",
-      "name": "심텍",
-      "market": "KOSDAQ",
-      "close": 100400,
-      "traded_krw": 30759358350,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "092300",
-      "name": "현우산업",
-      "market": "KOSDAQ",
-      "close": 3715,
-      "traded_krw": 30523342890,
+      "traded_krw": 33895567500,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -1096,610 +872,70 @@
       "name": "SK텔레콤",
       "market": "KOSPI",
       "close": 74500,
-      "traded_krw": 29724776150,
+      "traded_krw": 33824422900,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "064350",
-      "name": "현대로템",
+      "ticker": "226950",
+      "name": "올릭스",
+      "market": "KOSDAQ",
+      "close": 115900,
+      "traded_krw": 33568365550,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "229640",
+      "name": "LS에코에너지",
       "market": "KOSPI",
-      "close": 75500,
-      "traded_krw": 29498401100,
+      "close": 58500,
+      "traded_krw": 33292283300,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "138040",
-      "name": "메리츠금융지주",
+      "ticker": "000810",
+      "name": "삼성화재",
       "market": "KOSPI",
-      "close": 138700,
-      "traded_krw": 29031919300,
+      "close": 604000,
+      "traded_krw": 33196111500,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "950200",
-      "name": "소마젠",
+      "ticker": "340450",
+      "name": "지씨지놈",
       "market": "KOSDAQ",
-      "close": 6730,
-      "traded_krw": 28484658640,
+      "close": 14910,
+      "traded_krw": 32995204400,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "347850",
-      "name": "디앤디파마텍",
-      "market": "KOSDAQ",
-      "close": 37400,
-      "traded_krw": 28473349100,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "493410",
-      "name": "넥스아이",
-      "market": "KOSDAQ",
-      "close": 6300,
-      "traded_krw": 28284258835,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "031980",
-      "name": "피에스케이홀딩스",
-      "market": "KOSDAQ",
-      "close": 152500,
-      "traded_krw": 28225441850,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "001450",
-      "name": "현대해상",
+      "ticker": "475150",
+      "name": "SK이터닉스",
       "market": "KOSPI",
-      "close": 44450,
-      "traded_krw": 27344762925,
+      "close": 38100,
+      "traded_krw": 32884076025,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "007660",
-      "name": "이수페타시스",
+      "ticker": "042700",
+      "name": "한미반도체",
       "market": "KOSPI",
-      "close": 74400,
-      "traded_krw": 27135796450,
+      "close": 162000,
+      "traded_krw": 32856978900,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "064550",
-      "name": "바이오니아",
+      "ticker": "437730",
+      "name": "삼현",
       "market": "KOSDAQ",
-      "close": 9530,
-      "traded_krw": 27068956130,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0039P0",
-      "name": "매드업",
-      "market": "KOSDAQ",
-      "close": 15050,
-      "traded_krw": 26296674520,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "066970",
-      "name": "엘앤에프",
-      "market": "KOSPI",
-      "close": 73800,
-      "traded_krw": 26146643900,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "047040",
-      "name": "대우건설",
-      "market": "KOSPI",
-      "close": 11970,
-      "traded_krw": 25992152855,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "088350",
-      "name": "한화생명",
-      "market": "KOSPI",
-      "close": 4170,
-      "traded_krw": 25927252400,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "024060",
-      "name": "흥구석유",
-      "market": "KOSDAQ",
-      "close": 10150,
-      "traded_krw": 25566949025,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "240810",
-      "name": "원익IPS",
-      "market": "KOSDAQ",
-      "close": 69800,
-      "traded_krw": 24813030150,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "001440",
-      "name": "대한전선",
-      "market": "KOSPI",
-      "close": 21250,
-      "traded_krw": 24741743175,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "112610",
-      "name": "씨에스윈드",
-      "market": "KOSPI",
-      "close": 47550,
-      "traded_krw": 24675205975,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "047050",
-      "name": "포스코인터내셔널",
-      "market": "KOSPI",
-      "close": 54900,
-      "traded_krw": 24433226150,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "475400",
-      "name": "씨메스로보틱스",
-      "market": "KOSDAQ",
-      "close": 28150,
-      "traded_krw": 24308924325,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "376900",
-      "name": "로킷헬스케어",
-      "market": "KOSDAQ",
-      "close": 26350,
-      "traded_krw": 24291016600,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "086280",
-      "name": "현대글로비스",
-      "market": "KOSPI",
-      "close": 226500,
-      "traded_krw": 24264718000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "006340",
-      "name": "대원전선",
-      "market": "KOSPI",
-      "close": 11490,
-      "traded_krw": 24112714465,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "403870",
-      "name": "HPSP",
-      "market": "KOSDAQ",
-      "close": 41050,
-      "traded_krw": 23754416275,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "490470",
-      "name": "세미파이브",
-      "market": "KOSDAQ",
-      "close": 16400,
-      "traded_krw": 23517533725,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "328130",
-      "name": "루닛",
-      "market": "KOSDAQ",
-      "close": 15300,
-      "traded_krw": 23457525645,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "003550",
-      "name": "LG",
-      "market": "KOSPI",
-      "close": 105100,
-      "traded_krw": 23371210550,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "150900",
-      "name": "파수AI",
-      "market": "KOSDAQ",
-      "close": 12170,
-      "traded_krw": 23311439835,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "002990",
-      "name": "금호건설",
-      "market": "KOSPI",
-      "close": 11120,
-      "traded_krw": 23194468945,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "033780",
-      "name": "KT&G",
-      "market": "KOSPI",
-      "close": 159800,
-      "traded_krw": 23065502050,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "494120",
-      "name": "큐리오시스",
-      "market": "KOSDAQ",
-      "close": 29850,
-      "traded_krw": 22733495900,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "456160",
-      "name": "지투지바이오",
-      "market": "KOSDAQ",
-      "close": 48450,
-      "traded_krw": 22648327125,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "009540",
-      "name": "HD한국조선해양",
-      "market": "KOSPI",
-      "close": 273000,
-      "traded_krw": 22275136000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "271160",
-      "name": "하나에어로",
-      "market": "KOSDAQ",
-      "close": 7630,
-      "traded_krw": 22119716550,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "298380",
-      "name": "에이비엘바이오",
-      "market": "KOSDAQ",
-      "close": 53000,
-      "traded_krw": 22029201400,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "062040",
-      "name": "산일전기",
-      "market": "KOSPI",
-      "close": 142500,
-      "traded_krw": 21863148750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "089030",
-      "name": "테크윙",
-      "market": "KOSDAQ",
-      "close": 31800,
-      "traded_krw": 21734703100,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "491000",
-      "name": "리브스메드",
-      "market": "KOSDAQ",
-      "close": 26800,
-      "traded_krw": 21413491950,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "443670",
-      "name": "에스피소프트",
-      "market": "KOSDAQ",
-      "close": 6210,
-      "traded_krw": 21377409925,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "356860",
-      "name": "티엘비",
-      "market": "KOSDAQ",
-      "close": 45300,
-      "traded_krw": 21220586500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "088980",
-      "name": "맥쿼리인프라",
-      "market": "KOSPI",
-      "close": 9250,
-      "traded_krw": 21196286420,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "174900",
-      "name": "앱클론",
-      "market": "KOSDAQ",
-      "close": 25100,
-      "traded_krw": 21115632925,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "358570",
-      "name": "지아이이노베이션",
-      "market": "KOSDAQ",
-      "close": 11400,
-      "traded_krw": 21095850335,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0159M0",
-      "name": "엠디에스코리아",
-      "market": "KOSDAQ",
-      "close": 11380,
-      "traded_krw": 20798707080,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "282720",
-      "name": "금양그린파워",
-      "market": "KOSDAQ",
-      "close": 9460,
-      "traded_krw": 20590083175,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "0053F0",
-      "name": "티앤이코리아",
-      "market": "KOSDAQ",
-      "close": 26000,
-      "traded_krw": 20530743650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "005830",
-      "name": "DB손해보험",
-      "market": "KOSPI",
-      "close": 178200,
-      "traded_krw": 20397151050,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "067920",
-      "name": "이글루",
-      "market": "KOSDAQ",
-      "close": 15230,
-      "traded_krw": 20315207470,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "281820",
-      "name": "케이씨텍",
-      "market": "KOSPI",
-      "close": 104400,
-      "traded_krw": 20283221500,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "086040",
-      "name": "바이오톡스텍",
-      "market": "KOSDAQ",
-      "close": 4620,
-      "traded_krw": 20136760025,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "259960",
-      "name": "크래프톤",
-      "market": "KOSPI",
-      "close": 206500,
-      "traded_krw": 19869814650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "071050",
-      "name": "한국금융지주",
-      "market": "KOSPI",
-      "close": 152900,
-      "traded_krw": 19625596350,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "352820",
-      "name": "하이브",
-      "market": "KOSPI",
-      "close": 176100,
-      "traded_krw": 19475583900,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "204320",
-      "name": "HL만도",
-      "market": "KOSPI",
-      "close": 47400,
-      "traded_krw": 19067279425,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "036540",
-      "name": "SFA반도체",
-      "market": "KOSDAQ",
-      "close": 9550,
-      "traded_krw": 18853275480,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "445680",
-      "name": "큐리옥스바이오시스템즈",
-      "market": "KOSDAQ",
-      "close": 71100,
-      "traded_krw": 18755457400,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "016360",
-      "name": "삼성증권",
-      "market": "KOSPI",
-      "close": 80300,
-      "traded_krw": 18566771750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "454910",
-      "name": "두산로보틱스",
-      "market": "KOSPI",
-      "close": 59600,
-      "traded_krw": 18489858600,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "006360",
-      "name": "GS건설",
-      "market": "KOSPI",
-      "close": 32050,
-      "traded_krw": 18387392750,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "006260",
-      "name": "LS",
-      "market": "KOSPI",
-      "close": 236500,
-      "traded_krw": 18217407250,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "050890",
-      "name": "쏠리드",
-      "market": "KOSDAQ",
-      "close": 11110,
-      "traded_krw": 17948188355,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "047400",
-      "name": "유니온머티리얼",
-      "market": "KOSPI",
-      "close": 4815,
-      "traded_krw": 17577534492,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "450080",
-      "name": "에코프로머티",
-      "market": "KOSPI",
-      "close": 33650,
-      "traded_krw": 17573470350,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "267250",
-      "name": "HD현대",
-      "market": "KOSPI",
-      "close": 157200,
-      "traded_krw": 17353627000,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "121600",
-      "name": "나노신소재",
-      "market": "KOSDAQ",
-      "close": 91000,
-      "traded_krw": 17305005650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "080220",
-      "name": "제주반도체",
-      "market": "KOSDAQ",
-      "close": 49750,
-      "traded_krw": 16699357650,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "138080",
-      "name": "오이솔루션",
-      "market": "KOSDAQ",
-      "close": 30500,
-      "traded_krw": 16626973050,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "030200",
-      "name": "KT",
-      "market": "KOSPI",
-      "close": 47650,
-      "traded_krw": 16615713475,
+      "close": 79000,
+      "traded_krw": 32655748550,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -1707,8 +943,611 @@
       "ticker": "192820",
       "name": "코스맥스",
       "market": "KOSPI",
-      "close": 330500,
-      "traded_krw": 16337863500,
+      "close": 330000,
+      "traded_krw": 32501003000,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "011070",
+      "name": "LG이노텍",
+      "market": "KOSPI",
+      "close": 355500,
+      "traded_krw": 32300220500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "347850",
+      "name": "디앤디파마텍",
+      "market": "KOSDAQ",
+      "close": 38300,
+      "traded_krw": 32031510375,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "052400",
+      "name": "코나아이",
+      "market": "KOSDAQ",
+      "close": 34100,
+      "traded_krw": 31928982650,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "096770",
+      "name": "SK이노베이션",
+      "market": "KOSPI",
+      "close": 99700,
+      "traded_krw": 31751319650,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0159M0",
+      "name": "엠디에스코리아",
+      "market": "KOSDAQ",
+      "close": 11660,
+      "traded_krw": 31495002375,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "445680",
+      "name": "큐리옥스바이오시스템즈",
+      "market": "KOSDAQ",
+      "close": 78000,
+      "traded_krw": 31273578900,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "468530",
+      "name": "프로티나",
+      "market": "KOSDAQ",
+      "close": 110400,
+      "traded_krw": 31250448150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "007660",
+      "name": "이수페타시스",
+      "market": "KOSPI",
+      "close": 73400,
+      "traded_krw": 30648782400,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "006800",
+      "name": "미래에셋증권",
+      "market": "KOSPI",
+      "close": 27350,
+      "traded_krw": 30400235925,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "281820",
+      "name": "케이씨텍",
+      "market": "KOSPI",
+      "close": 103300,
+      "traded_krw": 29829018650,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "121600",
+      "name": "나노신소재",
+      "market": "KOSDAQ",
+      "close": 97000,
+      "traded_krw": 29597106100,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "095500",
+      "name": "미래나노텍",
+      "market": "KOSDAQ",
+      "close": 7160,
+      "traded_krw": 29461877605,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "138040",
+      "name": "메리츠금융지주",
+      "market": "KOSPI",
+      "close": 138400,
+      "traded_krw": 29307906950,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0161M0",
+      "name": "네오사피엔스",
+      "market": "KOSDAQ",
+      "close": 7480,
+      "traded_krw": 29098928735,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "030530",
+      "name": "원익홀딩스",
+      "market": "KOSDAQ",
+      "close": 29600,
+      "traded_krw": 28983412000,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "448900",
+      "name": "한국피아이엠",
+      "market": "KOSDAQ",
+      "close": 32300,
+      "traded_krw": 28718025300,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "010170",
+      "name": "대한광통신",
+      "market": "KOSDAQ",
+      "close": 13600,
+      "traded_krw": 28379009680,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "181710",
+      "name": "NHN",
+      "market": "KOSPI",
+      "close": 84500,
+      "traded_krw": 28049569150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "170920",
+      "name": "엘티씨",
+      "market": "KOSDAQ",
+      "close": 40000,
+      "traded_krw": 27577277875,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "950200",
+      "name": "소마젠",
+      "market": "KOSDAQ",
+      "close": 8740,
+      "traded_krw": 27319834820,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "466100",
+      "name": "클로봇",
+      "market": "KOSDAQ",
+      "close": 28800,
+      "traded_krw": 27148522850,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "067920",
+      "name": "이글루",
+      "market": "KOSDAQ",
+      "close": 15620,
+      "traded_krw": 27132905500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "000720",
+      "name": "현대건설",
+      "market": "KOSPI",
+      "close": 90800,
+      "traded_krw": 26885062500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "218410",
+      "name": "RFHIC",
+      "market": "KOSDAQ",
+      "close": 92400,
+      "traded_krw": 26805545450,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "001440",
+      "name": "대한전선",
+      "market": "KOSPI",
+      "close": 21500,
+      "traded_krw": 26247844200,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "136540",
+      "name": "윈스테크넷",
+      "market": "KOSDAQ",
+      "close": 22250,
+      "traded_krw": 25925529450,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "150900",
+      "name": "파수AI",
+      "market": "KOSDAQ",
+      "close": 13400,
+      "traded_krw": 25813072075,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "086280",
+      "name": "현대글로비스",
+      "market": "KOSPI",
+      "close": 228500,
+      "traded_krw": 25760301500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "298380",
+      "name": "에이비엘바이오",
+      "market": "KOSDAQ",
+      "close": 54100,
+      "traded_krw": 25504487700,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "010140",
+      "name": "삼성중공업",
+      "market": "KOSPI",
+      "close": 15910,
+      "traded_krw": 25362790580,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "053030",
+      "name": "바이넥스",
+      "market": "KOSDAQ",
+      "close": 11490,
+      "traded_krw": 25295141025,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "002990",
+      "name": "금호건설",
+      "market": "KOSPI",
+      "close": 11660,
+      "traded_krw": 24966666755,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "039030",
+      "name": "이오테크닉스",
+      "market": "KOSDAQ",
+      "close": 294500,
+      "traded_krw": 24899270750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0088M0",
+      "name": "메쥬",
+      "market": "KOSDAQ",
+      "close": 19840,
+      "traded_krw": 24836424670,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "042660",
+      "name": "한화오션",
+      "market": "KOSPI",
+      "close": 52900,
+      "traded_krw": 24816776800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "031980",
+      "name": "피에스케이홀딩스",
+      "market": "KOSDAQ",
+      "close": 152300,
+      "traded_krw": 24056623900,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0147B0",
+      "name": "래블업",
+      "market": "KOSDAQ",
+      "close": 23100,
+      "traded_krw": 23804743405,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "211270",
+      "name": "AP위성",
+      "market": "KOSDAQ",
+      "close": 14260,
+      "traded_krw": 23746594940,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "456160",
+      "name": "지투지바이오",
+      "market": "KOSDAQ",
+      "close": 48550,
+      "traded_krw": 23727429375,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "403870",
+      "name": "HPSP",
+      "market": "KOSDAQ",
+      "close": 41700,
+      "traded_krw": 23709271250,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "108860",
+      "name": "셀바스AI",
+      "market": "KOSDAQ",
+      "close": 9410,
+      "traded_krw": 23578072020,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "323280",
+      "name": "태성",
+      "market": "KOSDAQ",
+      "close": 51900,
+      "traded_krw": 23555099700,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "128940",
+      "name": "한미약품",
+      "market": "KOSPI",
+      "close": 451500,
+      "traded_krw": 23199420500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "354320",
+      "name": "알멕",
+      "market": "KOSDAQ",
+      "close": 71000,
+      "traded_krw": 23038478500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "261780",
+      "name": "아리바이오랩",
+      "market": "KOSDAQ",
+      "close": 4810,
+      "traded_krw": 22908126488,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "036540",
+      "name": "SFA반도체",
+      "market": "KOSDAQ",
+      "close": 9320,
+      "traded_krw": 22837067850,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "066970",
+      "name": "엘앤에프",
+      "market": "KOSPI",
+      "close": 75200,
+      "traded_krw": 22802979750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "125490",
+      "name": "한라캐스트",
+      "market": "KOSDAQ",
+      "close": 15400,
+      "traded_krw": 22764233840,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "356860",
+      "name": "티엘비",
+      "market": "KOSDAQ",
+      "close": 45350,
+      "traded_krw": 22535018250,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "140410",
+      "name": "메지온",
+      "market": "KOSDAQ",
+      "close": 80200,
+      "traded_krw": 22463907950,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "009540",
+      "name": "HD한국조선해양",
+      "market": "KOSPI",
+      "close": 273500,
+      "traded_krw": 22318323750,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "141080",
+      "name": "리가켐바이오",
+      "market": "KOSDAQ",
+      "close": 71200,
+      "traded_krw": 22237952550,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "047810",
+      "name": "한국항공우주",
+      "market": "KOSPI",
+      "close": 111300,
+      "traded_krw": 21965176200,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0039P0",
+      "name": "매드업",
+      "market": "KOSDAQ",
+      "close": 15370,
+      "traded_krw": 21880649085,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "411080",
+      "name": "샌즈랩",
+      "market": "KOSDAQ",
+      "close": 8440,
+      "traded_krw": 21854791535,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "240810",
+      "name": "원익IPS",
+      "market": "KOSDAQ",
+      "close": 69400,
+      "traded_krw": 21700299500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "208370",
+      "name": "셀바스헬스케어",
+      "market": "KOSDAQ",
+      "close": 2675,
+      "traded_krw": 21497739150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "032190",
+      "name": "다우데이타",
+      "market": "KOSDAQ",
+      "close": 24200,
+      "traded_krw": 21351396725,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "028670",
+      "name": "팬오션",
+      "market": "KOSPI",
+      "close": 5870,
+      "traded_krw": 21281269865,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "170790",
+      "name": "파이오링크",
+      "market": "KOSDAQ",
+      "close": 25600,
+      "traded_krw": 21159836250,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "071050",
+      "name": "한국금융지주",
+      "market": "KOSPI",
+      "close": 154100,
+      "traded_krw": 20965093600,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "047040",
+      "name": "대우건설",
+      "market": "KOSPI",
+      "close": 11720,
+      "traded_krw": 20892670690,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "488280",
+      "name": "에스투더블유",
+      "market": "KOSDAQ",
+      "close": 17080,
+      "traded_krw": 20860621430,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "033780",
+      "name": "KT&G",
+      "market": "KOSPI",
+      "close": 160500,
+      "traded_krw": 20603967700,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "443670",
+      "name": "에스피소프트",
+      "market": "KOSDAQ",
+      "close": 6540,
+      "traded_krw": 20496656085,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "050890",
+      "name": "쏠리드",
+      "market": "KOSDAQ",
+      "close": 11190,
+      "traded_krw": 19886068920,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "003550",
+      "name": "LG",
+      "market": "KOSPI",
+      "close": 105600,
+      "traded_krw": 19853565100,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -1716,62 +1555,44 @@
       "ticker": "078930",
       "name": "GS",
       "market": "KOSPI",
-      "close": 72700,
-      "traded_krw": 16147539350,
+      "close": 70900,
+      "traded_krw": 19477581750,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "440110",
-      "name": "파두",
+      "ticker": "237690",
+      "name": "에스티팜",
       "market": "KOSDAQ",
-      "close": 34200,
-      "traded_krw": 16104033150,
+      "close": 93200,
+      "traded_krw": 19226260100,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "090460",
-      "name": "비에이치",
+      "ticker": "377300",
+      "name": "카카오페이",
       "market": "KOSPI",
-      "close": 20100,
-      "traded_krw": 15979687755,
+      "close": 33600,
+      "traded_krw": 19073349725,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "498150",
-      "name": "엠비디",
+      "ticker": "454910",
+      "name": "두산로보틱스",
+      "market": "KOSPI",
+      "close": 60400,
+      "traded_krw": 18942187050,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "491000",
+      "name": "리브스메드",
       "market": "KOSDAQ",
-      "close": 9500,
-      "traded_krw": 15787811830,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "004560",
-      "name": "현대비앤지스틸",
-      "market": "KOSPI",
-      "close": 13680,
-      "traded_krw": 15731128690,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "090430",
-      "name": "아모레퍼시픽",
-      "market": "KOSPI",
-      "close": 132600,
-      "traded_krw": 15722339950,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "267270",
-      "name": "HD건설기계",
-      "market": "KOSPI",
-      "close": 89300,
-      "traded_krw": 15488846650,
+      "close": 27750,
+      "traded_krw": 18910775275,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
@@ -1779,1853 +1600,2029 @@
       "ticker": "009420",
       "name": "한올바이오파마",
       "market": "KOSPI",
-      "close": 62200,
-      "traded_krw": 15229906650,
+      "close": 62500,
+      "traded_krw": 18605497700,
       "foreign_net_krw": null,
       "institution_net_krw": null
     },
     {
-      "ticker": "180640",
-      "name": "한진칼",
-      "market": "KOSPI",
-      "close": 167700,
-      "traded_krw": 14982382700,
-      "foreign_net_krw": null,
-      "institution_net_krw": null
-    },
-    {
-      "ticker": "067310",
-      "name": "하나마이크론",
+      "ticker": "295310",
+      "name": "에이치브이엠",
       "market": "KOSDAQ",
-      "close": 22850,
-      "traded_krw": 14978263200,
+      "close": 90700,
+      "traded_krw": 18530580150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "058470",
+      "name": "리노공업",
+      "market": "KOSDAQ",
+      "close": 53600,
+      "traded_krw": 18445010050,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "016360",
+      "name": "삼성증권",
+      "market": "KOSPI",
+      "close": 79200,
+      "traded_krw": 18311908500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "003230",
+      "name": "삼양식품",
+      "market": "KOSPI",
+      "close": 1110000,
+      "traded_krw": 18248937000,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "064350",
+      "name": "현대로템",
+      "market": "KOSPI",
+      "close": 74100,
+      "traded_krw": 18153477450,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "457190",
+      "name": "이수스페셜티케미컬",
+      "market": "KOSPI",
+      "close": 91300,
+      "traded_krw": 18145669250,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "290550",
+      "name": "디케이티",
+      "market": "KOSDAQ",
+      "close": 31200,
+      "traded_krw": 18049387125,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "010130",
+      "name": "고려아연",
+      "market": "KOSPI",
+      "close": 969000,
+      "traded_krw": 17787515000,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "011780",
+      "name": "금호석유화학",
+      "market": "KOSPI",
+      "close": 116100,
+      "traded_krw": 17726639400,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0007C0",
+      "name": "아크릴",
+      "market": "KOSDAQ",
+      "close": 19600,
+      "traded_krw": 17547157435,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "434480",
+      "name": "모니터랩",
+      "market": "KOSDAQ",
+      "close": 4235,
+      "traded_krw": 17404350059,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "002380",
+      "name": "KCC",
+      "market": "KOSPI",
+      "close": 447500,
+      "traded_krw": 17188702500,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "119850",
+      "name": "지엔씨에너지",
+      "market": "KOSDAQ",
+      "close": 33800,
+      "traded_krw": 16960762950,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "0158S0",
+      "name": "엘리스",
+      "market": "KOSDAQ",
+      "close": 53500,
+      "traded_krw": 16583786400,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "000100",
+      "name": "유한양행",
+      "market": "KOSPI",
+      "close": 78000,
+      "traded_krw": 16534284800,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "458870",
+      "name": "씨어스",
+      "market": "KOSDAQ",
+      "close": 24400,
+      "traded_krw": 16231065275,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "032820",
+      "name": "우리기술",
+      "market": "KOSDAQ",
+      "close": 8790,
+      "traded_krw": 16185469945,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "080220",
+      "name": "제주반도체",
+      "market": "KOSDAQ",
+      "close": 49650,
+      "traded_krw": 15958213075,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "038290",
+      "name": "마크로젠",
+      "market": "KOSDAQ",
+      "close": 27150,
+      "traded_krw": 15175617675,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "161890",
+      "name": "한국콜마",
+      "market": "KOSPI",
+      "close": 124500,
+      "traded_krw": 15147197100,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "010950",
+      "name": "S-Oil",
+      "market": "KOSPI",
+      "close": 99500,
+      "traded_krw": 15138282150,
+      "foreign_net_krw": null,
+      "institution_net_krw": null
+    },
+    {
+      "ticker": "267250",
+      "name": "HD현대",
+      "market": "KOSPI",
+      "close": 156700,
+      "traded_krw": 15054656950,
       "foreign_net_krw": null,
       "institution_net_krw": null
     }
   ],
-  "date": "2026-12-29",
   "date_quality": "official_requested_date",
-  "source": "KRX Open API (authenticated daily stock trades)",
   "source_url": "https://data.krx.co.kr/",
+  "source": "KRX Open API (authenticated daily stock trades)",
   "verification": {
-    "universe_rule": "KRX 주식시장 STK/KSQ; ETF/ETN 시세 API 아님"
+    "universe_rule": "KRX 주식시장 STK/KSQ; ETF/ETN 제외"
   },
   "unified": {
     "status": "verified_partial_nxt_sessions",
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "top200": [
       {
         "ticker": "005930",
         "name": "삼성전자",
         "market": "KOSPI",
-        "close": 181100,
-        "krx_traded_krw": 2573935004250,
-        "nxt_traded_krw": 1696954928350,
-        "traded_krw": 4270889932600
+        "close": 176100,
+        "krx_traded_krw": 1945185208350,
+        "nxt_traded_krw": 1066995561950,
+        "traded_krw": 3012180770300
       },
       {
         "ticker": "000660",
         "name": "SK하이닉스",
         "market": "KOSPI",
-        "close": 1157000,
-        "krx_traded_krw": 2515640808500,
-        "nxt_traded_krw": 1372782362000,
-        "traded_krw": 3888423170500
-      },
-      {
-        "ticker": "0091L0",
-        "name": "엔키화이트햇",
-        "market": "KOSDAQ",
-        "close": 109500,
-        "krx_traded_krw": 778088972000,
-        "nxt_traded_krw": 0,
-        "traded_krw": 778088972000
-      },
-      {
-        "ticker": "005935",
-        "name": "삼성전자우",
-        "market": "KOSPI",
-        "close": 150600,
-        "krx_traded_krw": 749307711600,
-        "nxt_traded_krw": 0,
-        "traded_krw": 749307711600
+        "close": 1124000,
+        "krx_traded_krw": 1733023851000,
+        "nxt_traded_krw": 910454798500,
+        "traded_krw": 2643478649500
       },
       {
         "ticker": "009150",
         "name": "삼성전기",
         "market": "KOSPI",
-        "close": 921000,
-        "krx_traded_krw": 427682584000,
-        "nxt_traded_krw": 243287924000,
-        "traded_krw": 670970508000
-      },
-      {
-        "ticker": "006400",
-        "name": "삼성SDI",
-        "market": "KOSPI",
-        "close": 470500,
-        "krx_traded_krw": 402252218500,
-        "nxt_traded_krw": 266197275250,
-        "traded_krw": 668449493750
-      },
-      {
-        "ticker": "0158J0",
-        "name": "제논",
-        "market": "KOSDAQ",
-        "close": 38600,
-        "krx_traded_krw": 592039681525,
-        "nxt_traded_krw": 0,
-        "traded_krw": 592039681525
-      },
-      {
-        "ticker": "053800",
-        "name": "안랩",
-        "market": "KOSDAQ",
-        "close": 379500,
-        "krx_traded_krw": 590409886250,
-        "nxt_traded_krw": 0,
-        "traded_krw": 590409886250
-      },
-      {
-        "ticker": "009830",
-        "name": "한화솔루션",
-        "market": "KOSPI",
-        "close": 27200,
-        "krx_traded_krw": 350898101650,
-        "nxt_traded_krw": 0,
-        "traded_krw": 350898101650
-      },
-      {
-        "ticker": "005380",
-        "name": "현대차",
-        "market": "KOSPI",
-        "close": 318000,
-        "krx_traded_krw": 197211083500,
-        "nxt_traded_krw": 148370251000,
-        "traded_krw": 345581334500
-      },
-      {
-        "ticker": "229640",
-        "name": "LS에코에너지",
-        "market": "KOSPI",
-        "close": 57200,
-        "krx_traded_krw": 65920014400,
-        "nxt_traded_krw": 253441650250,
-        "traded_krw": 319361664650
-      },
-      {
-        "ticker": "480200",
-        "name": "인터엑스",
-        "market": "KOSDAQ",
-        "close": 14950,
-        "krx_traded_krw": 295850724385,
-        "nxt_traded_krw": 0,
-        "traded_krw": 295850724385
-      },
-      {
-        "ticker": "402340",
-        "name": "SK스퀘어",
-        "market": "KOSPI",
-        "close": 707000,
-        "krx_traded_krw": 206079826500,
-        "nxt_traded_krw": 61278280500,
-        "traded_krw": 267358107000
-      },
-      {
-        "ticker": "060720",
-        "name": "KH바텍",
-        "market": "KOSDAQ",
-        "close": 20750,
-        "krx_traded_krw": 264579634120,
-        "nxt_traded_krw": 0,
-        "traded_krw": 264579634120
-      },
-      {
-        "ticker": "018260",
-        "name": "삼성에스디에스",
-        "market": "KOSPI",
-        "close": 295500,
-        "krx_traded_krw": 155856541000,
-        "nxt_traded_krw": 107330983250,
-        "traded_krw": 263187524250
-      },
-      {
-        "ticker": "178320",
-        "name": "서진시스템",
-        "market": "KOSDAQ",
-        "close": 35150,
-        "krx_traded_krw": 235817109275,
-        "nxt_traded_krw": 0,
-        "traded_krw": 235817109275
-      },
-      {
-        "ticker": "273940",
-        "name": "데스틴파워",
-        "market": "KOSDAQ",
-        "close": 10890,
-        "krx_traded_krw": 233698646990,
-        "nxt_traded_krw": 0,
-        "traded_krw": 233698646990
-      },
-      {
-        "ticker": "064400",
-        "name": "LG씨엔에스",
-        "market": "KOSPI",
-        "close": 102800,
-        "krx_traded_krw": 230940418000,
-        "nxt_traded_krw": 0,
-        "traded_krw": 230940418000
-      },
-      {
-        "ticker": "196170",
-        "name": "알테오젠",
-        "market": "KOSDAQ",
-        "close": 188600,
-        "krx_traded_krw": 107686427950,
-        "nxt_traded_krw": 116148817600,
-        "traded_krw": 223835245550
-      },
-      {
-        "ticker": "010060",
-        "name": "OCI홀딩스",
-        "market": "KOSPI",
-        "close": 234000,
-        "krx_traded_krw": 124029994450,
-        "nxt_traded_krw": 91493506700,
-        "traded_krw": 215523501150
-      },
-      {
-        "ticker": "034020",
-        "name": "두산에너빌리티",
-        "market": "KOSPI",
-        "close": 55900,
-        "krx_traded_krw": 92183737550,
-        "nxt_traded_krw": 98107636050,
-        "traded_krw": 190291373600
-      },
-      {
-        "ticker": "272210",
-        "name": "한화시스템",
-        "market": "KOSPI",
-        "close": 79300,
-        "krx_traded_krw": 109624126400,
-        "nxt_traded_krw": 65415584050,
-        "traded_krw": 175039710450
-      },
-      {
-        "ticker": "356680",
-        "name": "엑스게이트",
-        "market": "KOSDAQ",
-        "close": 27150,
-        "krx_traded_krw": 173924816000,
-        "nxt_traded_krw": 0,
-        "traded_krw": 173924816000
-      },
-      {
-        "ticker": "066570",
-        "name": "LG전자",
-        "market": "KOSPI",
-        "close": 170200,
-        "krx_traded_krw": 96574844450,
-        "nxt_traded_krw": 64197874950,
-        "traded_krw": 160772719400
-      },
-      {
-        "ticker": "012450",
-        "name": "한화에어로스페이스",
-        "market": "KOSPI",
-        "close": 777000,
-        "krx_traded_krw": 131452915500,
-        "nxt_traded_krw": 28574720000,
-        "traded_krw": 160027635500
-      },
-      {
-        "ticker": "012330",
-        "name": "현대모비스",
-        "market": "KOSPI",
-        "close": 463000,
-        "krx_traded_krw": 106296751500,
-        "nxt_traded_krw": 49409112000,
-        "traded_krw": 155705863500
-      },
-      {
-        "ticker": "068270",
-        "name": "셀트리온",
-        "market": "KOSPI",
-        "close": 224500,
-        "krx_traded_krw": 99894748250,
-        "nxt_traded_krw": 55493600500,
-        "traded_krw": 155388348750
-      },
-      {
-        "ticker": "0012G0",
-        "name": "다비오",
-        "market": "KOSDAQ",
-        "close": 16470,
-        "krx_traded_krw": 155186665355,
-        "nxt_traded_krw": 0,
-        "traded_krw": 155186665355
-      },
-      {
-        "ticker": "298040",
-        "name": "효성중공업",
-        "market": "KOSPI",
-        "close": 2303000,
-        "krx_traded_krw": 92887337500,
-        "nxt_traded_krw": 48914342500,
-        "traded_krw": 141801680000
-      },
-      {
-        "ticker": "027360",
-        "name": "아주IB투자",
-        "market": "KOSDAQ",
-        "close": 5170,
-        "krx_traded_krw": 138576493120,
-        "nxt_traded_krw": 0,
-        "traded_krw": 138576493120
-      },
-      {
-        "ticker": "347700",
-        "name": "스피어",
-        "market": "KOSDAQ",
-        "close": 31250,
-        "krx_traded_krw": 135569965250,
-        "nxt_traded_krw": 0,
-        "traded_krw": 135569965250
-      },
-      {
-        "ticker": "466100",
-        "name": "클로봇",
-        "market": "KOSDAQ",
-        "close": 28700,
-        "krx_traded_krw": 60953887750,
-        "nxt_traded_krw": 72197356375,
-        "traded_krw": 133151244125
-      },
-      {
-        "ticker": "322000",
-        "name": "HD현대에너지솔루션",
-        "market": "KOSPI",
-        "close": 109200,
-        "krx_traded_krw": 130858974900,
-        "nxt_traded_krw": 0,
-        "traded_krw": 130858974900
-      },
-      {
-        "ticker": "000250",
-        "name": "삼천당제약",
-        "market": "KOSDAQ",
-        "close": 233000,
-        "krx_traded_krw": 69024848300,
-        "nxt_traded_krw": 59171514000,
-        "traded_krw": 128196362300
-      },
-      {
-        "ticker": "486990",
-        "name": "노타",
-        "market": "KOSDAQ",
-        "close": 23700,
-        "krx_traded_krw": 61559734950,
-        "nxt_traded_krw": 62803992340,
-        "traded_krw": 124363727290
-      },
-      {
-        "ticker": "108490",
-        "name": "로보티즈",
-        "market": "KOSDAQ",
-        "close": 288000,
-        "krx_traded_krw": 49140761750,
-        "nxt_traded_krw": 72054012000,
-        "traded_krw": 121194773750
-      },
-      {
-        "ticker": "036930",
-        "name": "주성엔지니어링",
-        "market": "KOSDAQ",
-        "close": 140600,
-        "krx_traded_krw": 120049280400,
-        "nxt_traded_krw": 0,
-        "traded_krw": 120049280400
-      },
-      {
-        "ticker": "035420",
-        "name": "NAVER",
-        "market": "KOSPI",
-        "close": 157700,
-        "krx_traded_krw": 83856495750,
-        "nxt_traded_krw": 35876005650,
-        "traded_krw": 119732501400
-      },
-      {
-        "ticker": "010120",
-        "name": "LS ELECTRIC",
-        "market": "KOSPI",
-        "close": 161600,
-        "krx_traded_krw": 72630720250,
-        "nxt_traded_krw": 42240850000,
-        "traded_krw": 114871570250
-      },
-      {
-        "ticker": "000150",
-        "name": "두산",
-        "market": "KOSPI",
-        "close": 687000,
-        "krx_traded_krw": 64197168500,
-        "nxt_traded_krw": 48207880000,
-        "traded_krw": 112405048500
-      },
-      {
-        "ticker": "307950",
-        "name": "현대오토에버",
-        "market": "KOSPI",
-        "close": 482000,
-        "krx_traded_krw": 60420075000,
-        "nxt_traded_krw": 51481711750,
-        "traded_krw": 111901786750
+        "close": 888000,
+        "krx_traded_krw": 469882107495,
+        "nxt_traded_krw": 304352032000,
+        "traded_krw": 774234139495
       },
       {
         "ticker": "263860",
         "name": "지니언스",
         "market": "KOSDAQ",
-        "close": 77500,
-        "krx_traded_krw": 111087304600,
+        "close": 91400,
+        "krx_traded_krw": 602510388650,
         "nxt_traded_krw": 0,
-        "traded_krw": 111087304600
+        "traded_krw": 602510388650
       },
       {
-        "ticker": "277810",
-        "name": "레인보우로보틱스",
-        "market": "KOSDAQ",
-        "close": 539000,
-        "krx_traded_krw": 54861796000,
-        "nxt_traded_krw": 53313416000,
-        "traded_krw": 108175212000
-      },
-      {
-        "ticker": "028260",
-        "name": "삼성물산",
+        "ticker": "005935",
+        "name": "삼성전자우",
         "market": "KOSPI",
-        "close": 310000,
-        "krx_traded_krw": 89785550000,
-        "nxt_traded_krw": 16779096250,
-        "traded_krw": 106564646250
-      },
-      {
-        "ticker": "267260",
-        "name": "HD현대일렉트릭",
-        "market": "KOSPI",
-        "close": 578000,
-        "krx_traded_krw": 71136780538,
-        "nxt_traded_krw": 33793689000,
-        "traded_krw": 104930469538
-      },
-      {
-        "ticker": "310210",
-        "name": "보로노이",
-        "market": "KOSDAQ",
-        "close": 234500,
-        "krx_traded_krw": 60674457000,
-        "nxt_traded_krw": 40235193000,
-        "traded_krw": 100909650000
-      },
-      {
-        "ticker": "437730",
-        "name": "삼현",
-        "market": "KOSDAQ",
-        "close": 80200,
-        "krx_traded_krw": 42084651450,
-        "nxt_traded_krw": 54067674400,
-        "traded_krw": 96152325850
-      },
-      {
-        "ticker": "468530",
-        "name": "프로티나",
-        "market": "KOSDAQ",
-        "close": 108000,
-        "krx_traded_krw": 53651020150,
-        "nxt_traded_krw": 40588561200,
-        "traded_krw": 94239581350
-      },
-      {
-        "ticker": "003670",
-        "name": "포스코퓨처엠",
-        "market": "KOSPI",
-        "close": 179600,
-        "krx_traded_krw": 64665436200,
-        "nxt_traded_krw": 28825280400,
-        "traded_krw": 93490716600
-      },
-      {
-        "ticker": "086520",
-        "name": "에코프로",
-        "market": "KOSDAQ",
-        "close": 73600,
-        "krx_traded_krw": 51231977100,
-        "nxt_traded_krw": 39022800850,
-        "traded_krw": 90254777950
-      },
-      {
-        "ticker": "373220",
-        "name": "LG에너지솔루션",
-        "market": "KOSPI",
-        "close": 354500,
-        "krx_traded_krw": 71684821750,
-        "nxt_traded_krw": 18283106000,
-        "traded_krw": 89967927750
-      },
-      {
-        "ticker": "226950",
-        "name": "올릭스",
-        "market": "KOSDAQ",
-        "close": 116500,
-        "krx_traded_krw": 55548247600,
-        "nxt_traded_krw": 34346532300,
-        "traded_krw": 89894779900
-      },
-      {
-        "ticker": "218410",
-        "name": "RFHIC",
-        "market": "KOSDAQ",
-        "close": 91600,
-        "krx_traded_krw": 44379239700,
-        "nxt_traded_krw": 38472191400,
-        "traded_krw": 82851431100
-      },
-      {
-        "ticker": "042700",
-        "name": "한미반도체",
-        "market": "KOSPI",
-        "close": 163900,
-        "krx_traded_krw": 56596875050,
-        "nxt_traded_krw": 26031496750,
-        "traded_krw": 82628371800
-      },
-      {
-        "ticker": "064550",
-        "name": "바이오니아",
-        "market": "KOSDAQ",
-        "close": 9530,
-        "krx_traded_krw": 27068956130,
-        "nxt_traded_krw": 55524883915,
-        "traded_krw": 82593840045
-      },
-      {
-        "ticker": "079550",
-        "name": "LIG디펜스앤에어로스페이스",
-        "market": "KOSPI",
-        "close": 455500,
-        "krx_traded_krw": 58070493500,
-        "nxt_traded_krw": 21061263500,
-        "traded_krw": 79131757000
-      },
-      {
-        "ticker": "0126Z0",
-        "name": "삼성에피스홀딩스",
-        "market": "KOSPI",
-        "close": 454000,
-        "krx_traded_krw": 42511412500,
-        "nxt_traded_krw": 36543246500,
-        "traded_krw": 79054659000
-      },
-      {
-        "ticker": "203650",
-        "name": "드림시큐리티",
-        "market": "KOSDAQ",
-        "close": 3725,
-        "krx_traded_krw": 78509845455,
+        "close": 146200,
+        "krx_traded_krw": 492253332350,
         "nxt_traded_krw": 0,
-        "traded_krw": 78509845455
+        "traded_krw": 492253332350
       },
       {
-        "ticker": "247540",
-        "name": "에코프로비엠",
+        "ticker": "0091L0",
+        "name": "엔키화이트햇",
         "market": "KOSDAQ",
-        "close": 104400,
-        "krx_traded_krw": 45664568650,
-        "nxt_traded_krw": 30936549700,
-        "traded_krw": 76601118350
-      },
-      {
-        "ticker": "0035S0",
-        "name": "빅웨이브로보틱스",
-        "market": "KOSDAQ",
-        "close": 26800,
-        "krx_traded_krw": 76427723946,
+        "close": 115400,
+        "krx_traded_krw": 478402723350,
         "nxt_traded_krw": 0,
-        "traded_krw": 76427723946
+        "traded_krw": 478402723350
       },
       {
-        "ticker": "000270",
-        "name": "기아",
-        "market": "KOSPI",
-        "close": 109100,
-        "krx_traded_krw": 59355752450,
-        "nxt_traded_krw": 16461913700,
-        "traded_krw": 75817666150
+        "ticker": "053800",
+        "name": "안랩",
+        "market": "KOSDAQ",
+        "close": 383000,
+        "krx_traded_krw": 472062666000,
+        "nxt_traded_krw": 0,
+        "traded_krw": 472062666000
       },
       {
-        "ticker": "011070",
-        "name": "LG이노텍",
+        "ticker": "018260",
+        "name": "삼성에스디에스",
         "market": "KOSPI",
-        "close": 358500,
-        "krx_traded_krw": 40026224750,
-        "nxt_traded_krw": 35297144500,
-        "traded_krw": 75323369250
+        "close": 298000,
+        "krx_traded_krw": 193386650750,
+        "nxt_traded_krw": 187269397500,
+        "traded_krw": 380656048250
+      },
+      {
+        "ticker": "006400",
+        "name": "삼성SDI",
+        "market": "KOSPI",
+        "close": 473500,
+        "krx_traded_krw": 186495756750,
+        "nxt_traded_krw": 124724776500,
+        "traded_krw": 311220533250
+      },
+      {
+        "ticker": "068270",
+        "name": "셀트리온",
+        "market": "KOSPI",
+        "close": 232500,
+        "krx_traded_krw": 169791811750,
+        "nxt_traded_krw": 138457424750,
+        "traded_krw": 308249236500
+      },
+      {
+        "ticker": "480200",
+        "name": "인터엑스",
+        "market": "KOSDAQ",
+        "close": 18200,
+        "krx_traded_krw": 307526753065,
+        "nxt_traded_krw": 0,
+        "traded_krw": 307526753065
+      },
+      {
+        "ticker": "273940",
+        "name": "데스틴파워",
+        "market": "KOSDAQ",
+        "close": 12160,
+        "krx_traded_krw": 290793551185,
+        "nxt_traded_krw": 0,
+        "traded_krw": 290793551185
+      },
+      {
+        "ticker": "402340",
+        "name": "SK스퀘어",
+        "market": "KOSPI",
+        "close": 684000,
+        "krx_traded_krw": 195176768500,
+        "nxt_traded_krw": 78152737000,
+        "traded_krw": 273329505500
       },
       {
         "ticker": "207940",
         "name": "삼성바이오로직스",
         "market": "KOSPI",
-        "close": 1467000,
-        "krx_traded_krw": 62221284000,
-        "nxt_traded_krw": 12063493500,
-        "traded_krw": 74284777500
+        "close": 1591000,
+        "krx_traded_krw": 189319706200,
+        "nxt_traded_krw": 77333392500,
+        "traded_krw": 266653098700
+      },
+      {
+        "ticker": "005380",
+        "name": "현대차",
+        "market": "KOSPI",
+        "close": 317500,
+        "krx_traded_krw": 158520114250,
+        "nxt_traded_krw": 88114671750,
+        "traded_krw": 246634786000
+      },
+      {
+        "ticker": "064400",
+        "name": "LG씨엔에스",
+        "market": "KOSPI",
+        "close": 106600,
+        "krx_traded_krw": 222998836300,
+        "nxt_traded_krw": 0,
+        "traded_krw": 222998836300
+      },
+      {
+        "ticker": "178320",
+        "name": "서진시스템",
+        "market": "KOSDAQ",
+        "close": 37950,
+        "krx_traded_krw": 219810239900,
+        "nxt_traded_krw": 0,
+        "traded_krw": 219810239900
+      },
+      {
+        "ticker": "086520",
+        "name": "에코프로",
+        "market": "KOSDAQ",
+        "close": 79000,
+        "krx_traded_krw": 110999705100,
+        "nxt_traded_krw": 95975596700,
+        "traded_krw": 206975301800
+      },
+      {
+        "ticker": "054920",
+        "name": "한컴위드",
+        "market": "KOSDAQ",
+        "close": 8470,
+        "krx_traded_krw": 202058544620,
+        "nxt_traded_krw": 0,
+        "traded_krw": 202058544620
+      },
+      {
+        "ticker": "000250",
+        "name": "삼천당제약",
+        "market": "KOSDAQ",
+        "close": 261000,
+        "krx_traded_krw": 105222693500,
+        "nxt_traded_krw": 93810460750,
+        "traded_krw": 199033154250
+      },
+      {
+        "ticker": "0012G0",
+        "name": "다비오",
+        "market": "KOSDAQ",
+        "close": 17920,
+        "krx_traded_krw": 197503896155,
+        "nxt_traded_krw": 0,
+        "traded_krw": 197503896155
+      },
+      {
+        "ticker": "0126Z0",
+        "name": "삼성에피스홀딩스",
+        "market": "KOSPI",
+        "close": 490000,
+        "krx_traded_krw": 110579519750,
+        "nxt_traded_krw": 82317547500,
+        "traded_krw": 192897067250
+      },
+      {
+        "ticker": "035420",
+        "name": "NAVER",
+        "market": "KOSPI",
+        "close": 155100,
+        "krx_traded_krw": 120870736200,
+        "nxt_traded_krw": 69388535750,
+        "traded_krw": 190259271950
+      },
+      {
+        "ticker": "356680",
+        "name": "엑스게이트",
+        "market": "KOSDAQ",
+        "close": 26850,
+        "krx_traded_krw": 181665096350,
+        "nxt_traded_krw": 0,
+        "traded_krw": 181665096350
+      },
+      {
+        "ticker": "247540",
+        "name": "에코프로비엠",
+        "market": "KOSDAQ",
+        "close": 114800,
+        "krx_traded_krw": 106232550250,
+        "nxt_traded_krw": 74120443300,
+        "traded_krw": 180352993550
+      },
+      {
+        "ticker": "100790",
+        "name": "미래에셋벤처투자",
+        "market": "KOSDAQ",
+        "close": 26950,
+        "krx_traded_krw": 167813236075,
+        "nxt_traded_krw": 0,
+        "traded_krw": 167813236075
+      },
+      {
+        "ticker": "277810",
+        "name": "레인보우로보틱스",
+        "market": "KOSDAQ",
+        "close": 555000,
+        "krx_traded_krw": 80854488500,
+        "nxt_traded_krw": 83757288000,
+        "traded_krw": 164611776500
+      },
+      {
+        "ticker": "0015S0",
+        "name": "페스카로",
+        "market": "KOSDAQ",
+        "close": 15710,
+        "krx_traded_krw": 163745069205,
+        "nxt_traded_krw": 0,
+        "traded_krw": 163745069205
+      },
+      {
+        "ticker": "034020",
+        "name": "두산에너빌리티",
+        "market": "KOSPI",
+        "close": 55800,
+        "krx_traded_krw": 81811573200,
+        "nxt_traded_krw": 68870848950,
+        "traded_krw": 150682422150
+      },
+      {
+        "ticker": "229640",
+        "name": "LS에코에너지",
+        "market": "KOSPI",
+        "close": 58500,
+        "krx_traded_krw": 33292283300,
+        "nxt_traded_krw": 114925927800,
+        "traded_krw": 148218211100
       },
       {
         "ticker": "028050",
         "name": "삼성E&A",
         "market": "KOSPI",
-        "close": 71600,
-        "krx_traded_krw": 74142228050,
+        "close": 68100,
+        "krx_traded_krw": 141243415950,
         "nxt_traded_krw": 0,
-        "traded_krw": 74142228050
+        "traded_krw": 141243415950
       },
       {
-        "ticker": "158430",
-        "name": "아톤",
+        "ticker": "373220",
+        "name": "LG에너지솔루션",
+        "market": "KOSPI",
+        "close": 367000,
+        "krx_traded_krw": 109015346750,
+        "nxt_traded_krw": 30055968750,
+        "traded_krw": 139071315500
+      },
+      {
+        "ticker": "196170",
+        "name": "알테오젠",
         "market": "KOSDAQ",
-        "close": 8590,
-        "krx_traded_krw": 71066503180,
+        "close": 190200,
+        "krx_traded_krw": 82843762200,
+        "nxt_traded_krw": 50994008050,
+        "traded_krw": 133837770250
+      },
+      {
+        "ticker": "108490",
+        "name": "로보티즈",
+        "market": "KOSDAQ",
+        "close": 288500,
+        "krx_traded_krw": 68722614750,
+        "nxt_traded_krw": 63738365750,
+        "traded_krw": 132460980500
+      },
+      {
+        "ticker": "058970",
+        "name": "엠로",
+        "market": "KOSDAQ",
+        "close": 21200,
+        "krx_traded_krw": 41040787880,
+        "nxt_traded_krw": 89083220360,
+        "traded_krw": 130124008240
+      },
+      {
+        "ticker": "012330",
+        "name": "현대모비스",
+        "market": "KOSPI",
+        "close": 462500,
+        "krx_traded_krw": 89422541500,
+        "nxt_traded_krw": 38790200750,
+        "traded_krw": 128212742250
+      },
+      {
+        "ticker": "066570",
+        "name": "LG전자",
+        "market": "KOSPI",
+        "close": 168200,
+        "krx_traded_krw": 86888539950,
+        "nxt_traded_krw": 37844260800,
+        "traded_krw": 124732800750
+      },
+      {
+        "ticker": "053300",
+        "name": "한국정보인증",
+        "market": "KOSDAQ",
+        "close": 10490,
+        "krx_traded_krw": 124085449150,
         "nxt_traded_krw": 0,
-        "traded_krw": 71066503180
+        "traded_krw": 124085449150
+      },
+      {
+        "ticker": "272210",
+        "name": "한화시스템",
+        "market": "KOSPI",
+        "close": 81300,
+        "krx_traded_krw": 80412502800,
+        "nxt_traded_krw": 42745713250,
+        "traded_krw": 123158216050
+      },
+      {
+        "ticker": "032190",
+        "name": "다우데이타",
+        "market": "KOSDAQ",
+        "close": 24200,
+        "krx_traded_krw": 21351396725,
+        "nxt_traded_krw": 100099863775,
+        "traded_krw": 121451260500
+      },
+      {
+        "ticker": "028260",
+        "name": "삼성물산",
+        "market": "KOSPI",
+        "close": 299000,
+        "krx_traded_krw": 96974503750,
+        "nxt_traded_krw": 23311319500,
+        "traded_krw": 120285823250
+      },
+      {
+        "ticker": "009830",
+        "name": "한화솔루션",
+        "market": "KOSPI",
+        "close": 27300,
+        "krx_traded_krw": 117747432475,
+        "nxt_traded_krw": 0,
+        "traded_krw": 117747432475
+      },
+      {
+        "ticker": "203650",
+        "name": "드림시큐리티",
+        "market": "KOSDAQ",
+        "close": 3965,
+        "krx_traded_krw": 116614213187,
+        "nxt_traded_krw": 0,
+        "traded_krw": 116614213187
+      },
+      {
+        "ticker": "450080",
+        "name": "에코프로머티",
+        "market": "KOSPI",
+        "close": 39850,
+        "krx_traded_krw": 113639807375,
+        "nxt_traded_krw": 0,
+        "traded_krw": 113639807375
+      },
+      {
+        "ticker": "328130",
+        "name": "루닛",
+        "market": "KOSDAQ",
+        "close": 16160,
+        "krx_traded_krw": 42707572935,
+        "nxt_traded_krw": 68205784790,
+        "traded_krw": 110913357725
+      },
+      {
+        "ticker": "003670",
+        "name": "포스코퓨처엠",
+        "market": "KOSPI",
+        "close": 185800,
+        "krx_traded_krw": 72693089450,
+        "nxt_traded_krw": 36105154650,
+        "traded_krw": 108798244100
+      },
+      {
+        "ticker": "0158J0",
+        "name": "제논",
+        "market": "KOSDAQ",
+        "close": 50100,
+        "krx_traded_krw": 107224137075,
+        "nxt_traded_krw": 0,
+        "traded_krw": 107224137075
+      },
+      {
+        "ticker": "005490",
+        "name": "POSCO홀딩스",
+        "market": "KOSPI",
+        "close": 292500,
+        "krx_traded_krw": 71898220500,
+        "nxt_traded_krw": 32618641250,
+        "traded_krw": 104516861750
+      },
+      {
+        "ticker": "000150",
+        "name": "두산",
+        "market": "KOSPI",
+        "close": 673000,
+        "krx_traded_krw": 69603460000,
+        "nxt_traded_krw": 34807592000,
+        "traded_krw": 104411052000
+      },
+      {
+        "ticker": "0035S0",
+        "name": "빅웨이브로보틱스",
+        "market": "KOSDAQ",
+        "close": 28900,
+        "krx_traded_krw": 102492026525,
+        "nxt_traded_krw": 0,
+        "traded_krw": 102492026525
+      },
+      {
+        "ticker": "051910",
+        "name": "LG화학",
+        "market": "KOSPI",
+        "close": 288000,
+        "krx_traded_krw": 83713730500,
+        "nxt_traded_krw": 15500547250,
+        "traded_krw": 99214277750
+      },
+      {
+        "ticker": "486990",
+        "name": "노타",
+        "market": "KOSDAQ",
+        "close": 23550,
+        "krx_traded_krw": 47249684425,
+        "nxt_traded_krw": 51896734325,
+        "traded_krw": 99146418750
+      },
+      {
+        "ticker": "010060",
+        "name": "OCI홀딩스",
+        "market": "KOSPI",
+        "close": 233500,
+        "krx_traded_krw": 54466343500,
+        "nxt_traded_krw": 44556362250,
+        "traded_krw": 99022705750
+      },
+      {
+        "ticker": "078600",
+        "name": "대주전자재료",
+        "market": "KOSDAQ",
+        "close": 121200,
+        "krx_traded_krw": 53364993250,
+        "nxt_traded_krw": 43876812200,
+        "traded_krw": 97241805450
+      },
+      {
+        "ticker": "105560",
+        "name": "KB금융",
+        "market": "KOSPI",
+        "close": 142400,
+        "krx_traded_krw": 84112669150,
+        "nxt_traded_krw": 8245871400,
+        "traded_krw": 92358540550
+      },
+      {
+        "ticker": "322000",
+        "name": "HD현대에너지솔루션",
+        "market": "KOSPI",
+        "close": 113100,
+        "krx_traded_krw": 91691408800,
+        "nxt_traded_krw": 0,
+        "traded_krw": 91691408800
+      },
+      {
+        "ticker": "278470",
+        "name": "에이피알",
+        "market": "KOSPI",
+        "close": 303000,
+        "krx_traded_krw": 62569523500,
+        "nxt_traded_krw": 28853234250,
+        "traded_krw": 91422757750
+      },
+      {
+        "ticker": "012450",
+        "name": "한화에어로스페이스",
+        "market": "KOSPI",
+        "close": 752000,
+        "krx_traded_krw": 68337723500,
+        "nxt_traded_krw": 22508295500,
+        "traded_krw": 90846019000
+      },
+      {
+        "ticker": "466100",
+        "name": "클로봇",
+        "market": "KOSDAQ",
+        "close": 28800,
+        "krx_traded_krw": 27148522850,
+        "nxt_traded_krw": 61467631150,
+        "traded_krw": 88616154000
+      },
+      {
+        "ticker": "042510",
+        "name": "라온시큐어",
+        "market": "KOSDAQ",
+        "close": 28050,
+        "krx_traded_krw": 88347438550,
+        "nxt_traded_krw": 0,
+        "traded_krw": 88347438550
+      },
+      {
+        "ticker": "352820",
+        "name": "하이브",
+        "market": "KOSPI",
+        "close": 191700,
+        "krx_traded_krw": 59781544700,
+        "nxt_traded_krw": 28421331650,
+        "traded_krw": 88202876350
+      },
+      {
+        "ticker": "307950",
+        "name": "현대오토에버",
+        "market": "KOSPI",
+        "close": 479000,
+        "krx_traded_krw": 48797538750,
+        "nxt_traded_krw": 37467496250,
+        "traded_krw": 86265035000
+      },
+      {
+        "ticker": "010120",
+        "name": "LS ELECTRIC",
+        "market": "KOSPI",
+        "close": 156600,
+        "krx_traded_krw": 53636942300,
+        "nxt_traded_krw": 30946520450,
+        "traded_krw": 84583462750
+      },
+      {
+        "ticker": "440110",
+        "name": "파두",
+        "market": "KOSDAQ",
+        "close": 32950,
+        "krx_traded_krw": 83684610150,
+        "nxt_traded_krw": 0,
+        "traded_krw": 83684610150
+      },
+      {
+        "ticker": "090460",
+        "name": "비에이치",
+        "market": "KOSPI",
+        "close": 21350,
+        "krx_traded_krw": 39094663720,
+        "nxt_traded_krw": 43652943070,
+        "traded_krw": 82747606790
+      },
+      {
+        "ticker": "298040",
+        "name": "효성중공업",
+        "market": "KOSPI",
+        "close": 2231000,
+        "krx_traded_krw": 54749495000,
+        "nxt_traded_krw": 25052345000,
+        "traded_krw": 79801840000
+      },
+      {
+        "ticker": "114190",
+        "name": "강원에너지",
+        "market": "KOSDAQ",
+        "close": 10490,
+        "krx_traded_krw": 41930881210,
+        "nxt_traded_krw": 36055958590,
+        "traded_krw": 77986839800
+      },
+      {
+        "ticker": "047050",
+        "name": "포스코인터내셔널",
+        "market": "KOSPI",
+        "close": 58000,
+        "krx_traded_krw": 51057814850,
+        "nxt_traded_krw": 23702709400,
+        "traded_krw": 74760524250
+      },
+      {
+        "ticker": "347700",
+        "name": "스피어",
+        "market": "KOSDAQ",
+        "close": 31550,
+        "krx_traded_krw": 73395325650,
+        "nxt_traded_krw": 0,
+        "traded_krw": 73395325650
+      },
+      {
+        "ticker": "267260",
+        "name": "HD현대일렉트릭",
+        "market": "KOSPI",
+        "close": 575000,
+        "krx_traded_krw": 50024909000,
+        "nxt_traded_krw": 21267323500,
+        "traded_krw": 71292232500
+      },
+      {
+        "ticker": "222800",
+        "name": "심텍",
+        "market": "KOSDAQ",
+        "close": 98900,
+        "krx_traded_krw": 40524052600,
+        "nxt_traded_krw": 29799267150,
+        "traded_krw": 70323319750
       },
       {
         "ticker": "058610",
         "name": "에스피지",
         "market": "KOSDAQ",
         "close": 111700,
-        "krx_traded_krw": 33845059250,
-        "nxt_traded_krw": 37082131700,
-        "traded_krw": 70927190950
+        "krx_traded_krw": 33895567500,
+        "nxt_traded_krw": 36424232150,
+        "traded_krw": 70319799650
       },
       {
-        "ticker": "295310",
-        "name": "에이치브이엠",
+        "ticker": "476830",
+        "name": "알지노믹스",
         "market": "KOSDAQ",
-        "close": 88400,
-        "krx_traded_krw": 42552944550,
-        "nxt_traded_krw": 28250054100,
-        "traded_krw": 70802998650
+        "close": 37600,
+        "krx_traded_krw": 37037232075,
+        "nxt_traded_krw": 33009394875,
+        "traded_krw": 70046626950
       },
       {
-        "ticker": "100790",
-        "name": "미래에셋벤처투자",
+        "ticker": "437730",
+        "name": "삼현",
         "market": "KOSDAQ",
-        "close": 24450,
-        "krx_traded_krw": 69602931625,
-        "nxt_traded_krw": 0,
-        "traded_krw": 69602931625
-      },
-      {
-        "ticker": "039490",
-        "name": "키움증권",
-        "market": "KOSPI",
-        "close": 238500,
-        "krx_traded_krw": 46564422250,
-        "nxt_traded_krw": 22774405750,
-        "traded_krw": 69338828000
-      },
-      {
-        "ticker": "456010",
-        "name": "아이씨티케이",
-        "market": "KOSDAQ",
-        "close": 28000,
-        "krx_traded_krw": 69081520000,
-        "nxt_traded_krw": 0,
-        "traded_krw": 69081520000
-      },
-      {
-        "ticker": "475150",
-        "name": "SK이터닉스",
-        "market": "KOSPI",
-        "close": 37300,
-        "krx_traded_krw": 68613904700,
-        "nxt_traded_krw": 0,
-        "traded_krw": 68613904700
-      },
-      {
-        "ticker": "034730",
-        "name": "SK",
-        "market": "KOSPI",
-        "close": 526000,
-        "krx_traded_krw": 52694935000,
-        "nxt_traded_krw": 13436822500,
-        "traded_krw": 66131757500
-      },
-      {
-        "ticker": "105560",
-        "name": "KB금융",
-        "market": "KOSPI",
-        "close": 144800,
-        "krx_traded_krw": 58601816500,
-        "nxt_traded_krw": 7206514150,
-        "traded_krw": 65808330650
-      },
-      {
-        "ticker": "457190",
-        "name": "이수스페셜티케미컬",
-        "market": "KOSPI",
-        "close": 90500,
-        "krx_traded_krw": 36225840000,
-        "nxt_traded_krw": 29192499050,
-        "traded_krw": 65418339050
-      },
-      {
-        "ticker": "006800",
-        "name": "미래에셋증권",
-        "market": "KOSPI",
-        "close": 27050,
-        "krx_traded_krw": 43201312750,
-        "nxt_traded_krw": 20282745850,
-        "traded_krw": 63484058600
-      },
-      {
-        "ticker": "087010",
-        "name": "펩트론",
-        "market": "KOSDAQ",
-        "close": 113700,
-        "krx_traded_krw": 31364156600,
-        "nxt_traded_krw": 30171901150,
-        "traded_krw": 61536057750
-      },
-      {
-        "ticker": "010130",
-        "name": "고려아연",
-        "market": "KOSPI",
-        "close": 952000,
-        "krx_traded_krw": 37538365000,
-        "nxt_traded_krw": 23413925000,
-        "traded_krw": 60952290000
-      },
-      {
-        "ticker": "278470",
-        "name": "에이피알",
-        "market": "KOSPI",
-        "close": 291500,
-        "krx_traded_krw": 40662198000,
-        "nxt_traded_krw": 19725796500,
-        "traded_krw": 60387994500
-      },
-      {
-        "ticker": "042510",
-        "name": "라온시큐어",
-        "market": "KOSDAQ",
-        "close": 25950,
-        "krx_traded_krw": 60337965950,
-        "nxt_traded_krw": 0,
-        "traded_krw": 60337965950
-      },
-      {
-        "ticker": "329180",
-        "name": "HD현대중공업",
-        "market": "KOSPI",
-        "close": 283000,
-        "krx_traded_krw": 43682163250,
-        "nxt_traded_krw": 15798017750,
-        "traded_krw": 59480181000
-      },
-      {
-        "ticker": "003490",
-        "name": "대한항공",
-        "market": "KOSPI",
-        "close": 29800,
-        "krx_traded_krw": 59144358125,
-        "nxt_traded_krw": 0,
-        "traded_krw": 59144358125
-      },
-      {
-        "ticker": "078600",
-        "name": "대주전자재료",
-        "market": "KOSDAQ",
-        "close": 115000,
-        "krx_traded_krw": 34837777800,
-        "nxt_traded_krw": 23381068550,
-        "traded_krw": 58218846350
-      },
-      {
-        "ticker": "042660",
-        "name": "한화오션",
-        "market": "KOSPI",
-        "close": 52600,
-        "krx_traded_krw": 35234673650,
-        "nxt_traded_krw": 22700598100,
-        "traded_krw": 57935271750
-      },
-      {
-        "ticker": "140410",
-        "name": "메지온",
-        "market": "KOSDAQ",
-        "close": 81900,
-        "krx_traded_krw": 57698692250,
-        "nxt_traded_krw": 0,
-        "traded_krw": 57698692250
-      },
-      {
-        "ticker": "222800",
-        "name": "심텍",
-        "market": "KOSDAQ",
-        "close": 100400,
-        "krx_traded_krw": 30759358350,
-        "nxt_traded_krw": 26558014100,
-        "traded_krw": 57317372450
-      },
-      {
-        "ticker": "005490",
-        "name": "POSCO홀딩스",
-        "market": "KOSPI",
-        "close": 282500,
-        "krx_traded_krw": 38088571000,
-        "nxt_traded_krw": 18874166250,
-        "traded_krw": 56962737250
-      },
-      {
-        "ticker": "095610",
-        "name": "테스",
-        "market": "KOSDAQ",
-        "close": 103700,
-        "krx_traded_krw": 35511901100,
-        "nxt_traded_krw": 20413048450,
-        "traded_krw": 55924949550
-      },
-      {
-        "ticker": "055550",
-        "name": "신한지주",
-        "market": "KOSPI",
-        "close": 87700,
-        "krx_traded_krw": 48304615500,
-        "nxt_traded_krw": 7216752850,
-        "traded_krw": 55521368350
-      },
-      {
-        "ticker": "010140",
-        "name": "삼성중공업",
-        "market": "KOSPI",
-        "close": 15870,
-        "krx_traded_krw": 39964365015,
-        "nxt_traded_krw": 15399489750,
-        "traded_krw": 55363854765
-      },
-      {
-        "ticker": "0015S0",
-        "name": "페스카로",
-        "market": "KOSDAQ",
-        "close": 12910,
-        "krx_traded_krw": 55196795225,
-        "nxt_traded_krw": 0,
-        "traded_krw": 55196795225
-      },
-      {
-        "ticker": "211270",
-        "name": "AP위성",
-        "market": "KOSDAQ",
-        "close": 14170,
-        "krx_traded_krw": 55173584045,
-        "nxt_traded_krw": 0,
-        "traded_krw": 55173584045
-      },
-      {
-        "ticker": "096770",
-        "name": "SK이노베이션",
-        "market": "KOSPI",
-        "close": 97000,
-        "krx_traded_krw": 35295969450,
-        "nxt_traded_krw": 17092555200,
-        "traded_krw": 52388524650
-      },
-      {
-        "ticker": "328130",
-        "name": "루닛",
-        "market": "KOSDAQ",
-        "close": 15300,
-        "krx_traded_krw": 23457525645,
-        "nxt_traded_krw": 28303854410,
-        "traded_krw": 51761380055
-      },
-      {
-        "ticker": "000720",
-        "name": "현대건설",
-        "market": "KOSPI",
-        "close": 93300,
-        "krx_traded_krw": 37259159150,
-        "nxt_traded_krw": 14114849650,
-        "traded_krw": 51374008800
-      },
-      {
-        "ticker": "003230",
-        "name": "삼양식품",
-        "market": "KOSPI",
-        "close": 1118000,
-        "krx_traded_krw": 35379437000,
-        "nxt_traded_krw": 15966719500,
-        "traded_krw": 51346156500
-      },
-      {
-        "ticker": "051910",
-        "name": "LG화학",
-        "market": "KOSPI",
-        "close": 279500,
-        "krx_traded_krw": 41693771000,
-        "nxt_traded_krw": 9591323250,
-        "traded_krw": 51285094250
-      },
-      {
-        "ticker": "471800",
-        "name": "에이엘로봇",
-        "market": "KOSDAQ",
-        "close": 30300,
-        "krx_traded_krw": 50660487225,
-        "nxt_traded_krw": 0,
-        "traded_krw": 50660487225
-      },
-      {
-        "ticker": "015760",
-        "name": "한국전력",
-        "market": "KOSPI",
-        "close": 27550,
-        "krx_traded_krw": 41830176175,
-        "nxt_traded_krw": 8586205175,
-        "traded_krw": 50416381350
-      },
-      {
-        "ticker": "039030",
-        "name": "이오테크닉스",
-        "market": "KOSDAQ",
-        "close": 292500,
-        "krx_traded_krw": 35640867000,
-        "nxt_traded_krw": 14669796000,
-        "traded_krw": 50310663000
-      },
-      {
-        "ticker": "128940",
-        "name": "한미약품",
-        "market": "KOSPI",
-        "close": 440000,
-        "krx_traded_krw": 34398586500,
-        "nxt_traded_krw": 15664481750,
-        "traded_krw": 50063068250
-      },
-      {
-        "ticker": "475400",
-        "name": "씨메스로보틱스",
-        "market": "KOSDAQ",
-        "close": 28150,
-        "krx_traded_krw": 24308924325,
-        "nxt_traded_krw": 25457175525,
-        "traded_krw": 49766099850
-      },
-      {
-        "ticker": "376900",
-        "name": "로킷헬스케어",
-        "market": "KOSDAQ",
-        "close": 26350,
-        "krx_traded_krw": 24291016600,
-        "nxt_traded_krw": 24941297250,
-        "traded_krw": 49232313850
-      },
-      {
-        "ticker": "047810",
-        "name": "한국항공우주",
-        "market": "KOSPI",
-        "close": 113500,
-        "krx_traded_krw": 35393536200,
-        "nxt_traded_krw": 10937382100,
-        "traded_krw": 46330918300
-      },
-      {
-        "ticker": "066970",
-        "name": "엘앤에프",
-        "market": "KOSPI",
-        "close": 73800,
-        "krx_traded_krw": 26146643900,
-        "nxt_traded_krw": 19853888050,
-        "traded_krw": 46000531950
-      },
-      {
-        "ticker": "086790",
-        "name": "하나금융지주",
-        "market": "KOSPI",
-        "close": 115100,
-        "krx_traded_krw": 39336364300,
-        "nxt_traded_krw": 6374379200,
-        "traded_krw": 45710743500
+        "close": 79000,
+        "krx_traded_krw": 32655748550,
+        "nxt_traded_krw": 37238818800,
+        "traded_krw": 69894567350
       },
       {
         "ticker": "032830",
         "name": "삼성생명",
         "market": "KOSPI",
-        "close": 274500,
-        "krx_traded_krw": 40380885250,
-        "nxt_traded_krw": 5019175000,
-        "traded_krw": 45400060250
+        "close": 270000,
+        "krx_traded_krw": 60278596500,
+        "nxt_traded_krw": 8662504500,
+        "traded_krw": 68941101000
+      },
+      {
+        "ticker": "036930",
+        "name": "주성엔지니어링",
+        "market": "KOSDAQ",
+        "close": 142000,
+        "krx_traded_krw": 68422318300,
+        "nxt_traded_krw": 0,
+        "traded_krw": 68422318300
+      },
+      {
+        "ticker": "095500",
+        "name": "미래나노텍",
+        "market": "KOSDAQ",
+        "close": 7160,
+        "krx_traded_krw": 29461877605,
+        "nxt_traded_krw": 38182181775,
+        "traded_krw": 67644059380
+      },
+      {
+        "ticker": "035900",
+        "name": "JYP Ent.",
+        "market": "KOSDAQ",
+        "close": 53300,
+        "krx_traded_krw": 42225179850,
+        "nxt_traded_krw": 25318602950,
+        "traded_krw": 67543782800
+      },
+      {
+        "ticker": "034730",
+        "name": "SK",
+        "market": "KOSPI",
+        "close": 520000,
+        "krx_traded_krw": 57326285500,
+        "nxt_traded_krw": 9496904500,
+        "traded_krw": 66823190000
+      },
+      {
+        "ticker": "060720",
+        "name": "KH바텍",
+        "market": "KOSDAQ",
+        "close": 20950,
+        "krx_traded_krw": 66243354800,
+        "nxt_traded_krw": 0,
+        "traded_krw": 66243354800
+      },
+      {
+        "ticker": "003490",
+        "name": "대한항공",
+        "market": "KOSPI",
+        "close": 29700,
+        "krx_traded_krw": 66183791325,
+        "nxt_traded_krw": 0,
+        "traded_krw": 66183791325
+      },
+      {
+        "ticker": "079550",
+        "name": "LIG디펜스앤에어로스페이스",
+        "market": "KOSPI",
+        "close": 455000,
+        "krx_traded_krw": 54152422750,
+        "nxt_traded_krw": 11852668250,
+        "traded_krw": 66005091000
+      },
+      {
+        "ticker": "052400",
+        "name": "코나아이",
+        "market": "KOSDAQ",
+        "close": 34100,
+        "krx_traded_krw": 31928982650,
+        "nxt_traded_krw": 30820810475,
+        "traded_krw": 62749793125
+      },
+      {
+        "ticker": "338220",
+        "name": "뷰노",
+        "market": "KOSDAQ",
+        "close": 10380,
+        "krx_traded_krw": 10626764615,
+        "nxt_traded_krw": 52027461385,
+        "traded_krw": 62654226000
+      },
+      {
+        "ticker": "039490",
+        "name": "키움증권",
+        "market": "KOSPI",
+        "close": 224000,
+        "krx_traded_krw": 45892439750,
+        "nxt_traded_krw": 16184649750,
+        "traded_krw": 62077089500
+      },
+      {
+        "ticker": "011070",
+        "name": "LG이노텍",
+        "market": "KOSPI",
+        "close": 355500,
+        "krx_traded_krw": 32300220500,
+        "nxt_traded_krw": 27939248250,
+        "traded_krw": 60239468750
+      },
+      {
+        "ticker": "353200",
+        "name": "대덕전자",
+        "market": "KOSPI",
+        "close": 77800,
+        "krx_traded_krw": 60236132150,
+        "nxt_traded_krw": 0,
+        "traded_krw": 60236132150
+      },
+      {
+        "ticker": "329180",
+        "name": "HD현대중공업",
+        "market": "KOSPI",
+        "close": 281000,
+        "krx_traded_krw": 45839691750,
+        "nxt_traded_krw": 13834297000,
+        "traded_krw": 59673988750
+      },
+      {
+        "ticker": "087010",
+        "name": "펩트론",
+        "market": "KOSDAQ",
+        "close": 114600,
+        "krx_traded_krw": 36818393400,
+        "nxt_traded_krw": 22303504150,
+        "traded_krw": 59121897550
+      },
+      {
+        "ticker": "011200",
+        "name": "HMM",
+        "market": "KOSPI",
+        "close": 24700,
+        "krx_traded_krw": 42084528800,
+        "nxt_traded_krw": 15908689900,
+        "traded_krw": 57993218700
+      },
+      {
+        "ticker": "027360",
+        "name": "아주IB투자",
+        "market": "KOSDAQ",
+        "close": 5270,
+        "krx_traded_krw": 57886142100,
+        "nxt_traded_krw": 0,
+        "traded_krw": 57886142100
+      },
+      {
+        "ticker": "310210",
+        "name": "보로노이",
+        "market": "KOSDAQ",
+        "close": 226000,
+        "krx_traded_krw": 36799943750,
+        "nxt_traded_krw": 19918334000,
+        "traded_krw": 56718277750
+      },
+      {
+        "ticker": "271160",
+        "name": "하나에어로",
+        "market": "KOSDAQ",
+        "close": 7800,
+        "krx_traded_krw": 55947717430,
+        "nxt_traded_krw": 0,
+        "traded_krw": 55947717430
+      },
+      {
+        "ticker": "468530",
+        "name": "프로티나",
+        "market": "KOSDAQ",
+        "close": 110400,
+        "krx_traded_krw": 31250448150,
+        "nxt_traded_krw": 24470885200,
+        "traded_krw": 55721333350
+      },
+      {
+        "ticker": "000270",
+        "name": "기아",
+        "market": "KOSPI",
+        "close": 108700,
+        "krx_traded_krw": 46674088800,
+        "nxt_traded_krw": 8934874250,
+        "traded_krw": 55608963050
       },
       {
         "ticker": "298380",
         "name": "에이비엘바이오",
         "market": "KOSDAQ",
-        "close": 53000,
-        "krx_traded_krw": 22029201400,
-        "nxt_traded_krw": 23210462800,
-        "traded_krw": 45239664200
+        "close": 54100,
+        "krx_traded_krw": 25504487700,
+        "nxt_traded_krw": 28937715250,
+        "traded_krw": 54442202950
       },
       {
-        "ticker": "294570",
-        "name": "쿠콘",
+        "ticker": "055550",
+        "name": "신한지주",
+        "market": "KOSPI",
+        "close": 86500,
+        "krx_traded_krw": 48441833550,
+        "nxt_traded_krw": 3792794150,
+        "traded_krw": 52234627700
+      },
+      {
+        "ticker": "226950",
+        "name": "올릭스",
         "market": "KOSDAQ",
-        "close": 34150,
-        "krx_traded_krw": 14477013600,
-        "nxt_traded_krw": 30120092950,
-        "traded_krw": 44597106550
+        "close": 115900,
+        "krx_traded_krw": 33568365550,
+        "nxt_traded_krw": 18117038400,
+        "traded_krw": 51685403950
+      },
+      {
+        "ticker": "445680",
+        "name": "큐리옥스바이오시스템즈",
+        "market": "KOSDAQ",
+        "close": 78000,
+        "krx_traded_krw": 31273578900,
+        "nxt_traded_krw": 20234030250,
+        "traded_krw": 51507609150
+      },
+      {
+        "ticker": "095610",
+        "name": "테스",
+        "market": "KOSDAQ",
+        "close": 103500,
+        "krx_traded_krw": 36230307700,
+        "nxt_traded_krw": 14003858850,
+        "traded_krw": 50234166550
+      },
+      {
+        "ticker": "471800",
+        "name": "에이엘로봇",
+        "market": "KOSDAQ",
+        "close": 30950,
+        "krx_traded_krw": 49721765075,
+        "nxt_traded_krw": 0,
+        "traded_krw": 49721765075
+      },
+      {
+        "ticker": "218410",
+        "name": "RFHIC",
+        "market": "KOSDAQ",
+        "close": 92400,
+        "krx_traded_krw": 26805545450,
+        "nxt_traded_krw": 22240146700,
+        "traded_krw": 49045692150
+      },
+      {
+        "ticker": "096770",
+        "name": "SK이노베이션",
+        "market": "KOSPI",
+        "close": 99700,
+        "krx_traded_krw": 31751319650,
+        "nxt_traded_krw": 17274868400,
+        "traded_krw": 49026188050
+      },
+      {
+        "ticker": "456010",
+        "name": "아이씨티케이",
+        "market": "KOSDAQ",
+        "close": 28400,
+        "krx_traded_krw": 48928100525,
+        "nxt_traded_krw": 0,
+        "traded_krw": 48928100525
+      },
+      {
+        "ticker": "042700",
+        "name": "한미반도체",
+        "market": "KOSPI",
+        "close": 162000,
+        "krx_traded_krw": 32856978900,
+        "nxt_traded_krw": 15740681000,
+        "traded_krw": 48597659900
+      },
+      {
+        "ticker": "035720",
+        "name": "카카오",
+        "market": "KOSPI",
+        "close": 31600,
+        "krx_traded_krw": 48006222300,
+        "nxt_traded_krw": 0,
+        "traded_krw": 48006222300
+      },
+      {
+        "ticker": "053030",
+        "name": "바이넥스",
+        "market": "KOSDAQ",
+        "close": 11490,
+        "krx_traded_krw": 25295141025,
+        "nxt_traded_krw": 22466056395,
+        "traded_krw": 47761197420
+      },
+      {
+        "ticker": "158430",
+        "name": "아톤",
+        "market": "KOSDAQ",
+        "close": 8870,
+        "krx_traded_krw": 47631741420,
+        "nxt_traded_krw": 0,
+        "traded_krw": 47631741420
+      },
+      {
+        "ticker": "006800",
+        "name": "미래에셋증권",
+        "market": "KOSPI",
+        "close": 27350,
+        "krx_traded_krw": 30400235925,
+        "nxt_traded_krw": 17229944575,
+        "traded_krw": 47630180500
       },
       {
         "ticker": "017670",
         "name": "SK텔레콤",
         "market": "KOSPI",
         "close": 74500,
-        "krx_traded_krw": 29724776150,
-        "nxt_traded_krw": 14588338000,
-        "traded_krw": 44313114150
-      },
-      {
-        "ticker": "125490",
-        "name": "한라캐스트",
-        "market": "KOSDAQ",
-        "close": 15410,
-        "krx_traded_krw": 43331556525,
-        "nxt_traded_krw": 0,
-        "traded_krw": 43331556525
-      },
-      {
-        "ticker": "054920",
-        "name": "한컴위드",
-        "market": "KOSDAQ",
-        "close": 6830,
-        "krx_traded_krw": 43021092615,
-        "nxt_traded_krw": 0,
-        "traded_krw": 43021092615
-      },
-      {
-        "ticker": "170920",
-        "name": "엘티씨",
-        "market": "KOSDAQ",
-        "close": 45000,
-        "krx_traded_krw": 42903726900,
-        "nxt_traded_krw": 0,
-        "traded_krw": 42903726900
-      },
-      {
-        "ticker": "353200",
-        "name": "대덕전자",
-        "market": "KOSPI",
-        "close": 80600,
-        "krx_traded_krw": 42841997550,
-        "nxt_traded_krw": 0,
-        "traded_krw": 42841997550
-      },
-      {
-        "ticker": "047050",
-        "name": "포스코인터내셔널",
-        "market": "KOSPI",
-        "close": 54900,
-        "krx_traded_krw": 24433226150,
-        "nxt_traded_krw": 18033419050,
-        "traded_krw": 42466645200
-      },
-      {
-        "ticker": "031980",
-        "name": "피에스케이홀딩스",
-        "market": "KOSDAQ",
-        "close": 152500,
-        "krx_traded_krw": 28225441850,
-        "nxt_traded_krw": 14108859600,
-        "traded_krw": 42334301450
-      },
-      {
-        "ticker": "488280",
-        "name": "에스투더블유",
-        "market": "KOSDAQ",
-        "close": 16800,
-        "krx_traded_krw": 42026446910,
-        "nxt_traded_krw": 0,
-        "traded_krw": 42026446910
-      },
-      {
-        "ticker": "090460",
-        "name": "비에이치",
-        "market": "KOSPI",
-        "close": 20100,
-        "krx_traded_krw": 15979687755,
-        "nxt_traded_krw": 25959129295,
-        "traded_krw": 41938817050
-      },
-      {
-        "ticker": "064350",
-        "name": "현대로템",
-        "market": "KOSPI",
-        "close": 75500,
-        "krx_traded_krw": 29498401100,
-        "nxt_traded_krw": 12302002500,
-        "traded_krw": 41800403600
-      },
-      {
-        "ticker": "354320",
-        "name": "알멕",
-        "market": "KOSDAQ",
-        "close": 68800,
-        "krx_traded_krw": 41428982000,
-        "nxt_traded_krw": 0,
-        "traded_krw": 41428982000
-      },
-      {
-        "ticker": "007660",
-        "name": "이수페타시스",
-        "market": "KOSPI",
-        "close": 74400,
-        "krx_traded_krw": 27135796450,
-        "nxt_traded_krw": 13989009000,
-        "traded_krw": 41124805450
-      },
-      {
-        "ticker": "356860",
-        "name": "티엘비",
-        "market": "KOSDAQ",
-        "close": 45300,
-        "krx_traded_krw": 21220586500,
-        "nxt_traded_krw": 19310601000,
-        "traded_krw": 40531187500
-      },
-      {
-        "ticker": "456160",
-        "name": "지투지바이오",
-        "market": "KOSDAQ",
-        "close": 48450,
-        "krx_traded_krw": 22648327125,
-        "nxt_traded_krw": 17334421825,
-        "traded_krw": 39982748950
-      },
-      {
-        "ticker": "010170",
-        "name": "대한광통신",
-        "market": "KOSDAQ",
-        "close": 13830,
-        "krx_traded_krw": 39857574410,
-        "nxt_traded_krw": 0,
-        "traded_krw": 39857574410
-      },
-      {
-        "ticker": "316140",
-        "name": "우리금융지주",
-        "market": "KOSPI",
-        "close": 30550,
-        "krx_traded_krw": 33526764925,
-        "nxt_traded_krw": 6045956175,
-        "traded_krw": 39572721100
-      },
-      {
-        "ticker": "358570",
-        "name": "지아이이노베이션",
-        "market": "KOSDAQ",
-        "close": 11400,
-        "krx_traded_krw": 21095850335,
-        "nxt_traded_krw": 17594307305,
-        "traded_krw": 38690157640
-      },
-      {
-        "ticker": "038290",
-        "name": "마크로젠",
-        "market": "KOSDAQ",
-        "close": 27100,
-        "krx_traded_krw": 38418971900,
-        "nxt_traded_krw": 0,
-        "traded_krw": 38418971900
-      },
-      {
-        "ticker": "098070",
-        "name": "한텍",
-        "market": "KOSDAQ",
-        "close": 18940,
-        "krx_traded_krw": 8143725990,
-        "nxt_traded_krw": 29851468265,
-        "traded_krw": 37995194255
-      },
-      {
-        "ticker": "062040",
-        "name": "산일전기",
-        "market": "KOSPI",
-        "close": 142500,
-        "krx_traded_krw": 21863148750,
-        "nxt_traded_krw": 14695031200,
-        "traded_krw": 36558179950
-      },
-      {
-        "ticker": "138040",
-        "name": "메리츠금융지주",
-        "market": "KOSPI",
-        "close": 138700,
-        "krx_traded_krw": 29031919300,
-        "nxt_traded_krw": 6811641900,
-        "traded_krw": 35843561200
-      },
-      {
-        "ticker": "327260",
-        "name": "RF머트리얼즈",
-        "market": "KOSDAQ",
-        "close": 40150,
-        "krx_traded_krw": 35302769250,
-        "nxt_traded_krw": 0,
-        "traded_krw": 35302769250
-      },
-      {
-        "ticker": "030530",
-        "name": "원익홀딩스",
-        "market": "KOSDAQ",
-        "close": 29650,
-        "krx_traded_krw": 35023479350,
-        "nxt_traded_krw": 0,
-        "traded_krw": 35023479350
-      },
-      {
-        "ticker": "000810",
-        "name": "삼성화재",
-        "market": "KOSPI",
-        "close": 602000,
-        "krx_traded_krw": 33082181500,
-        "nxt_traded_krw": 1622931500,
-        "traded_krw": 34705113000
-      },
-      {
-        "ticker": "032620",
-        "name": "GC메디아이",
-        "market": "KOSDAQ",
-        "close": 4650,
-        "krx_traded_krw": 33936759224,
-        "nxt_traded_krw": 0,
-        "traded_krw": 33936759224
-      },
-      {
-        "ticker": "092870",
-        "name": "엑시콘",
-        "market": "KOSDAQ",
-        "close": 70000,
-        "krx_traded_krw": 33886503350,
-        "nxt_traded_krw": 0,
-        "traded_krw": 33886503350
-      },
-      {
-        "ticker": "445680",
-        "name": "큐리옥스바이오시스템즈",
-        "market": "KOSDAQ",
-        "close": 71100,
-        "krx_traded_krw": 18755457400,
-        "nxt_traded_krw": 14807337900,
-        "traded_krw": 33562795300
-      },
-      {
-        "ticker": "001450",
-        "name": "현대해상",
-        "market": "KOSPI",
-        "close": 44450,
-        "krx_traded_krw": 27344762925,
-        "nxt_traded_krw": 5986708850,
-        "traded_krw": 33331471775
-      },
-      {
-        "ticker": "494120",
-        "name": "큐리오시스",
-        "market": "KOSDAQ",
-        "close": 29850,
-        "krx_traded_krw": 22733495900,
-        "nxt_traded_krw": 10452011450,
-        "traded_krw": 33185507350
-      },
-      {
-        "ticker": "281820",
-        "name": "케이씨텍",
-        "market": "KOSPI",
-        "close": 104400,
-        "krx_traded_krw": 20283221500,
-        "nxt_traded_krw": 12812772800,
-        "traded_krw": 33095994300
-      },
-      {
-        "ticker": "340450",
-        "name": "지씨지놈",
-        "market": "KOSDAQ",
-        "close": 13570,
-        "krx_traded_krw": 32776100195,
-        "nxt_traded_krw": 0,
-        "traded_krw": 32776100195
-      },
-      {
-        "ticker": "448900",
-        "name": "한국피아이엠",
-        "market": "KOSDAQ",
-        "close": 89900,
-        "krx_traded_krw": 32737099500,
-        "nxt_traded_krw": 0,
-        "traded_krw": 32737099500
-      },
-      {
-        "ticker": "053300",
-        "name": "한국정보인증",
-        "market": "KOSDAQ",
-        "close": 9890,
-        "krx_traded_krw": 31231779925,
-        "nxt_traded_krw": 0,
-        "traded_krw": 31231779925
-      },
-      {
-        "ticker": "035720",
-        "name": "카카오",
-        "market": "KOSPI",
-        "close": 31350,
-        "krx_traded_krw": 31124067425,
-        "nxt_traded_krw": 0,
-        "traded_krw": 31124067425
-      },
-      {
-        "ticker": "136540",
-        "name": "윈스테크넷",
-        "market": "KOSDAQ",
-        "close": 21900,
-        "krx_traded_krw": 31023630750,
-        "nxt_traded_krw": 0,
-        "traded_krw": 31023630750
-      },
-      {
-        "ticker": "092300",
-        "name": "현우산업",
-        "market": "KOSDAQ",
-        "close": 3715,
-        "krx_traded_krw": 30523342890,
-        "nxt_traded_krw": 0,
-        "traded_krw": 30523342890
-      },
-      {
-        "ticker": "009420",
-        "name": "한올바이오파마",
-        "market": "KOSPI",
-        "close": 62200,
-        "krx_traded_krw": 15229906650,
-        "nxt_traded_krw": 15122119900,
-        "traded_krw": 30352026550
-      },
-      {
-        "ticker": "032190",
-        "name": "다우데이타",
-        "market": "KOSDAQ",
-        "close": 22550,
-        "krx_traded_krw": 13864797275,
-        "nxt_traded_krw": 16271379600,
-        "traded_krw": 30136176875
-      },
-      {
-        "ticker": "086280",
-        "name": "현대글로비스",
-        "market": "KOSPI",
-        "close": 226500,
-        "krx_traded_krw": 24264718000,
-        "nxt_traded_krw": 4669511750,
-        "traded_krw": 28934229750
-      },
-      {
-        "ticker": "458870",
-        "name": "씨어스",
-        "market": "KOSDAQ",
-        "close": 23000,
-        "krx_traded_krw": 13219862675,
-        "nxt_traded_krw": 15381263650,
-        "traded_krw": 28601126325
-      },
-      {
-        "ticker": "950200",
-        "name": "소마젠",
-        "market": "KOSDAQ",
-        "close": 6730,
-        "krx_traded_krw": 28484658640,
-        "nxt_traded_krw": 0,
-        "traded_krw": 28484658640
-      },
-      {
-        "ticker": "347850",
-        "name": "디앤디파마텍",
-        "market": "KOSDAQ",
-        "close": 37400,
-        "krx_traded_krw": 28473349100,
-        "nxt_traded_krw": 0,
-        "traded_krw": 28473349100
-      },
-      {
-        "ticker": "493410",
-        "name": "넥스아이",
-        "market": "KOSDAQ",
-        "close": 6300,
-        "krx_traded_krw": 28284258835,
-        "nxt_traded_krw": 0,
-        "traded_krw": 28284258835
-      },
-      {
-        "ticker": "006260",
-        "name": "LS",
-        "market": "KOSPI",
-        "close": 236500,
-        "krx_traded_krw": 18217407250,
-        "nxt_traded_krw": 9880843750,
-        "traded_krw": 28098251000
-      },
-      {
-        "ticker": "141080",
-        "name": "리가켐바이오",
-        "market": "KOSDAQ",
-        "close": 69500,
-        "krx_traded_krw": 14974964250,
-        "nxt_traded_krw": 12953328000,
-        "traded_krw": 27928292250
-      },
-      {
-        "ticker": "033780",
-        "name": "KT&G",
-        "market": "KOSPI",
-        "close": 159800,
-        "krx_traded_krw": 23065502050,
-        "nxt_traded_krw": 4537288600,
-        "traded_krw": 27602790650
-      },
-      {
-        "ticker": "016360",
-        "name": "삼성증권",
-        "market": "KOSPI",
-        "close": 80300,
-        "krx_traded_krw": 18566771750,
-        "nxt_traded_krw": 8913178250,
-        "traded_krw": 27479950000
-      },
-      {
-        "ticker": "007810",
-        "name": "코리아써키트",
-        "market": "KOSPI",
-        "close": 72300,
-        "krx_traded_krw": 13106635900,
-        "nxt_traded_krw": 14023651050,
-        "traded_krw": 27130286950
-      },
-      {
-        "ticker": "127120",
-        "name": "제이에스링크",
-        "market": "KOSDAQ",
-        "close": 25500,
-        "krx_traded_krw": 14873755325,
-        "nxt_traded_krw": 12051520250,
-        "traded_krw": 26925275575
-      },
-      {
-        "ticker": "121600",
-        "name": "나노신소재",
-        "market": "KOSDAQ",
-        "close": 91000,
-        "krx_traded_krw": 17305005650,
-        "nxt_traded_krw": 9467897700,
-        "traded_krw": 26772903350
-      },
-      {
-        "ticker": "000500",
-        "name": "가온전선",
-        "market": "KOSPI",
-        "close": 233500,
-        "krx_traded_krw": 12571324500,
-        "nxt_traded_krw": 13823999000,
-        "traded_krw": 26395323500
-      },
-      {
-        "ticker": "0039P0",
-        "name": "매드업",
-        "market": "KOSDAQ",
-        "close": 15050,
-        "krx_traded_krw": 26296674520,
-        "nxt_traded_krw": 0,
-        "traded_krw": 26296674520
-      },
-      {
-        "ticker": "047040",
-        "name": "대우건설",
-        "market": "KOSPI",
-        "close": 11970,
-        "krx_traded_krw": 25992152855,
-        "nxt_traded_krw": 0,
-        "traded_krw": 25992152855
-      },
-      {
-        "ticker": "088350",
-        "name": "한화생명",
-        "market": "KOSPI",
-        "close": 4170,
-        "krx_traded_krw": 25927252400,
-        "nxt_traded_krw": 0,
-        "traded_krw": 25927252400
-      },
-      {
-        "ticker": "024060",
-        "name": "흥구석유",
-        "market": "KOSDAQ",
-        "close": 10150,
-        "krx_traded_krw": 25566949025,
-        "nxt_traded_krw": 0,
-        "traded_krw": 25566949025
-      },
-      {
-        "ticker": "352820",
-        "name": "하이브",
-        "market": "KOSPI",
-        "close": 176100,
-        "krx_traded_krw": 19475583900,
-        "nxt_traded_krw": 6076637200,
-        "traded_krw": 25552221100
-      },
-      {
-        "ticker": "003550",
-        "name": "LG",
-        "market": "KOSPI",
-        "close": 105100,
-        "krx_traded_krw": 23371210550,
-        "nxt_traded_krw": 2013704600,
-        "traded_krw": 25384915150
-      },
-      {
-        "ticker": "009540",
-        "name": "HD한국조선해양",
-        "market": "KOSPI",
-        "close": 273000,
-        "krx_traded_krw": 22275136000,
-        "nxt_traded_krw": 3054091500,
-        "traded_krw": 25329227500
-      },
-      {
-        "ticker": "240810",
-        "name": "원익IPS",
-        "market": "KOSDAQ",
-        "close": 69800,
-        "krx_traded_krw": 24813030150,
-        "nxt_traded_krw": 0,
-        "traded_krw": 24813030150
-      },
-      {
-        "ticker": "001440",
-        "name": "대한전선",
-        "market": "KOSPI",
-        "close": 21250,
-        "krx_traded_krw": 24741743175,
-        "nxt_traded_krw": 0,
-        "traded_krw": 24741743175
-      },
-      {
-        "ticker": "112610",
-        "name": "씨에스윈드",
-        "market": "KOSPI",
-        "close": 47550,
-        "krx_traded_krw": 24675205975,
-        "nxt_traded_krw": 0,
-        "traded_krw": 24675205975
-      },
-      {
-        "ticker": "006340",
-        "name": "대원전선",
-        "market": "KOSPI",
-        "close": 11490,
-        "krx_traded_krw": 24112714465,
-        "nxt_traded_krw": 0,
-        "traded_krw": 24112714465
-      },
-      {
-        "ticker": "403870",
-        "name": "HPSP",
-        "market": "KOSDAQ",
-        "close": 41050,
-        "krx_traded_krw": 23754416275,
-        "nxt_traded_krw": 0,
-        "traded_krw": 23754416275
+        "krx_traded_krw": 33824422900,
+        "nxt_traded_krw": 12354200950,
+        "traded_krw": 46178623850
       },
       {
         "ticker": "323280",
         "name": "태성",
         "market": "KOSDAQ",
-        "close": 48500,
-        "krx_traded_krw": 11531638000,
-        "nxt_traded_krw": 12221860475,
-        "traded_krw": 23753498475
+        "close": 51900,
+        "krx_traded_krw": 23555099700,
+        "nxt_traded_krw": 22179229900,
+        "traded_krw": 45734329600
       },
       {
-        "ticker": "071050",
-        "name": "한국금융지주",
+        "ticker": "281820",
+        "name": "케이씨텍",
         "market": "KOSPI",
-        "close": 152900,
-        "krx_traded_krw": 19625596350,
-        "nxt_traded_krw": 3959897250,
-        "traded_krw": 23585493600
+        "close": 103300,
+        "krx_traded_krw": 29829018650,
+        "nxt_traded_krw": 15094366850,
+        "traded_krw": 44923385500
       },
       {
-        "ticker": "490470",
-        "name": "세미파이브",
+        "ticker": "042660",
+        "name": "한화오션",
+        "market": "KOSPI",
+        "close": 52900,
+        "krx_traded_krw": 24816776800,
+        "nxt_traded_krw": 19865908500,
+        "traded_krw": 44682685300
+      },
+      {
+        "ticker": "316140",
+        "name": "우리금융지주",
+        "market": "KOSPI",
+        "close": 30000,
+        "krx_traded_krw": 38334881650,
+        "nxt_traded_krw": 5831516375,
+        "traded_krw": 44166398025
+      },
+      {
+        "ticker": "086790",
+        "name": "하나금융지주",
+        "market": "KOSPI",
+        "close": 113800,
+        "krx_traded_krw": 40415268700,
+        "nxt_traded_krw": 3386308950,
+        "traded_krw": 43801577650
+      },
+      {
+        "ticker": "456160",
+        "name": "지투지바이오",
         "market": "KOSDAQ",
-        "close": 16400,
-        "krx_traded_krw": 23517533725,
+        "close": 48550,
+        "krx_traded_krw": 23727429375,
+        "nxt_traded_krw": 18522837950,
+        "traded_krw": 42250267325
+      },
+      {
+        "ticker": "121600",
+        "name": "나노신소재",
+        "market": "KOSDAQ",
+        "close": 97000,
+        "krx_traded_krw": 29597106100,
+        "nxt_traded_krw": 12646542100,
+        "traded_krw": 42243648200
+      },
+      {
+        "ticker": "007660",
+        "name": "이수페타시스",
+        "market": "KOSPI",
+        "close": 73400,
+        "krx_traded_krw": 30648782400,
+        "nxt_traded_krw": 10782450150,
+        "traded_krw": 41431232550
+      },
+      {
+        "ticker": "493410",
+        "name": "넥스아이",
+        "market": "KOSDAQ",
+        "close": 6480,
+        "krx_traded_krw": 40735883895,
         "nxt_traded_krw": 0,
-        "traded_krw": 23517533725
+        "traded_krw": 40735883895
       },
       {
-        "ticker": "267270",
-        "name": "HD건설기계",
+        "ticker": "356860",
+        "name": "티엘비",
+        "market": "KOSDAQ",
+        "close": 45350,
+        "krx_traded_krw": 22535018250,
+        "nxt_traded_krw": 17966264150,
+        "traded_krw": 40501282400
+      },
+      {
+        "ticker": "141080",
+        "name": "리가켐바이오",
+        "market": "KOSDAQ",
+        "close": 71200,
+        "krx_traded_krw": 22237952550,
+        "nxt_traded_krw": 17978654100,
+        "traded_krw": 40216606650
+      },
+      {
+        "ticker": "066970",
+        "name": "엘앤에프",
         "market": "KOSPI",
-        "close": 89300,
-        "krx_traded_krw": 15488846650,
-        "nxt_traded_krw": 7966470150,
-        "traded_krw": 23455316800
-      },
-      {
-        "ticker": "336260",
-        "name": "두산퓨얼셀",
-        "market": "KOSPI",
-        "close": 30450,
-        "krx_traded_krw": 12803708000,
-        "nxt_traded_krw": 10541329675,
-        "traded_krw": 23345037675
-      },
-      {
-        "ticker": "150900",
-        "name": "파수AI",
-        "market": "KOSDAQ",
-        "close": 12170,
-        "krx_traded_krw": 23311439835,
-        "nxt_traded_krw": 0,
-        "traded_krw": 23311439835
-      },
-      {
-        "ticker": "002990",
-        "name": "금호건설",
-        "market": "KOSPI",
-        "close": 11120,
-        "krx_traded_krw": 23194468945,
-        "nxt_traded_krw": 0,
-        "traded_krw": 23194468945
-      },
-      {
-        "ticker": "126340",
-        "name": "비나텍",
-        "market": "KOSDAQ",
-        "close": 105000,
-        "krx_traded_krw": 13159857850,
-        "nxt_traded_krw": 9976203650,
-        "traded_krw": 23136061500
-      },
-      {
-        "ticker": "089970",
-        "name": "브이엠",
-        "market": "KOSDAQ",
-        "close": 35850,
-        "krx_traded_krw": 11628449825,
-        "nxt_traded_krw": 11476536525,
-        "traded_krw": 23104986350
-      },
-      {
-        "ticker": "319660",
-        "name": "피에스케이",
-        "market": "KOSDAQ",
-        "close": 83300,
-        "krx_traded_krw": 13826021950,
-        "nxt_traded_krw": 8830163150,
-        "traded_krw": 22656185100
-      },
-      {
-        "ticker": "103590",
-        "name": "일진전기",
-        "market": "KOSPI",
-        "close": 64900,
-        "krx_traded_krw": 11609160300,
-        "nxt_traded_krw": 10983843450,
-        "traded_krw": 22593003750
-      },
-      {
-        "ticker": "271160",
-        "name": "하나에어로",
-        "market": "KOSDAQ",
-        "close": 7630,
-        "krx_traded_krw": 22119716550,
-        "nxt_traded_krw": 0,
-        "traded_krw": 22119716550
+        "close": 75200,
+        "krx_traded_krw": 22802979750,
+        "nxt_traded_krw": 17295384150,
+        "traded_krw": 40098363900
       },
       {
         "ticker": "192820",
         "name": "코스맥스",
         "market": "KOSPI",
-        "close": 330500,
-        "krx_traded_krw": 16337863500,
-        "nxt_traded_krw": 5540357750,
-        "traded_krw": 21878221250
+        "close": 330000,
+        "krx_traded_krw": 32501003000,
+        "nxt_traded_krw": 6153000000,
+        "traded_krw": 38654003000
       },
       {
-        "ticker": "089030",
-        "name": "테크윙",
+        "ticker": "181710",
+        "name": "NHN",
+        "market": "KOSPI",
+        "close": 84500,
+        "krx_traded_krw": 28049569150,
+        "nxt_traded_krw": 10172576300,
+        "traded_krw": 38222145450
+      },
+      {
+        "ticker": "458870",
+        "name": "씨어스",
         "market": "KOSDAQ",
-        "close": 31800,
-        "krx_traded_krw": 21734703100,
+        "close": 24400,
+        "krx_traded_krw": 16231065275,
+        "nxt_traded_krw": 21056865575,
+        "traded_krw": 37287930850
+      },
+      {
+        "ticker": "006340",
+        "name": "대원전선",
+        "market": "KOSPI",
+        "close": 11820,
+        "krx_traded_krw": 37128562390,
         "nxt_traded_krw": 0,
-        "traded_krw": 21734703100
+        "traded_krw": 37128562390
       },
       {
-        "ticker": "476830",
-        "name": "알지노믹스",
+        "ticker": "000720",
+        "name": "현대건설",
+        "market": "KOSPI",
+        "close": 90800,
+        "krx_traded_krw": 26885062500,
+        "nxt_traded_krw": 10184233750,
+        "traded_krw": 37069296250
+      },
+      {
+        "ticker": "010140",
+        "name": "삼성중공업",
+        "market": "KOSPI",
+        "close": 15910,
+        "krx_traded_krw": 25362790580,
+        "nxt_traded_krw": 11193835095,
+        "traded_krw": 36556625675
+      },
+      {
+        "ticker": "138040",
+        "name": "메리츠금융지주",
+        "market": "KOSPI",
+        "close": 138400,
+        "krx_traded_krw": 29307906950,
+        "nxt_traded_krw": 6792916600,
+        "traded_krw": 36100823550
+      },
+      {
+        "ticker": "128940",
+        "name": "한미약품",
+        "market": "KOSPI",
+        "close": 451500,
+        "krx_traded_krw": 23199420500,
+        "nxt_traded_krw": 12572881500,
+        "traded_krw": 35772302000
+      },
+      {
+        "ticker": "000810",
+        "name": "삼성화재",
+        "market": "KOSPI",
+        "close": 604000,
+        "krx_traded_krw": 33196111500,
+        "nxt_traded_krw": 1905964500,
+        "traded_krw": 35102076000
+      },
+      {
+        "ticker": "376900",
+        "name": "로킷헬스케어",
         "market": "KOSDAQ",
-        "close": 32500,
-        "krx_traded_krw": 11015302425,
-        "nxt_traded_krw": 10670436700,
-        "traded_krw": 21685739125
+        "close": 27300,
+        "krx_traded_krw": 10583696425,
+        "nxt_traded_krw": 24478090050,
+        "traded_krw": 35061786475
       },
       {
-        "ticker": "005830",
-        "name": "DB손해보험",
+        "ticker": "457190",
+        "name": "이수스페셜티케미컬",
         "market": "KOSPI",
-        "close": 178200,
-        "krx_traded_krw": 20397151050,
-        "nxt_traded_krw": 1204455800,
-        "traded_krw": 21601606850
+        "close": 91300,
+        "krx_traded_krw": 18145669250,
+        "nxt_traded_krw": 16694753000,
+        "traded_krw": 34840422250
       },
       {
-        "ticker": "259960",
-        "name": "크래프톤",
-        "market": "KOSPI",
-        "close": 206500,
-        "krx_traded_krw": 19869814650,
-        "nxt_traded_krw": 1647306000,
-        "traded_krw": 21517120650
-      },
-      {
-        "ticker": "267250",
-        "name": "HD현대",
-        "market": "KOSPI",
-        "close": 157200,
-        "krx_traded_krw": 17353627000,
-        "nxt_traded_krw": 4067626600,
-        "traded_krw": 21421253600
-      },
-      {
-        "ticker": "491000",
-        "name": "리브스메드",
+        "ticker": "031980",
+        "name": "피에스케이홀딩스",
         "market": "KOSDAQ",
-        "close": 26800,
-        "krx_traded_krw": 21413491950,
+        "close": 152300,
+        "krx_traded_krw": 24056623900,
+        "nxt_traded_krw": 10627574850,
+        "traded_krw": 34684198750
+      },
+      {
+        "ticker": "039030",
+        "name": "이오테크닉스",
+        "market": "KOSDAQ",
+        "close": 294500,
+        "krx_traded_krw": 24899270750,
+        "nxt_traded_krw": 9686728750,
+        "traded_krw": 34585999500
+      },
+      {
+        "ticker": "340450",
+        "name": "지씨지놈",
+        "market": "KOSDAQ",
+        "close": 14910,
+        "krx_traded_krw": 32995204400,
         "nxt_traded_krw": 0,
-        "traded_krw": 21413491950
+        "traded_krw": 32995204400
       },
       {
-        "ticker": "443670",
-        "name": "에스피소프트",
+        "ticker": "119850",
+        "name": "지엔씨에너지",
         "market": "KOSDAQ",
-        "close": 6210,
-        "krx_traded_krw": 21377409925,
+        "close": 33800,
+        "krx_traded_krw": 16960762950,
+        "nxt_traded_krw": 15940730675,
+        "traded_krw": 32901493625
+      },
+      {
+        "ticker": "086280",
+        "name": "현대글로비스",
+        "market": "KOSPI",
+        "close": 228500,
+        "krx_traded_krw": 25760301500,
+        "nxt_traded_krw": 7137982500,
+        "traded_krw": 32898284000
+      },
+      {
+        "ticker": "475150",
+        "name": "SK이터닉스",
+        "market": "KOSPI",
+        "close": 38100,
+        "krx_traded_krw": 32884076025,
         "nxt_traded_krw": 0,
-        "traded_krw": 21377409925
+        "traded_krw": 32884076025
       },
       {
-        "ticker": "189300",
-        "name": "인텔리안테크",
+        "ticker": "347850",
+        "name": "디앤디파마텍",
         "market": "KOSDAQ",
-        "close": 78000,
-        "krx_traded_krw": 13467288300,
-        "nxt_traded_krw": 7738602900,
-        "traded_krw": 21205891200
-      },
-      {
-        "ticker": "088980",
-        "name": "맥쿼리인프라",
-        "market": "KOSPI",
-        "close": 9250,
-        "krx_traded_krw": 21196286420,
+        "close": 38300,
+        "krx_traded_krw": 32031510375,
         "nxt_traded_krw": 0,
-        "traded_krw": 21196286420
-      },
-      {
-        "ticker": "161890",
-        "name": "한국콜마",
-        "market": "KOSPI",
-        "close": 123900,
-        "krx_traded_krw": 14633250800,
-        "nxt_traded_krw": 6514972200,
-        "traded_krw": 21148223000
-      },
-      {
-        "ticker": "174900",
-        "name": "앱클론",
-        "market": "KOSDAQ",
-        "close": 25100,
-        "krx_traded_krw": 21115632925,
-        "nxt_traded_krw": 0,
-        "traded_krw": 21115632925
-      },
-      {
-        "ticker": "180640",
-        "name": "한진칼",
-        "market": "KOSPI",
-        "close": 167700,
-        "krx_traded_krw": 14982382700,
-        "nxt_traded_krw": 6011749100,
-        "traded_krw": 20994131800
-      },
-      {
-        "ticker": "078930",
-        "name": "GS",
-        "market": "KOSPI",
-        "close": 72700,
-        "krx_traded_krw": 16147539350,
-        "nxt_traded_krw": 4711333850,
-        "traded_krw": 20858873200
-      },
-      {
-        "ticker": "338220",
-        "name": "뷰노",
-        "market": "KOSDAQ",
-        "close": 7990,
-        "krx_traded_krw": 4497434990,
-        "nxt_traded_krw": 16314167620,
-        "traded_krw": 20811602610
+        "traded_krw": 32031510375
       },
       {
         "ticker": "0159M0",
         "name": "엠디에스코리아",
         "market": "KOSDAQ",
-        "close": 11380,
-        "krx_traded_krw": 20798707080,
+        "close": 11660,
+        "krx_traded_krw": 31495002375,
         "nxt_traded_krw": 0,
-        "traded_krw": 20798707080
+        "traded_krw": 31495002375
       },
       {
-        "ticker": "052690",
-        "name": "한전기술",
+        "ticker": "010130",
+        "name": "고려아연",
         "market": "KOSPI",
-        "close": 83800,
-        "krx_traded_krw": 11560097450,
-        "nxt_traded_krw": 9188474600,
-        "traded_krw": 20748572050
+        "close": 969000,
+        "krx_traded_krw": 17787515000,
+        "nxt_traded_krw": 13079138500,
+        "traded_krw": 30866653500
+      },
+      {
+        "ticker": "377300",
+        "name": "카카오페이",
+        "market": "KOSPI",
+        "close": 33600,
+        "krx_traded_krw": 19073349725,
+        "nxt_traded_krw": 11202198800,
+        "traded_krw": 30275548525
+      },
+      {
+        "ticker": "003230",
+        "name": "삼양식품",
+        "market": "KOSPI",
+        "close": 1110000,
+        "krx_traded_krw": 18248937000,
+        "nxt_traded_krw": 11906019500,
+        "traded_krw": 30154956500
+      },
+      {
+        "ticker": "237690",
+        "name": "에스티팜",
+        "market": "KOSDAQ",
+        "close": 93200,
+        "krx_traded_krw": 19226260100,
+        "nxt_traded_krw": 10845129050,
+        "traded_krw": 30071389150
+      },
+      {
+        "ticker": "295310",
+        "name": "에이치브이엠",
+        "market": "KOSDAQ",
+        "close": 90700,
+        "krx_traded_krw": 18530580150,
+        "nxt_traded_krw": 11437149600,
+        "traded_krw": 29967729750
+      },
+      {
+        "ticker": "0161M0",
+        "name": "네오사피엔스",
+        "market": "KOSDAQ",
+        "close": 7480,
+        "krx_traded_krw": 29098928735,
+        "nxt_traded_krw": 0,
+        "traded_krw": 29098928735
+      },
+      {
+        "ticker": "030530",
+        "name": "원익홀딩스",
+        "market": "KOSDAQ",
+        "close": 29600,
+        "krx_traded_krw": 28983412000,
+        "nxt_traded_krw": 0,
+        "traded_krw": 28983412000
+      },
+      {
+        "ticker": "394800",
+        "name": "쓰리빌리언",
+        "market": "KOSDAQ",
+        "close": 11790,
+        "krx_traded_krw": 14692293865,
+        "nxt_traded_krw": 14047023095,
+        "traded_krw": 28739316960
+      },
+      {
+        "ticker": "448900",
+        "name": "한국피아이엠",
+        "market": "KOSDAQ",
+        "close": 32300,
+        "krx_traded_krw": 28718025300,
+        "nxt_traded_krw": 0,
+        "traded_krw": 28718025300
+      },
+      {
+        "ticker": "010170",
+        "name": "대한광통신",
+        "market": "KOSDAQ",
+        "close": 13600,
+        "krx_traded_krw": 28379009680,
+        "nxt_traded_krw": 0,
+        "traded_krw": 28379009680
+      },
+      {
+        "ticker": "047810",
+        "name": "한국항공우주",
+        "market": "KOSPI",
+        "close": 111300,
+        "krx_traded_krw": 21965176200,
+        "nxt_traded_krw": 5698235450,
+        "traded_krw": 27663411650
+      },
+      {
+        "ticker": "170920",
+        "name": "엘티씨",
+        "market": "KOSDAQ",
+        "close": 40000,
+        "krx_traded_krw": 27577277875,
+        "nxt_traded_krw": 0,
+        "traded_krw": 27577277875
+      },
+      {
+        "ticker": "950200",
+        "name": "소마젠",
+        "market": "KOSDAQ",
+        "close": 8740,
+        "krx_traded_krw": 27319834820,
+        "nxt_traded_krw": 0,
+        "traded_krw": 27319834820
+      },
+      {
+        "ticker": "064350",
+        "name": "현대로템",
+        "market": "KOSPI",
+        "close": 74100,
+        "krx_traded_krw": 18153477450,
+        "nxt_traded_krw": 9080442350,
+        "traded_krw": 27233919800
+      },
+      {
+        "ticker": "067920",
+        "name": "이글루",
+        "market": "KOSDAQ",
+        "close": 15620,
+        "krx_traded_krw": 27132905500,
+        "nxt_traded_krw": 0,
+        "traded_krw": 27132905500
+      },
+      {
+        "ticker": "001440",
+        "name": "대한전선",
+        "market": "KOSPI",
+        "close": 21500,
+        "krx_traded_krw": 26247844200,
+        "nxt_traded_krw": 0,
+        "traded_krw": 26247844200
+      },
+      {
+        "ticker": "0009K0",
+        "name": "에임드바이오",
+        "market": "KOSDAQ",
+        "close": 21600,
+        "krx_traded_krw": 14090076585,
+        "nxt_traded_krw": 12142049665,
+        "traded_krw": 26232126250
+      },
+      {
+        "ticker": "009540",
+        "name": "HD한국조선해양",
+        "market": "KOSPI",
+        "close": 273500,
+        "krx_traded_krw": 22318323750,
+        "nxt_traded_krw": 3751587500,
+        "traded_krw": 26069911250
+      },
+      {
+        "ticker": "136540",
+        "name": "윈스테크넷",
+        "market": "KOSDAQ",
+        "close": 22250,
+        "krx_traded_krw": 25925529450,
+        "nxt_traded_krw": 0,
+        "traded_krw": 25925529450
+      },
+      {
+        "ticker": "150900",
+        "name": "파수AI",
+        "market": "KOSDAQ",
+        "close": 13400,
+        "krx_traded_krw": 25813072075,
+        "nxt_traded_krw": 0,
+        "traded_krw": 25813072075
+      },
+      {
+        "ticker": "078930",
+        "name": "GS",
+        "market": "KOSPI",
+        "close": 70900,
+        "krx_traded_krw": 19477581750,
+        "nxt_traded_krw": 5723127950,
+        "traded_krw": 25200709700
+      },
+      {
+        "ticker": "002990",
+        "name": "금호건설",
+        "market": "KOSPI",
+        "close": 11660,
+        "krx_traded_krw": 24966666755,
+        "nxt_traded_krw": 0,
+        "traded_krw": 24966666755
+      },
+      {
+        "ticker": "0088M0",
+        "name": "메쥬",
+        "market": "KOSDAQ",
+        "close": 19840,
+        "krx_traded_krw": 24836424670,
+        "nxt_traded_krw": 0,
+        "traded_krw": 24836424670
+      },
+      {
+        "ticker": "000100",
+        "name": "유한양행",
+        "market": "KOSPI",
+        "close": 78000,
+        "krx_traded_krw": 16534284800,
+        "nxt_traded_krw": 7819516950,
+        "traded_krw": 24353801750
+      },
+      {
+        "ticker": "009420",
+        "name": "한올바이오파마",
+        "market": "KOSPI",
+        "close": 62500,
+        "krx_traded_krw": 18605497700,
+        "nxt_traded_krw": 5715148100,
+        "traded_krw": 24320645800
+      },
+      {
+        "ticker": "016360",
+        "name": "삼성증권",
+        "market": "KOSPI",
+        "close": 79200,
+        "krx_traded_krw": 18311908500,
+        "nxt_traded_krw": 5664023850,
+        "traded_krw": 23975932350
+      },
+      {
+        "ticker": "033780",
+        "name": "KT&G",
+        "market": "KOSPI",
+        "close": 160500,
+        "krx_traded_krw": 20603967700,
+        "nxt_traded_krw": 3295114400,
+        "traded_krw": 23899082100
+      },
+      {
+        "ticker": "0147B0",
+        "name": "래블업",
+        "market": "KOSDAQ",
+        "close": 23100,
+        "krx_traded_krw": 23804743405,
+        "nxt_traded_krw": 0,
+        "traded_krw": 23804743405
+      },
+      {
+        "ticker": "062040",
+        "name": "산일전기",
+        "market": "KOSPI",
+        "close": 141300,
+        "krx_traded_krw": 13772046000,
+        "nxt_traded_krw": 10031319750,
+        "traded_krw": 23803365750
+      },
+      {
+        "ticker": "211270",
+        "name": "AP위성",
+        "market": "KOSDAQ",
+        "close": 14260,
+        "krx_traded_krw": 23746594940,
+        "nxt_traded_krw": 0,
+        "traded_krw": 23746594940
+      },
+      {
+        "ticker": "403870",
+        "name": "HPSP",
+        "market": "KOSDAQ",
+        "close": 41700,
+        "krx_traded_krw": 23709271250,
+        "nxt_traded_krw": 0,
+        "traded_krw": 23709271250
+      },
+      {
+        "ticker": "108860",
+        "name": "셀바스AI",
+        "market": "KOSDAQ",
+        "close": 9410,
+        "krx_traded_krw": 23578072020,
+        "nxt_traded_krw": 0,
+        "traded_krw": 23578072020
+      },
+      {
+        "ticker": "058470",
+        "name": "리노공업",
+        "market": "KOSDAQ",
+        "close": 53600,
+        "krx_traded_krw": 18445010050,
+        "nxt_traded_krw": 4923643750,
+        "traded_krw": 23368653800
+      },
+      {
+        "ticker": "326030",
+        "name": "SK바이오팜",
+        "market": "KOSPI",
+        "close": 91100,
+        "krx_traded_krw": 14450257400,
+        "nxt_traded_krw": 8884585500,
+        "traded_krw": 23334842900
+      },
+      {
+        "ticker": "071050",
+        "name": "한국금융지주",
+        "market": "KOSPI",
+        "close": 154100,
+        "krx_traded_krw": 20965093600,
+        "nxt_traded_krw": 2269466050,
+        "traded_krw": 23234559650
+      },
+      {
+        "ticker": "354320",
+        "name": "알멕",
+        "market": "KOSDAQ",
+        "close": 71000,
+        "krx_traded_krw": 23038478500,
+        "nxt_traded_krw": 0,
+        "traded_krw": 23038478500
+      },
+      {
+        "ticker": "261780",
+        "name": "아리바이오랩",
+        "market": "KOSDAQ",
+        "close": 4810,
+        "krx_traded_krw": 22908126488,
+        "nxt_traded_krw": 0,
+        "traded_krw": 22908126488
+      },
+      {
+        "ticker": "036540",
+        "name": "SFA반도체",
+        "market": "KOSDAQ",
+        "close": 9320,
+        "krx_traded_krw": 22837067850,
+        "nxt_traded_krw": 0,
+        "traded_krw": 22837067850
+      },
+      {
+        "ticker": "125490",
+        "name": "한라캐스트",
+        "market": "KOSDAQ",
+        "close": 15400,
+        "krx_traded_krw": 22764233840,
+        "nxt_traded_krw": 0,
+        "traded_krw": 22764233840
+      },
+      {
+        "ticker": "006110",
+        "name": "삼아알미늄",
+        "market": "KOSPI",
+        "close": 63300,
+        "krx_traded_krw": 12668343450,
+        "nxt_traded_krw": 9889738900,
+        "traded_krw": 22558082350
+      },
+      {
+        "ticker": "140410",
+        "name": "메지온",
+        "market": "KOSDAQ",
+        "close": 80200,
+        "krx_traded_krw": 22463907950,
+        "nxt_traded_krw": 0,
+        "traded_krw": 22463907950
+      },
+      {
+        "ticker": "0039P0",
+        "name": "매드업",
+        "market": "KOSDAQ",
+        "close": 15370,
+        "krx_traded_krw": 21880649085,
+        "nxt_traded_krw": 0,
+        "traded_krw": 21880649085
+      },
+      {
+        "ticker": "015760",
+        "name": "한국전력",
+        "market": "KOSPI",
+        "close": 27200,
+        "krx_traded_krw": 14265379075,
+        "nxt_traded_krw": 7600752950,
+        "traded_krw": 21866132025
+      },
+      {
+        "ticker": "411080",
+        "name": "샌즈랩",
+        "market": "KOSDAQ",
+        "close": 8440,
+        "krx_traded_krw": 21854791535,
+        "nxt_traded_krw": 0,
+        "traded_krw": 21854791535
+      },
+      {
+        "ticker": "003550",
+        "name": "LG",
+        "market": "KOSPI",
+        "close": 105600,
+        "krx_traded_krw": 19853565100,
+        "nxt_traded_krw": 1910448250,
+        "traded_krw": 21764013350
+      },
+      {
+        "ticker": "020150",
+        "name": "롯데에너지머티리얼즈",
+        "market": "KOSPI",
+        "close": 51500,
+        "krx_traded_krw": 12787138075,
+        "nxt_traded_krw": 8946807500,
+        "traded_krw": 21733945575
+      },
+      {
+        "ticker": "240810",
+        "name": "원익IPS",
+        "market": "KOSDAQ",
+        "close": 69400,
+        "krx_traded_krw": 21700299500,
+        "nxt_traded_krw": 0,
+        "traded_krw": 21700299500
+      },
+      {
+        "ticker": "208370",
+        "name": "셀바스헬스케어",
+        "market": "KOSDAQ",
+        "close": 2675,
+        "krx_traded_krw": 21497739150,
+        "nxt_traded_krw": 0,
+        "traded_krw": 21497739150
+      },
+      {
+        "ticker": "028300",
+        "name": "HLB",
+        "market": "KOSDAQ",
+        "close": 30150,
+        "krx_traded_krw": 11438257725,
+        "nxt_traded_krw": 9886814675,
+        "traded_krw": 21325072400
+      },
+      {
+        "ticker": "028670",
+        "name": "팬오션",
+        "market": "KOSPI",
+        "close": 5870,
+        "krx_traded_krw": 21281269865,
+        "nxt_traded_krw": 0,
+        "traded_krw": 21281269865
+      },
+      {
+        "ticker": "294570",
+        "name": "쿠콘",
+        "market": "KOSDAQ",
+        "close": 35450,
+        "krx_traded_krw": 10154977650,
+        "nxt_traded_krw": 11078368025,
+        "traded_krw": 21233345675
+      },
+      {
+        "ticker": "004020",
+        "name": "현대제철",
+        "market": "KOSPI",
+        "close": 32550,
+        "krx_traded_krw": 14680177000,
+        "nxt_traded_krw": 6479898700,
+        "traded_krw": 21160075700
+      },
+      {
+        "ticker": "170790",
+        "name": "파이오링크",
+        "market": "KOSDAQ",
+        "close": 25600,
+        "krx_traded_krw": 21159836250,
+        "nxt_traded_krw": 0,
+        "traded_krw": 21159836250
+      },
+      {
+        "ticker": "047040",
+        "name": "대우건설",
+        "market": "KOSPI",
+        "close": 11720,
+        "krx_traded_krw": 20892670690,
+        "nxt_traded_krw": 0,
+        "traded_krw": 20892670690
+      },
+      {
+        "ticker": "358570",
+        "name": "지아이이노베이션",
+        "market": "KOSDAQ",
+        "close": 11890,
+        "krx_traded_krw": 12575663115,
+        "nxt_traded_krw": 8301782700,
+        "traded_krw": 20877445815
+      },
+      {
+        "ticker": "488280",
+        "name": "에스투더블유",
+        "market": "KOSDAQ",
+        "close": 17080,
+        "krx_traded_krw": 20860621430,
+        "nxt_traded_krw": 0,
+        "traded_krw": 20860621430
+      },
+      {
+        "ticker": "161890",
+        "name": "한국콜마",
+        "market": "KOSPI",
+        "close": 124500,
+        "krx_traded_krw": 15147197100,
+        "nxt_traded_krw": 5583631950,
+        "traded_krw": 20730829050
+      },
+      {
+        "ticker": "011780",
+        "name": "금호석유화학",
+        "market": "KOSPI",
+        "close": 116100,
+        "krx_traded_krw": 17726639400,
+        "nxt_traded_krw": 2872734550,
+        "traded_krw": 20599373950
+      },
+      {
+        "ticker": "443670",
+        "name": "에스피소프트",
+        "market": "KOSDAQ",
+        "close": 6540,
+        "krx_traded_krw": 20496656085,
+        "nxt_traded_krw": 0,
+        "traded_krw": 20496656085
       }
     ],
     "coverage": "KRX + NXT regular/closing; NXT block/basket excluded",
     "investor_flow_scope": "KRX ONLY; no NXT investor net flows",
     "matched_nxt_codes": 597,
     "unmatched_nxt_codes": 1,
-    "krx_universe_count": 2630,
-    "source_nxt_day": "2026-12-29"
+    "krx_universe_count": 2633,
+    "source_nxt_day": "2026-12-30"
   },
   "market_flows": {},
-  "errors": [
-    "KRX 2026-12-31: DataValidationError: KRX KOSPI: 빈/비정상 API 응답",
-    "KRX 2026-12-30: DataValidationError: KRX KOSPI: 빈/비정상 API 응답"
-  ],
-  "notice": "T+1 EOD stocks only. Trade date verified from source, not collection time. Foreign and institutional investor net purchases are NOT in this file. aikstockdata license: attribution, noncommercial use only."
+  "errors": [],
+  "notice": "KRX daily stock turnover only. No investor net purchases."
 }
