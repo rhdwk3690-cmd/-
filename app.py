@@ -8,6 +8,27 @@ import streamlit as st
 from dashboard_notes import note, show_notes
 
 st.set_page_config(page_title='광부 투자터미널', page_icon='⛏️', layout='wide', initial_sidebar_state='auto')
+# Refresh old workers once after a deployment with file watching disabled.
+import sys
+import importlib
+import threading
+@st.cache_resource(show_spinner=False)
+def _deployment_lock():
+    return threading.RLock()
+
+with _deployment_lock():
+    for _name in ('scripts.collect_signal_close','scripts.kis_quotes','scripts.kis_activity',
+                  'scripts.kis_close','scripts.kis_night','night_ui','kofia_runtime',
+                  'dashboard_quality','terminal_ui','market_signal_qa','downturn_ui',
+                  'rotation_ui','close_loader'):
+        _mod = sys.modules.get(_name)
+        if _mod is None or not getattr(_mod,'__file__', None) or getattr(getattr(_mod,'__spec__',None),'_initializing',False):
+            continue
+        _stamp = os.stat(_mod.__file__).st_mtime_ns
+        if getattr(_mod,'_desk_loaded_stamp',None) != _stamp:
+            importlib.reload(_mod)
+            _mod._desk_loaded_stamp = _stamp
+
 import terminal_ui as desk
 desk.theme()
 
@@ -276,6 +297,8 @@ def market_signal():
     close_stamp = signal_stamp()
     if 'miner_signal_view' not in st.session_state:
         st.session_state.miner_signal_view = '종합'
+    if st.session_state.miner_signal_view == '주도주 교체':
+        st.session_state.miner_signal_view = '주도주 찾기'
     view = st.session_state.miner_signal_view
     if view != '종합':
         if st.button('←  시장 신호 종합으로 돌아가기', key='miner_signal_back'):

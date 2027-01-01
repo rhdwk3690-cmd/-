@@ -44,7 +44,8 @@ def assess_market_signal(frame, live_state_fn, *, now=None, preview=False):
     lastdate=frame.index[-1]
     answer['date']=_day(lastdate)
     clock=(now or datetime.now(KST)).date()
-    lag=(clock-lastdate.date()).days
+    from scripts.kr_sessions import age
+    lag=age(clock,lastdate.date())
     if lag<0 or lag>4:
         return hold(f'지수 기준일 지연/미래 날짜: {answer["date"]}')
 
