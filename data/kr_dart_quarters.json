@@ -1,16 +1,16 @@
 {
   "source": "OpenDART official periodic financial statements",
-  "collected_at_kst": "2027-01-01T05:05:27.255842+09:00",
+  "collected_at_kst": "2027-01-02T05:08:10.313166+09:00",
   "data_quality": "current_endpoint_may_reflect_restatements_not_point_in_time",
   "target_universe": "saved TOP200",
   "universe_asof": "2026-12-30",
   "coverage": {
     "in_top200": 200,
     "universe": 200,
-    "latest_batch_count": 12,
-    "last_successes": 12,
+    "latest_batch_count": 7,
+    "last_successes": 6,
     "last_failures": 0,
-    "api_calls": 34
+    "api_calls": 12
   },
   "notes": "Current OpenDART APIs may include later restatements. Original statutory filing date recorded, but not audited PIT. Fiscal Q4 = audited FY - Q3 YTD; separate financial statement scope not mixed with consolidated. Missing values stay null.",
   "rows": {
@@ -138,7 +138,7 @@
       "status": "no_corp_code",
       "name": "삼성전자우",
       "code": "005935",
-      "checked_at": "2026-12-26T03:52:49.045100+09:00"
+      "checked_at": "2027-01-02T05:08:06.743377+09:00"
     },
     "402340": {
       "status": "ok",
@@ -543,7 +543,7 @@
       "code": "032830",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-26T03:52:52.143359+09:00"
+      "checked_at": "2027-01-02T05:08:10.313107+09:00"
     },
     "055550": {
       "status": "missing_financials",
@@ -4599,7 +4599,7 @@
       "code": "016360",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-26T03:52:50.226415+09:00"
+      "checked_at": "2027-01-02T05:08:08.381593+09:00"
     },
     "028670": {
       "status": "ok",
@@ -7355,7 +7355,7 @@
       "code": "027360",
       "period": "2026Q3",
       "filing_date": "2026-11-16",
-      "checked_at": "2026-12-26T03:52:51.107249+09:00"
+      "checked_at": "2027-01-02T05:08:09.277395+09:00"
     },
     "209640": {
       "status": "ok",
@@ -11098,7 +11098,7 @@
       "status": "no_original_filing",
       "name": "엔키화이트햇",
       "code": "0091L0",
-      "checked_at": "2026-12-26T03:52:49.333838+09:00"
+      "checked_at": "2027-01-02T05:08:07.029504+09:00"
     },
     "0035S0": {
       "status": "partial",
@@ -13135,7 +13135,7 @@
       "status": "no_original_filing",
       "name": "엠디에스코리아",
       "code": "0159M0",
-      "checked_at": "2026-12-25T03:59:31.586254+09:00"
+      "checked_at": "2027-01-02T05:08:06.743323+09:00"
     },
     "229640": {
       "status": "ok",
@@ -13216,7 +13216,7 @@
       "status": "no_original_filing",
       "name": "제논",
       "code": "0158J0",
-      "checked_at": "2026-12-26T03:52:43.797861+09:00"
+      "checked_at": "2027-01-02T05:08:07.317012+09:00"
     },
     "090460": {
       "status": "ok",
