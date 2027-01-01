@@ -2578,7 +2578,7 @@
   "status": "ok",
   "live_start": "2026-11-02",
   "asof": "2026-12-30",
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "source": "KRX Open API 일봉 + OpenDART 분기 실적(기존 수집 파일)",
   "new_signals": 0,
   "events": [],
