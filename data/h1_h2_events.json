@@ -1,1 +1,83 @@
-{"asof":null,"events":[],"live_start":"2026-11-02","new_signals":0,"source":"KRX Open API 일봉 + OpenDART 분기 실적(기존 수집 파일)","status":"waiting_first_collection","summary":[],"updated_at":null}
+{
+ "status": "ok",
+ "live_start": "2026-11-02",
+ "asof": "2026-12-30",
+ "updated_at": "2027-01-01",
+ "source": "KRX Open API 일봉 + OpenDART 분기 실적(기존 수집 파일)",
+ "new_signals": 0,
+ "events": [],
+ "summary": [
+  {
+   "horizon": 20,
+   "group": "H1 전체",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 20,
+   "group": "H2-A 매출성장",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 20,
+   "group": "H2-B 이익률개선",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 20,
+   "group": "H2-C 동시충족",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 60,
+   "group": "H1 전체",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 60,
+   "group": "H2-A 매출성장",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 60,
+   "group": "H2-B 이익률개선",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  },
+  {
+   "horizon": 60,
+   "group": "H2-C 동시충족",
+   "signals": 0,
+   "mature": 0,
+   "mean_net_pct": null,
+   "median_net_pct": null,
+   "win_pct": null
+  }
+ ]
+}
