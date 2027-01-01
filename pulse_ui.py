@@ -161,7 +161,7 @@ def show_etf():
                   help='국내·미국 대표지수 ETF를 한 번에 제외/해제합니다.')
         st.button('업종 ETF만 보기', on_click=_sector_only,
                   help='레버리지·인버스, 국내·미국 지수, 금리·채권을 모두 제외해 업종·테마 ETF만 남깁니다.')
-    with st.container(horizontal=True, gap='small'):
+    with st.container(horizontal=True, gap='small',key='etf_filter_controls'):
         exclude=st.checkbox('레버리지·인버스 제외',key='etf_exclude')
         kr=st.checkbox('국내 지수 제외',key='etf_exclude_kr',
                        help='코스피·200, 코스닥150, KRX100·300, MSCI Korea 등 대표지수형을 제외합니다. 업종·배당·커버드콜·혼합형은 유지합니다.')

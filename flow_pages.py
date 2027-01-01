@@ -114,7 +114,8 @@ def prepare():
     # A successful pipeline is not proof of same-day data freshness.
     try:
         days_behind=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(meta['date'])).days
-        if days_behind>0 and not recent_weekend(datetime.now(ZoneInfo('Asia/Seoul')).date(),date.fromisoformat(meta['date'])):
+        from scripts.kr_sessions import session
+        if days_behind>0 and session(datetime.now(ZoneInfo('Asia/Seoul')).date()).isoformat()>meta['date']:
             st.warning(f'{days_behind}일 전 거래대금입니다. 당일 수급과 구분하세요.')
     except (KeyError,TypeError,ValueError):
         st.warning('TOP200 자료 기준일 확인 실패')
@@ -271,7 +272,13 @@ def cashflow():
     from dashboard_quality import saved
     from krx_market_ui import show_market_import,show_market_values
     day=saved('kr_flow').get('date')
-    market_view, sample_view=st.tabs(['시장 전체','TOP200 표본'])
+    market_view, sample_view, import_view=st.tabs(['시장 전체','TOP200 표본','자료 연결'])
+    with import_view:
+        from krx_connect_ui import connections
+        if day and not st.session_state.get('portal_snapshot'):
+            connections(saved('kr_flow'))
+        else:
+            st.info('KRX 확정 자료를 선택하면 원본 CSV를 연결할 수 있습니다.')
     with market_view:
         from kis_activity_ui import flows,funds
         flows()
