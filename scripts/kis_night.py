@@ -10,10 +10,14 @@ from scripts.night_quote import KST, validate
 URL = HOST + '/uapi/domestic-futureoption/v1/quotations/inquire-time-fuopchartprice'
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def session_start(now):
     day = now.date() if now.hour >= 18 else now.date() - timedelta(days=1)
-    while day.weekday() >= 5:
-        day -= timedelta(days=1)
+    day = sessions_kr.session(day)
     return day
 
 

@@ -8,11 +8,15 @@ class CloseMismatch(QuoteError):
     """The ranking and the latest daily quote disagree."""
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def broker_day(now):
     now = now.astimezone(KST)
     day = now.date() - timedelta(days=int(now.time() < time(15, 40)))
-    while day.weekday() >= 5:
-        day -= timedelta(days=1)
+    day = sessions_kr.session(day)
     return day.isoformat()
 
 

@@ -68,8 +68,13 @@ def dates(rows, today):
         return ()
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def market_window(now):
-    return now.weekday() < 5 and daytime(9) <= now.time() < daytime(15, 31)
+    return sessions_kr.trading(now.date()) and daytime(sessions_kr.LATE_OPEN.get(now.date(), 9)) <= now.time() < daytime(15, 31)
 
 
 def provisional_adr(snapshot, breadth):

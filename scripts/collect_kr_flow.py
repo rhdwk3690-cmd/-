@@ -272,6 +272,11 @@ def previous_verified() -> dict | None:
     return None
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def main() -> None:
     now = datetime.now(timezone.utc).astimezone(KST)
     today_day = now.date()
@@ -282,7 +287,7 @@ def main() -> None:
         if key:
             for lag in range(0, 8):
                 requested = today_day - timedelta(days=lag)
-                if requested.weekday() >= 5:
+                if not sessions_kr.trading(requested):
                     continue
                 try:
                     asof = requested.isoformat()
@@ -319,12 +324,12 @@ def main() -> None:
         day = date.fromisoformat(result['date'])
         if prior and prior['date'] > result['date']:
             raise RuntimeError(f"TOP200 기준일 역행 {prior['date']} -> {day}, 기존 자료 보존")
-        weekdays = sum((day + timedelta(days=i)).weekday() < 5
+        weekdays = sum(sessions_kr.trading(day + timedelta(days=i))
                        for i in range(1, (today_day - day).days + 1))
         if weekdays > 2:
             for err in errors:
                 print("INFO:", err)
-            raise RuntimeError(f"TOP200 기준일 {day}, 평일 {weekdays}일 경과 (공휴일 포함). 갱신 보류")
+            raise RuntimeError(f"TOP200 기준일 {day}, 거래일 추정 {weekdays}일 경과. 갱신 보류")
         result['unified'] = build_unified_top200(universe, result['date'])
 
     if result is None:

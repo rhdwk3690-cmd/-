@@ -111,11 +111,19 @@ def assemble(day, regular, closing):
     }
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def run(day=None, dest=DEST, session=None):
     today = datetime.now(KST).date()
     day = day or today
     if day > today or (today - day).days > 8 or day.weekday() >= 5:
         raise ValueError(f'not a recent trading date: {day}')
+    if not sessions_kr.trading(day):
+        print(f'NXT closed {day}, keeping last verified snapshot')
+        return
     session = session or requests.Session()
     regular = fetch_segment(session, 'regular', day)
     closing = fetch_segment(session, 'closing', day)

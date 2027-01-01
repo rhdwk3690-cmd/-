@@ -1,4 +1,4 @@
-"""Scheduled FreeSIS check. On transport timeout only, read the two public daily tables."""
+"""Scheduled FreeSIS check. On timeout or unusable JSON body, read the two public daily tables."""
 import json
 import re
 from datetime import datetime
@@ -80,9 +80,34 @@ def recover():
     print('FreeSIS daily tables verified', result['latest_date'])
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
+def scheduled():
+    today = datetime.now(k.KST).date()
+    if not sessions_kr.trading(today) and k.DEST.is_file():
+        saved = json.loads(k.DEST.read_text(encoding='utf-8'))
+        rows = saved.get('history') or []
+        expected = sessions_kr.session(today).isoformat()
+        if (saved.get('status') == 'official_source_validated' and saved.get('source') == k.SOURCE
+                and saved.get('unit') == 'KRW_million' and len(rows) >= 60
+                and saved.get('latest_date') == rows[-1].get('date') == expected
+                and all(type(rows[-1].get(col)) is int and rows[-1][col] > 0 for col in k.ANCHOR)):
+            print('FreeSIS closed day, verified balances already cover', expected)
+            return
+    main()
+
+
 def main():
     try:
         k.run()
+    except k.ValidationError as error:
+        if 'non-JSON body despite JSON header' not in str(error):
+            raise
+        print('FreeSIS JSON unavailable. Checking official tables once.', flush=True)
+        recover()
     except (TimeoutError, URLError) as error:
         if not isinstance(getattr(error, 'reason', error), TimeoutError):
             raise
@@ -91,4 +116,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    scheduled()

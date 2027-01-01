@@ -11,6 +11,11 @@ KST = ZoneInfo('Asia/Seoul')
 INDEX, WIDTH, RANK, LOG = ('krx_indices', 'pulse_breadth', 'kr_flow', 'kr_market_regime_journal')
 
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def target_day(now):
     # KRX OpenAPI opens the previous trading day at 08:00 KST next business
     # day; today's close is never available the same evening.
@@ -18,8 +23,7 @@ def target_day(now):
     day = clock.date() - timedelta(days=1)
     if clock.time() < time(8, 0):
         day -= timedelta(days=1)
-    while day.weekday() >= 5:
-        day -= timedelta(days=1)
+    day = sessions_kr.session(day)
     return day.isoformat()
 
 
@@ -76,7 +80,7 @@ def collect(root, now):
     recovered = None
     for lag in range(delta-1, -1, -1):
         d = date.fromisoformat(day) - timedelta(days=lag)
-        if d.weekday() >= 5:
+        if not sessions_kr.trading(d):
             continue
         key = d.isoformat()
         pair = hist.get(key) or fetch(key)

@@ -10,12 +10,15 @@ def theme():
     st.html('<style>'+css+'</style>')
 
 
+from dashboard_quality import needs_check
+
 @st.dialog('자료 기준일과 출처', width='large')
 def sources(table):
-    problems=table[table['상태']!='확인']
-    st.caption('평일 15시 35분부터 당일 KRX 자료를 확인합니다. 최근 평일보다 오래된 자료는 마감 대기로 표시하며 휴장일도 포함합니다. 4일 초과 시 지연으로 표시합니다(금투협 5일).')
+    problems=table[needs_check(table)]
+    active=table[needs_check(table) | table['상태'].eq('확인')]
+    st.caption('KRX는 오전 8시부터 직전 거래일 자료를 확인합니다. 주말·등록 휴장일을 반영하며 선택 CSV와 보관 자료는 점검 건수에서 제외합니다.')
     if len(problems):
-        st.write(f"**{len(table)}개 중 {len(table)-len(problems)}개 확인** · 점검할 자료 {len(problems)}개")
+        st.write(f"**{len(active)}개 중 {len(active)-len(problems)}개 확인** · 점검할 자료 {len(problems)}개")
         table=table.assign(_order=table['상태'].eq('확인')).sort_values('_order',kind='stable').drop(columns='_order')
         for state, rows in problems.groupby('상태',sort=False):
             st.write(f"**{state}**　"+' · '.join(rows['자료'].astype(str)))
@@ -30,7 +33,7 @@ def header(page, groups):
     from dashboard_quality import quality_rows
     try:
         table=quality_rows()
-        n=int(table['상태'].ne('확인').sum())
+        n=int(needs_check(table).sum())
     except (TypeError,KeyError,ValueError,AttributeError,OSError):
         table=None
     # Use Streamlit links to retain the session (filters, in-memory portfolio).

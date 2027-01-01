@@ -10,6 +10,8 @@ from dashboard_quality import saved
 NAMES={'KOSPI':'코스피','KOSDAQ':'코스닥'}
 
 
+from scripts.kr_sessions import age as session_age
+
 def snapshot():
     data=saved('kr_rotation')
     rank=saved('kr_flow')
@@ -20,7 +22,7 @@ def snapshot():
         day=data['date']
         if (data['version']!=1 or data['source']!='KRX Open API' or rank.get('status')!='verified'
             or not day==rank['date']==calendar[-1] or calendar[-6]!=data['base']
-            or not 0<=(datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(day)).days<=4):
+            or not 0<=session_age(datetime.now(ZoneInfo('Asia/Seoul')).date(),date.fromisoformat(day))<=4):
             return None,'KRX 종목·지수와 주도주 자료의 기준일 확인 대기'
         for m in NAMES:
             hist=data[m]['history']

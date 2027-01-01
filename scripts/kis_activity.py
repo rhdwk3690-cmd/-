@@ -129,10 +129,14 @@ def request(feed,key,secret,kind,params,cont=''):
             'authorization':'Bearer '+feed.token,'appkey':key,'appsecret':secret,
             'tr_id':tr,'tr_cont':cont,'custtype':'P','content-type':'application/json; charset=utf-8'})
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def fetch(call,kind,symbol,now,reference):
     today=now.date()
-    target=today-timedelta(days=int(now.hour<9))
-    while target.weekday()>4:target-=timedelta(days=1)
+    target=sessions_kr.session(today-timedelta(days=int(now.hour<sessions_kr.LATE_OPEN.get(today,9))))
     stamp=target.strftime('%Y%m%d')
     if kind=='market':
         code,mkt,idx=MARKETS[symbol]

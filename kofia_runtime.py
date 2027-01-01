@@ -55,7 +55,8 @@ def check_if_needed(sessions, manual=False):
         from datetime import timedelta
         today=datetime.now(KST).date()
         prev=today-timedelta(days=1)
-        while prev.weekday()>=5:prev-=timedelta(days=1)
+        from scripts.kr_sessions import session
+        prev=session(prev)
         prior=[prev.isoformat()]+[day for day in sessions if day<today.isoformat()]
         if not manual and prior and saved['latest_date']>=max(prior):return
         with state['lock']:

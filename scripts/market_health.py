@@ -5,6 +5,11 @@ from pathlib import Path
 import json,os
 from report_period import eligible
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def main():
     root=Path(__file__).resolve().parents[1]/'data'
     today=datetime.now(ZoneInfo('Asia/Seoul')).date()
@@ -17,7 +22,7 @@ def main():
     problems=[]
     lines=['## Market health · '+str(today)+' KST','','|Source|Date|Coverage|Status|','|---|---|---|---|']
     def check(label,d,coverage,ok,limit=4,align=True):
-        try:age=(today-date.fromisoformat(d)).days
+        try:age=sessions_kr.age(today,date.fromisoformat(d))
         except (TypeError,ValueError):age=-1
         good=ok and 0<=age<=limit and (not align or day==d)
         lines.append(f'|{label}|{d}|{coverage}|{"PASS" if good else "CHECK"}|')

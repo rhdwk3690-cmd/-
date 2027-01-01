@@ -71,6 +71,33 @@ def save(path,payload):
     temp.replace(path)
 
 
+def sector_returns(history, loader):
+    """Cross-check index prices against saved turnover on each comparison date."""
+    from math import isfinite
+    dates = sorted(history)
+    end = dates[-1]
+    dates = [end, dates[-6], dates[-21]]
+    closes = {}
+    for day in dates:
+        closes[day] = {}
+        for market, names in SECTORS.items():
+            rows = loader('idx/'+market.lower()+'_dd_trd', day)
+            by_name = {r['IDX_NM'].strip():r for r in rows}
+            if len(rows) != len(by_name):
+                raise ValueError('duplicate series')
+            values = {}
+            for name in names:
+                r = by_name[name]
+                if int(r['ACC_TRDVAL']) != history[day][market][name]:
+                    raise ValueError('turnover mismatch '+day)
+                close = float(r['CLSPRC_IDX'])
+                if not isfinite(close) or close <= 0:
+                    raise ValueError('invalid index close')
+                values[name] = close
+            closes[day][market] = values
+    return dict(dates=dates, closes=closes)
+
+
 def main():
     from pulse import get
     idx=json.loads((ROOT/'krx_indices.json').read_text())
@@ -79,7 +106,15 @@ def main():
     path=ROOT/'kr_sectors.json'
     prior=json.loads(path.read_text()) if path.exists() else {}
     history=collect(idx,prior.get('history',{}),get)
-    save(path,dict(source='KRX Open API',date=max(history),history=history))
+    payload=dict(source='KRX Open API',date=max(history),history=history)
+    try:
+        if prior.get('prices',{}).get('dates') == [max(history),sorted(history)[-6],sorted(history)[-21]]:
+            payload['prices']=prior['prices']
+        else:
+            payload['prices']=sector_returns(history,get)
+    except (ValueError,KeyError,TypeError,TimeoutError,OSError) as exc:
+        print('::warning::Sector returns unavailable', type(exc).__name__)
+    save(path,payload)
 
 
 if __name__=='__main__':

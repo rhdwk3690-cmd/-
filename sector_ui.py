@@ -96,6 +96,20 @@ def body(mode,n):
         note(f"직전 시장 일평균 {stats['prev']/10000:,.2f}조원 · 거래대금은 매수와 매도가 체결된 금액입니다. 순매수나 업종 사이의 자금 이동은 확인할 수 없습니다.", short=f"직전 시장 일평균 {stats['prev']/10000:,.2f}조원")
     if mode=='BASKET' and len(rows)<len(BASKETS):
         st.warning('두 기간 중 거래 자료가 빠져 제외한 업종 · '+', '.join(sorted(set(BASKETS)-{r['업종'] for r in rows})))
+    prices=data.get('prices') or {}
+    dates=sorted(series)
+    if mode!='BASKET' and prices.get('dates')==[dates[-1],dates[-6],dates[-21]]:
+        end,week,month=(prices['closes'][d][mode] for d in prices['dates'])
+        leaders=pd.DataFrame([{
+            '업종':r['업종'],
+            '5일(%)':100*(end[r['업종']]/week[r['업종']]-1),
+            '20일(%)':100*(end[r['업종']]/month[r['업종']]-1),
+            '비중 변화(%p)':r['비중 변화(%p)'],
+            '거래대금 증감률(%)':r['거래대금 증감률(%)']
+        } for r in rows]).sort_values('5일(%)',ascending=False)
+        st.subheader('업종 지수 수익률과 거래대금')
+        st.caption(f"{dates[-1]} 종가 기준 · 5·20거래일 수익률 · 거래대금은 최근 {n}거래일과 직전 {n}거래일 비교")
+        st.dataframe(leaders.round(2),hide_index=True,width='stretch',height=260)
     st.subheader('업종별 증감')
     field=st.radio('비교 기준',['비중 변화(%p)','일평균 증감(억원)'],horizontal=True,key='sector_axis')
     st.caption('민트 · 금액과 비중 모두 증가　 주황 · 모두 감소　 파랑 · 그 외')

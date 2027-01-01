@@ -50,6 +50,11 @@ def etf(day):
         out[code]=[x['ISU_NM'],int(x['LIST_SHRS']),None if nav in ('','-',None) else float(nav),int(x['ACC_TRDVAL'])]
     return out
 
+if __package__:
+    from . import kr_sessions as sessions_kr
+else:
+    import kr_sessions as sessions_kr
+
 def collect(name, fn, n):
     path=ROOT/('pulse_'+name+'.json')
     history=json.loads(path.read_text()) if path.exists() else {}
@@ -71,7 +76,7 @@ def collect(name, fn, n):
                 sessions.update(json.loads(calendar.read_text()))
     for lag in range(50):
         day=anchor-timedelta(days=lag)
-        if day.weekday()>4: continue
+        if not sessions_kr.trading(day): continue
         key=day.isoformat()
         if lag and sessions and min(sessions)<key<max(sessions) and key not in sessions:
             continue

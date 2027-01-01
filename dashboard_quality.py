@@ -1,5 +1,6 @@
 """Local dated evidence. No account data is sent or persisted here."""
 import json
+from scripts.kr_sessions import age as session_age
 from pathlib import Path
 from datetime import date,datetime
 from zoneinfo import ZoneInfo
@@ -58,7 +59,7 @@ def portfolio_breadth(curve):
         if len(dates)<25 or list(curve.index[-25:].strftime('%Y-%m-%d'))!=dates:
             st.caption('계좌와 KRX 시장 폭의 최근 25거래일이 일치하지 않아 쏠림 비교를 보류합니다.')
             return
-        if (datetime.now(ZoneInfo('Asia/Seoul')).date()-date.fromisoformat(dates[-1])).days not in range(5):
+        if session_age(datetime.now(ZoneInfo('Asia/Seoul')).date(),date.fromisoformat(dates[-1])) not in range(5):
             st.caption('계좌 쏠림 비교 보류 · 시세 지연')
             return
         old=combined({k:h[k] for k in dates[:-5]})['adr20']['value_pct']
@@ -80,7 +81,7 @@ def quality_rows():
     rows=[]
     def add(label,day,note,match=True,limit=4):
         try:
-            age=(today-date.fromisoformat(day)).days
+            age=session_age(today,date.fromisoformat(day))
             state='미래 날짜' if age<0 else '지연' if age>limit else '기준일 다름' if match and day!=anchor else '확인'
         except (TypeError,ValueError):
             state='미확인'
@@ -118,7 +119,8 @@ def quality_rows():
     if rows[-1]['상태']=='확인' and k.get('latest_date')!=anchor:
         rows[-1]['상태']='공표일 차이' if anchor and k['latest_date']<anchor else '기준일 다름'
     if k is st.session_state.get('freesis_local'):rows[-1]['범위와 출처']+=' · 직접 입력'
-    from night_ui import current as night
+    from night_ui import current as night, automatic, night_status
+    from scripts.kis_night import session_start
     from scripts.night_quote import status as quote_status, KST
     quotes=night()
     if quotes:
@@ -127,8 +129,16 @@ def quality_rows():
         add('코스피200 야간선물',quote['stamp'].date().isoformat(),mode+' · '+quote['stamp'].strftime('%H:%M:%S KST'),False)
         rows[-1]['상태']=quote_status(quote,datetime.now(KST))
     else:
-        add('코스피200 야간선물',None,'종합 상황판 · 실시간 자동 수신 미연결')
-        rows[-1]['상태']='파일 대기'
+        auto, issue = automatic(clock)
+        item = auto[-1] if auto else None
+        stamp = item['stamp'] if item else None
+        add('코스피200 야간선물',stamp.date().isoformat() if stamp else None,
+            ('한투 · '+stamp.strftime('%H:%M:%S KST') if stamp else '한투')+
+            (' · '+issue if issue else ' · '+night_status(item,clock) if item else ''))
+        if issue or not item or item['start']!=session_start(clock):
+            rows[-1]['상태']='최근 회차 확인 대기'
+        elif night_status(item,clock) not in ('종료 회차','야간 1분봉'):
+            rows[-1]['상태']=night_status(item,clock)
     dart=saved('kr_dart_quarters')
     codes={r.get('ticker') for r in rank.get('top200',[])}
     from scripts.report_period import eligible
@@ -150,11 +160,11 @@ def quality_rows():
             add(title,anchor,'KRX CSV · '+', '.join(m for m in needed if m in markets))
             if count<len(needed):rows[-1]['상태']='일부 시장만 확인'
         else:
-            add(title,None,'자금 흐름에서 KRX 거래실적 불러오기')
+            add(title+' (선택 CSV)',None,'KRX 수동 비교용 · 한투 자동 수급과 별도')
             rows[-1]['상태']='CSV 대기'
     obj=st.session_state.get('krx_import') or {}
     count=obj.get('complete_codes',0)
-    add('종목별 수급',obj.get('date'),f'KRX CSV · 세션 내 {count}개 확인' if obj else 'TOP 200에서 KRX 종목별 순매수 불러오기')
+    add('종목별 수급' if obj else '종목별 수급 (선택 CSV)',obj.get('date'),f'KRX CSV · 세션 내 {count}개 확인' if obj else 'TOP 200에서 KRX 종목별 순매수 불러오기')
     if not obj:rows[-1]['상태']='CSV 대기'
     elif count<200 and rows[-1]['상태']=='확인':rows[-1]['상태']=f'확인 {count}/200'
     # 오래된 보관 파일: 화면 판단 경로에서 분리됐음을 한곳에 표시한다.
@@ -164,16 +174,20 @@ def quality_rows():
         day=obj.get('date') or obj.get('latest_date')
         rows.append({'자료':label,'기준일':day or '—','상태':'화면 미사용·보관',
                      '범위와 출처':'수집 중단·한투/KRX 경로로 대체됨 · 판단에 사용하지 않음'})
-    daily={'거래대금 TOP200','시장 폭','ETF','지수 거래량','계좌 방어','관심 업종','공식 업종지수','주도주 교체','종목 발굴'}
+    daily={'거래대금 TOP200','통합 거래대금','시장 폭','ETF','지수 거래량','계좌 방어','관심 업종','공식 업종지수','주도주 교체','종목 발굴'}
     for row in rows:
-        if row['자료'] in daily and row['상태']=='확인' and row['기준일']<target:
+        if row['자료'] in daily and row['기준일']<target and (row['상태']=='확인' or row['상태'].startswith('추세 확인 ')):
             row['상태']='마감 대기'
     return pd.DataFrame(rows)
 
+def needs_check(table):
+    return ~table['상태'].isin(['확인','화면 미사용·보관','CSV 대기'])
+
+
 def panel():
     table=quality_rows()
-    problems=table[~table['상태'].isin(['확인','화면 미사용·보관'])]
+    problems=table[needs_check(table)]
     with st.expander(f'데이터 기준일 확인 · 점검 필요 {len(problems)}건'):
-        st.caption('거래일과 비공식 수급 출처를 구분합니다. 거래대금 자료일과 다르거나 4일 초과(금투협 5일 초과) 시 표시합니다. 휴장일도 포함합니다.')
+        st.caption('거래일과 비공식 수급 출처를 구분합니다. 거래대금 자료일과 다르거나 4거래일 초과(금투협 5거래일 초과) 시 표시합니다. 주말과 등록된 휴장일에는 직전 거래일을 기준으로 합니다.')
         st.dataframe(table,hide_index=True,use_container_width=True)
         st.download_button('자료 현황 CSV',table.to_csv(index=False).encode('utf-8-sig'),'data_status.csv','text/csv',key='data_health')
