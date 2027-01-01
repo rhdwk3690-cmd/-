@@ -23,8 +23,7 @@ def target_day(now):
     day = clock.date() - timedelta(days=1)
     if clock.time() < time(8, 0):
         day -= timedelta(days=1)
-    day = sessions_kr.session(day)
-    return day.isoformat()
+    return sessions_kr.session(day).isoformat()
 
 
 def read(root, name):
@@ -130,6 +129,7 @@ if __name__ == '__main__':
     now = datetime.now(KST)
     day = target_day(now)
     if '--check' in sys.argv:
+        print(f'KRX target {day} at {now:%Y-%m-%d %H:%M} KST',file=sys.stderr)
         print('skip=' + str(complete(DATA, day)).lower())
     else:
         status = collect(DATA, now)
