@@ -99,12 +99,16 @@ def quality_rows():
     add('공식 업종지수',saved('kr_sectors').get('date'),'KRX · KRX 시리즈와 코스피·코스닥 업종지수')
     from rotation_ui import snapshot as rotation_snapshot
     rotation,reason=rotation_snapshot()
-    add('주도주 교체',saved('kr_rotation').get('date'),reason or 'KRX · 시장별 주도주 20개 · 5거래일 비교')
+    add('주도주 찾기',saved('kr_rotation').get('date'),reason or 'KRX · 시장별 주도주 20개 · 5거래일 비교')
     if not rotation and rows[-1]['상태']=='확인':
         rows[-1]['상태']='비교 대기'
     tech=saved('kr_top_technicals')
     count=sum(1 for r in tech.get('rows',{}).values() if 'issue' not in r)
     add('종목 발굴',tech.get('date'),f'90거래일 추세 산출 {count}개 · {tech.get("source","확인 대기")}')
+    from collections import Counter
+    issues=Counter(r['issue'] for r in tech.get('rows',{}).values() if r.get('issue'))
+    if issues:
+        rows[-1]['범위와 출처']+=' · '+', '.join(f'{name} {n}개' for name,n in issues.items())
     if rows[-1]['상태']=='확인':
         if set(tech.get('rows',{}))!={x.get('ticker') for x in rank.get('top200',[])} or tech.get('days')!=sorted(saved('krx_indices'))[-90:]:
             rows[-1]['상태']='종목·거래일 불일치'
@@ -134,7 +138,7 @@ def quality_rows():
         stamp = item['stamp'] if item else None
         add('코스피200 야간선물',stamp.date().isoformat() if stamp else None,
             ('한투 · '+stamp.strftime('%H:%M:%S KST') if stamp else '한투')+
-            (' · '+issue if issue else ' · '+night_status(item,clock) if item else ''))
+            (' · '+issue if issue else ' · '+night_status(item,clock) if item else ''),match=False)
         if issue or not item or item['start']!=session_start(clock):
             rows[-1]['상태']='최근 회차 확인 대기'
         elif night_status(item,clock) not in ('종료 회차','야간 1분봉'):
@@ -149,6 +153,10 @@ def quality_rows():
     good=sum(v['status']=='ok' for v in valid.values())
     part=len(valid)-good
     add('분기실적 비교',dart.get('universe_asof'),f'OpenDART {period} · 확인 {good} · 일부 {part} · 미확인 {len(codes)-len(valid)}')
+    missing=Counter((raw.get(c) or {}).get('status') for c in codes-valid.keys())
+    reasons={'no_corp_code':'법인코드 미연결','no_original_filing':'원공시 미확인','missing_financials':'재무항목 미확인'}
+    if missing:
+        rows[-1]['범위와 출처']+=' · '+', '.join(f"{reasons.get(k,'동일 분기 미확인')} {v}개" for k,v in missing.items())
     if rows[-1]['상태']=='확인' and good<len(codes):
         rows[-1]['상태']=f'전체 비교 가능 {good}/{len(codes)}'
     from krx_market_ui import current
@@ -174,7 +182,7 @@ def quality_rows():
         day=obj.get('date') or obj.get('latest_date')
         rows.append({'자료':label,'기준일':day or '—','상태':'화면 미사용·보관',
                      '범위와 출처':'수집 중단·한투/KRX 경로로 대체됨 · 판단에 사용하지 않음'})
-    daily={'거래대금 TOP200','통합 거래대금','시장 폭','ETF','지수 거래량','계좌 방어','관심 업종','공식 업종지수','주도주 교체','종목 발굴'}
+    daily={'거래대금 TOP200','통합 거래대금','시장 폭','ETF','지수 거래량','계좌 방어','관심 업종','공식 업종지수','주도주 찾기','종목 발굴'}
     for row in rows:
         if row['자료'] in daily and row['기준일']<target and (row['상태']=='확인' or row['상태'].startswith('추세 확인 ')):
             row['상태']='마감 대기'
