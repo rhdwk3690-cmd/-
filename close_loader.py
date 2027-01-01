@@ -25,8 +25,8 @@ def ready(job):
         if future.done():
             st.rerun()
         elif monotonic() - started < 45:
-            st.caption('한투 마감 조회 중 · 마지막 한투 수신값 표시')
+            st.caption('한투 마감 조회 중 · KRX 확정 자료와 한투 수신값의 기준일을 확인하세요.')
         else:
-            st.caption('한투 마감 지연 · 마지막 한투 수신값 표시 중')
+            st.caption('한투 마감 지연 · KRX 확정 자료와 한투 수신값의 기준일을 확인하세요.')
     watch()
     return False

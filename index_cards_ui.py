@@ -151,6 +151,7 @@ def card(market, quote, trend, state, frame, audit):
     if state is not None:
         short,long = state['short'],state['long']
         close = (f'<div class="pair-close">'
+                 f'<div class="desk-line"><span>KRX {state["date"]:%m/%d} 종가</span><b>{state["close"]:,.2f}</b></div>'
                  f'<div class="desk-line desk-trend"><span>단기 <b style="color:{short[1]}">{short[0]}</b>　'
                  f'장기 <b style="color:{long[1]}">{long[0]}</b></span>'
                  f'<span>20일선 {state["ma20"]:,.0f}　200일선 {state["ma200"]:,.0f}</span></div>'
@@ -172,17 +173,19 @@ def combined(snap, states, frames, audits, history, breadth):
         trend = None
     adr = provisional_adr(snap,breadth)
     adr_text = f'{adr:.1f}%' if adr is not None else '보류'
+    basis = ' · 19일 + 장중' if trend and adr is not None else ''
     tiles = [card(m,snap.indices[i],trend[i] if trend else None,
                   states.get(m),frames.get(m),audits.get(m,{})) for i,m in enumerate(MARKETS)]
     _day=snap.sessions[-1][5:] if snap.sessions else '거래일 미확인'
     return (f'<div class="pair-summary"><span>한투 라이브 · {_day} · {snap.received:%H:%M:%S} 수신</span>'
-            f'<span>장중 ADR20 추정 <b>{adr_text}</b></span></div>'
+            f'<span>장중 ADR20 추정 <b>{adr_text}</b>{basis}</span></div>'
             '<div class="desk-pair">'+''.join(tiles)+'</div>')
 
 
 def last_tiles(snap, issue=None):
     """Index tiles from the last received KIS snapshot (never KRX close)."""
     if not snap:
+        st.caption('한투 시세 대기 · 수신값 없음')
         tiles = ''.join(
             f'<section class="desk-index"><strong>{title} <small>{m}</small></strong>'
             f'<p>한투 조회 중</p>{flow_line(m)}{futures_line(m)}</section>'
@@ -204,7 +207,7 @@ def last_tiles(snap, issue=None):
             f'보합 <b>{q.flat:,}</b>　하락 <b style="color:#5b8cff">{q.down:,}</b></span></div>'
             f'{flow_line(m)}{futures_line(m)}</section>')
     if issue:
-        st.caption('한투 갱신 조회 중 · 아래는 마지막 수신값입니다.')
+        st.caption('한투 시세 대기 · 아래는 마지막 수신값입니다.')
     st.html('<div class="desk-pair">' + ''.join(tiles) + '</div>')
 
 

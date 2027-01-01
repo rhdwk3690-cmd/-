@@ -17,7 +17,7 @@ class CloseTest(unittest.TestCase):
         self.root = Path(tmp.name)
         hist, width = [c.read(c.DATA, name) for name in (c.INDEX,c.WIDTH)]
         self.day = max(hist.keys() & width.keys())
-        self.now = datetime.fromisoformat(self.day+'T15:35:00+09:00')
+        self.now = datetime.fromisoformat(self.day+'T08:00:00+09:00') + timedelta(days=1)
         self.pair = hist[self.day]
         self.stocks = width[self.day]
         self.hist = {k:v for k,v in hist.items() if k < self.day}
@@ -44,8 +44,8 @@ class CloseTest(unittest.TestCase):
         return {p.name:p.read_bytes() for p in self.root.iterdir()}
 
     def test_clock(self):
-        for when,day in [('2026-12-14T15:34','2026-12-11'),('2026-12-14T15:35','2026-12-14'),
-                         ('2026-12-15T07:35','2026-12-14'),('2026-12-13T23:15','2026-12-11')]:
+        for when,day in [('2026-12-14T15:34','2026-12-11'),('2026-12-14T15:35','2026-12-11'),
+                         ('2026-12-15T07:35','2026-12-11'),('2026-12-15T08:00','2026-12-14'),('2026-12-13T23:15','2026-12-11')]:
             self.assertEqual(c.target_day(datetime.fromisoformat(when+'+09:00')),day)
 
     def test_wait_and_partial(self):
@@ -60,7 +60,7 @@ class CloseTest(unittest.TestCase):
 
     def test_delayed_release_after_next_close(self):
         later=self.now+timedelta(days=1)
-        while later.weekday()>=5:
+        while not c.sessions_kr.trading(later.date()-timedelta(days=1)):
             later+=timedelta(days=1)
         self.assertIn('복구 완료',c.collect(self.root,later))
         self.assertTrue(c.complete(self.root,self.day))
@@ -74,7 +74,7 @@ class CloseTest(unittest.TestCase):
 
     def test_preserve_newer_rank_during_delayed_release(self):
         later=self.now+timedelta(days=1)
-        while later.weekday()>=5:
+        while not c.sessions_kr.trading(later.date()-timedelta(days=1)):
             later+=timedelta(days=1)
         self.save(c.RANK,dict(self.rank,date=c.target_day(later)))
         before=self.snapshot()

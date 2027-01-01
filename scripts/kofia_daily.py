@@ -93,6 +93,9 @@ def scheduled():
         expected = sessions_kr.session(today).isoformat()
         if (saved.get('status') == 'official_source_validated' and saved.get('source') == k.SOURCE
                 and saved.get('unit') == 'KRW_million' and len(rows) >= 60
+                and [r['date'] for r in rows] == sorted({r['date'] for r in rows})
+                and abs(rows[-1]['credit_million_krw'] - rows[-1]['credit_kospi_million_krw']
+                        - rows[-1]['credit_kosdaq_million_krw']) <= 1
                 and saved.get('latest_date') == rows[-1].get('date') == expected
                 and all(type(rows[-1].get(col)) is int and rows[-1][col] > 0 for col in k.ANCHOR)):
             print('FreeSIS closed day, verified balances already cover', expected)

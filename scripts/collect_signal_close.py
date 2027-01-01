@@ -17,8 +17,8 @@ else:
     import kr_sessions as sessions_kr
 
 def target_day(now):
-    # KRX OpenAPI opens the previous trading day at 08:00 KST next business
-    # day; today's close is never available the same evening.
+    # Check the prior session from 08:00 KST on the following calendar day.
+    # Do not expect new closes for a weekend or a registered holiday.
     clock = now.astimezone(KST)
     day = clock.date() - timedelta(days=1)
     if clock.time() < time(8, 0):
