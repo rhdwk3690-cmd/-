@@ -84,8 +84,15 @@ def render_stock_quarter(code):
         return
     st.caption(f"{row['period']} · 공시일 {row['filing_date']} · {'연결' if row['fs_div']=='CFS' else '별도'} 재무제표 · 출처 OpenDART")
     a,b,c=st.columns(3)
-    a.metric('분기 매출',money(row.get('sales_krw')))
-    b.metric('분기 영업이익',money(row.get('operating_income_krw')))
+    def reported(value):
+        # The legacy OpenDART snapshot does not retain the currency field.
+        if str(code).startswith('95') and type(value) is int:
+            return f'{value:+,} (공시 단위)'
+        return money(value)
+    a.metric('분기 매출',reported(row.get('sales_krw')))
+    b.metric('분기 영업이익',reported(row.get('operating_income_krw')))
+    if str(code).startswith('95'):
+        st.caption('외국기업의 금액은 공시 원수치입니다. 통화 단위는 원문에서 확인하세요.')
     c.metric('분기 영업이익률',f"{row['margin_pct']:.2f}%" if row.get('margin_pct') is not None else '미확인')
     st.markdown('**전년 동기 대비 / 직전 분기 대비**')
     comparison=pd.DataFrame([

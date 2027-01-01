@@ -277,6 +277,8 @@ def cashflow():
         from krx_connect_ui import connections
         if day and not st.session_state.get('portal_snapshot'):
             connections(saved('kr_flow'))
+            show_market_import(day)
+            csv_panel()
         else:
             st.info('KRX 확정 자료를 선택하면 원본 CSV를 연결할 수 있습니다.')
     with market_view:
