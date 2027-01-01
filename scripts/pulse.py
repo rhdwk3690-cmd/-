@@ -61,10 +61,20 @@ def collect(name, fn, n):
     if not 0 <= (now.date()-anchor).days <= 6: raise ValueError('stale anchor')
     if history and max(history)>anchor.isoformat(): return
     print(name,'target',anchor,'latest',max(history,default=None))
+    # For historical ETF gaps, use the published KRX sessions. Keep probing
+    # recent dates beyond the confirmed range, since ETF may publish first.
+    sessions=set()
+    if name=='etf':
+        for source in ('krx_indices.json','pulse_breadth.json'):
+            calendar=ROOT/source
+            if calendar.exists():
+                sessions.update(json.loads(calendar.read_text()))
     for lag in range(50):
         day=anchor-timedelta(days=lag)
         if day.weekday()>4: continue
         key=day.isoformat()
+        if lag and sessions and min(sessions)<key<max(sessions) and key not in sessions:
+            continue
         if key not in history:
             values=fn(key)
             if not values:
