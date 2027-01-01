@@ -172,6 +172,9 @@ if __name__=='__main__':
                 test('TOP200 '+name,a)
             assert any('수급강도(%)' in d.value.columns and '순위' in d.value.columns for d in a.dataframe)
         if module=='pulse_ui' and a.metric:
+            # The default 50 rows are a moving rank, never the entire ETF universe.
+            a.selectbox(key='etf_rows').select('전체')
+            test('all ETF rows',a)
             whole=a.metric[1].value
             initial=set(a.dataframe[0].value['ETF'])
             assert {'KODEX 200','TIGER 미국S&P500'} <= initial
